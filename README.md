@@ -5,7 +5,7 @@ This is a full-stack platform built with Django REST Framework (backend) and Nex
 - Backend: Django/DRF, Celery, Redis, PostgreSQL (in Docker)
 - Frontend: Next.js 15 (App Router, TypeScript), Tailwind CSS
 - Payments: CamPay (Mobile Money/Card)
-- Deployment: Docker Compose on VPS (Contabo)
+- Deployment: Docker Compose on VPS (Contabo1)
 
 ## Local development
 
