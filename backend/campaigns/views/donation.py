@@ -497,13 +497,7 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
             message = validated_data.get('message', '')
             is_anonymous = validated_data.get('is_anonymous', False)
 
-            normalized_phone = ''
-            if phone_number:
-                normalized_phone = phone_number.replace('+', '').replace(' ', '').replace('-', '')
-                if normalized_phone.startswith('0') and len(normalized_phone) == 10:
-                    normalized_phone = normalized_phone[1:]
-                if len(normalized_phone) == 9:
-                    normalized_phone = f'237{normalized_phone}'
+            normalized_phone = CamPayManager.normalize_phone_number(phone_number)
 
             if payment_method != 'BANK':
                 if not phone_number or not (normalized_phone.startswith('237') and len(normalized_phone) == 12):
@@ -634,16 +628,24 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
                 # Invalidate campaigns list cache
                 cache.delete("campaign_list")
                 
+                payment_url = payment_link.get("link") if isinstance(payment_link, dict) else None
+                if not payment_url:
+                    logger.error("CamPay did not provide a payment link for donation %s", donation.id)
+                    raise ValueError("CamPay did not return a payment link")
+
                 return Response(
-                    {'payment_link': payment_link['link']},
+                    {'payment_link': payment_url},
                     status=status.HTTP_201_CREATED
                 )
 
-            except Exception as campay_error:
-                error_message = campay_error['message'] if isinstance(campay_error, dict) and 'message' in campay_error else str(campay_error)
+            except Exception:
+                logger.exception("CamPay payment-link creation failed for donation %s", donation.id)
                 return Response(
-                    {'error': f"Payment service error: {error_message}", 'campay_error': True},
-                    status=status.HTTP_400_BAD_REQUEST,
+                    {
+                        'error': 'We could not start your payment. Please try again or contact support.',
+                        'campay_error': True,
+                    },
+                    status=status.HTTP_502_BAD_GATEWAY,
                 )
 
         except Exception as e:

@@ -1,6 +1,16 @@
-from typing import Dict, Optional, Union
-from campay.sdk import Client as CamPayClient
+import logging
 import re
+from typing import Dict, Optional, Union
+
+import requests
+from campay.sdk import Client as CamPayClient
+
+
+logger = logging.getLogger(__name__)
+
+
+class CamPayPaymentError(Exception):
+    """Raised when CamPay cannot create a usable payment link."""
 
 
 class CamPayManager:
@@ -44,6 +54,18 @@ class CamPayManager:
         # Cameroon phone number pattern (237) followed by 9 digits
         pattern = r'^237\d{9}$'
         return bool(re.match(pattern, phone))
+
+    @staticmethod
+    def normalize_phone_number(phone: Optional[str]) -> str:
+        """Normalize Cameroon phone numbers to the 237XXXXXXXXX format."""
+        normalized_phone = re.sub(r"[^0-9]", "", phone or "")
+        if normalized_phone.startswith("00"):
+            normalized_phone = normalized_phone[2:]
+        if normalized_phone.startswith("0") and len(normalized_phone) == 10:
+            normalized_phone = normalized_phone[1:]
+        if len(normalized_phone) == 9:
+            normalized_phone = f"237{normalized_phone}"
+        return normalized_phone
 
     def collect_payment(self, 
                        amount: Union[int, float, str],
@@ -108,7 +130,9 @@ class CamPayManager:
         """
         Create a payment link for customer checkout.
         """
-        if phone and not self.validate_phone_number(phone):
+        phone_was_provided = bool(phone)
+        phone = self.normalize_phone_number(phone)
+        if phone_was_provided and not self.validate_phone_number(phone):
             raise ValueError("Invalid phone number format. Must start with 237 followed by 9 digits")
 
         try:
@@ -175,32 +199,101 @@ class CamPayManager:
             }
 
         try:
-            # Call the CamPay API
-            response = self.client.get_payment_link({
-                "amount": amount,
-                "currency": currency,
-                "description": description,
-                "external_reference": external_reference,
-                "from": phone if phone else "",
-                "first_name": first_name_clean,
-                "last_name": last_name_clean,
-                "email": email_clean,
-                "redirect_url": redirect_url,
-                "failure_redirect_url": failure_redirect_url,
-                "payment_options": payment_options
-            })
-            
-            # Check for error in response
-            if isinstance(response, dict) and 'error_code' in response:
-                raise Exception(response.get('message', 'Error creating payment link'))
-                
-            return response
-            
-        except Exception as e:
-            print(f">>>>>>>>>>>>>>>>>>:  Getting payment link...")
-            print(f">>>>>>>>>>>>>>>>>>:  {str(e)}")
-            # Re-raise the exception to be handled by the caller
-            raise
+            token_response = self.client.get_token()
+        except Exception as error:
+            logger.exception("CamPay authentication failed while creating a payment link")
+            raise CamPayPaymentError("CamPay authentication failed") from error
+
+        token = token_response.get("token") if isinstance(token_response, dict) else None
+        if not token:
+            logger.error("CamPay authentication failed while creating a payment link")
+            raise CamPayPaymentError("CamPay authentication failed")
+
+        payload = {
+            "amount": amount,
+            "currency": currency,
+            "description": description,
+            "external_reference": external_reference,
+            "from": phone or "",
+            "first_name": first_name_clean,
+            "last_name": last_name_clean,
+            "email": email_clean,
+            "redirect_url": redirect_url,
+            "failure_redirect_url": failure_redirect_url,
+            "payment_options": payment_options,
+        }
+        response = requests.post(
+            f"{self.client.host}/api/get_payment_link/",
+            json=payload,
+            headers={
+                "Authorization": f"Token {token}",
+                "Content-Type": "application/json",
+            },
+            timeout=30,
+        )
+
+        sensitive_headers = {
+            "authorization",
+            "cookie",
+            "proxy-authorization",
+            "set-cookie",
+        }
+        response_headers = {
+            name: (
+                "[REDACTED]"
+                if name.lower() in sensitive_headers
+                or "token" in name.lower()
+                or "api-key" in name.lower()
+                else value
+            )
+            for name, value in response.headers.items()
+        }
+        logger.info(
+            "CamPay payment-link response: status=%s headers=%s body=%s",
+            response.status_code,
+            response_headers,
+            response.text,
+        )
+
+        if not 200 <= response.status_code < 300:
+            logger.error(
+                "CamPay payment-link request failed with HTTP status %s",
+                response.status_code,
+            )
+            raise CamPayPaymentError("CamPay rejected the payment-link request")
+
+        try:
+            response_data = response.json()
+        except ValueError as error:
+            logger.error("CamPay payment-link response was not valid JSON")
+            raise CamPayPaymentError("CamPay returned an invalid response") from error
+
+        if not isinstance(response_data, dict):
+            logger.error("CamPay payment-link response was not a JSON object")
+            raise CamPayPaymentError("CamPay returned an invalid response")
+
+        nested_data = response_data.get("data")
+        if not isinstance(nested_data, dict):
+            nested_data = {}
+
+        provider_status = response_data.get("status", nested_data.get("status"))
+        if provider_status is not None and str(provider_status).upper() not in {
+            "SUCCESS",
+            "SUCCESSFUL",
+        }:
+            logger.error("CamPay payment-link request returned status %r", provider_status)
+            raise CamPayPaymentError("CamPay could not create the payment link")
+
+        payment_link = response_data.get("link") or nested_data.get("link")
+        if not isinstance(payment_link, str) or not payment_link.strip():
+            logger.error("CamPay payment-link response did not contain a usable link")
+            raise CamPayPaymentError("CamPay did not return a payment link")
+
+        return {
+            "status": "SUCCESSFUL",
+            "link": payment_link.strip(),
+            "reference": response_data.get("reference") or nested_data.get("reference"),
+        }
 
     def check_transaction_status(self, reference: str) -> Dict:
         """
