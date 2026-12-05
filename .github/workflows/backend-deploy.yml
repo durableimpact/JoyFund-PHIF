@@ -21,6 +21,7 @@ jobs:
           SSHPASS: ${{ secrets.PASSWORD }}
         run: |
           sshpass -e ssh -o StrictHostKeyChecking=no ${{ secrets.USER }}@${{ secrets.HOST }} << 'ENDSSH'
+            set -e
             cd /root/projects/JoyFund/backend
 
             git fetch origin main

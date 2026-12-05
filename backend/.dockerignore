@@ -18,6 +18,7 @@ venv/
 db.sqlite3
 media/
 static/
+backup_data/
 
 # Environment secrets
 .env
