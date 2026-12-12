@@ -879,56 +879,62 @@ export default function CampaignDetailPage() {
                 </div>
 
                 {/* Campaign meta */}
-                <div className="mt-10 grid sm:grid-cols-2 gap-4">
-                  <div className="flex items-center gap-3 bg-gray-50 rounded-2xl p-4">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-100">
-                      <Calendar className="w-4 h-4 text-gray-500" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
-                        {t("campaignDetail.started")}
-                      </p>
-                      <p className="text-sm font-bold text-[#1A1A2E]">
-                        {new Date(campaign.created_at).toLocaleDateString(
-                          locale,
-                          { month: "long", day: "numeric", year: "numeric" },
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 bg-gray-50 rounded-2xl p-4">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-100">
-                      <Globe className="w-4 h-4 text-gray-500" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
-                        {t("campaignDetail.category")}
-                      </p>
-                      <p className="text-sm font-bold text-[#1A1A2E] capitalize">
-                        {campaign.event_type?.toLowerCase() ||
-                          t("campaignDetail.generalCategory")}
-                      </p>
-                    </div>
-                  </div>
-                  {campaign.end_date && (
+                {!isShareADrink && (
+                  <div className="mt-10 grid sm:grid-cols-2 gap-4">
                     <div className="flex items-center gap-3 bg-gray-50 rounded-2xl p-4">
                       <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-100">
                         <Calendar className="w-4 h-4 text-gray-500" />
                       </div>
                       <div>
                         <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
-                          {t("campaignDetail.ends")}
+                          {t("campaignDetail.started")}
                         </p>
                         <p className="text-sm font-bold text-[#1A1A2E]">
-                          {new Date(campaign.end_date).toLocaleDateString(
+                          {new Date(campaign.created_at).toLocaleDateString(
                             locale,
                             { month: "long", day: "numeric", year: "numeric" },
                           )}
                         </p>
                       </div>
                     </div>
-                  )}
-                </div>
+                    <div className="flex items-center gap-3 bg-gray-50 rounded-2xl p-4">
+                      <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-100">
+                        <Globe className="w-4 h-4 text-gray-500" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
+                          {t("campaignDetail.category")}
+                        </p>
+                        <p className="text-sm font-bold text-[#1A1A2E] capitalize">
+                          {campaign.event_type?.toLowerCase() ||
+                            t("campaignDetail.generalCategory")}
+                        </p>
+                      </div>
+                    </div>
+                    {campaign.end_date && (
+                      <div className="flex items-center gap-3 bg-gray-50 rounded-2xl p-4">
+                        <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-gray-100">
+                          <Calendar className="w-4 h-4 text-gray-500" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
+                            {t("campaignDetail.ends")}
+                          </p>
+                          <p className="text-sm font-bold text-[#1A1A2E]">
+                            {new Date(campaign.end_date).toLocaleDateString(
+                              locale,
+                              {
+                                month: "long",
+                                day: "numeric",
+                                year: "numeric",
+                              },
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </TabsContent>
 
               {/* ── Impact Tab ── */}

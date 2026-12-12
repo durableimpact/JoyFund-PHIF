@@ -1,0 +1,56 @@
+## revamp on the current website
+
+**We are to do a revamp on the current website to fit the following corrections.
+The landing page hero should include three buttons Start a joyfund, share a drink and Give As. All specifications are higlighted in the document Brief Explanatory design for UI/ Ux revamp.pdf. Do well to check it.
+
+## first task
+go through the document in depth and give me your understanding of the requirements.
+
+## task 2
+compare the requirements against the existing system's implementation and give me a clear rundown on how it will be done.
+
+## task 3
+We are starting **ONLY** with the share a drink button addition, which will appear in the middle of the two existing buttons.
+** constraints 
+- Do not do any other modification than on the share a drink scope.
+- Do not invent data or content, information, design tokens or a new design system. Use the design system and tokens already present in the live app.
+- Do not take any creative liberty outside of the ones stated in the document without my consultation and validation
+
+# The share a drink entire flow will be now changed.
+Share a drink will become an institutional project rather than one launched by a user 'eric kepeh'.
+You will take all the content present on share a drink as of now and revamp it to ensure it reads 'organised by or and initiative of Joyfund'.
+Keep all existing backend rules and db data, use same function calls, api routes and calls as well. the only real change here is how the share a drink campaign is accessed and understood.
+
+if you have understood my specification, stat with task 1 and give me your outpout before moving on to the next upon my validation. 
+
+## task 4
+
+Share a drink revamp is now completed, so we are going to work on the next adjustment and that you will work on in this UI Ux revamp is the Give as button. 
+
+## 'Give As' button explanation
+- This nex flow is to appeal to different historically strong philantropic communities. 
+- On btn click the entire workflow is as described in the UX revamp.pdf file
+- The various communities shall be represented by carefully designed cards that are cmoposed of : logo image, community name, marketing text and action button, exactly as shown in the pdf file. Every card leads to a apge specific to that particular community as far as content is concerned, but the layout is the same, following or copying from the share a drink model and principle. However, these donations do not fall under any campaign but directly to Joyfund itself. However, the donations follow the preexisting donation flow except for campaign selection. text here needs to be extremely well crafted to speak to the groups directly.
+- Use a single Give As page model that you will just replicate for all (it is the same page layout for share a drink albeit with some twitches).
+ Before starting this task, here are the steps:
+ - restudy the pdf file and give me a your thorough understanding of this section of the requirements alongside your understanding of my explanations and requirements.
+ - Once I validate the above, move to the next, that is studying the current donation workflow and determining the most efficient, secure and shortest way to implement this revamp. let me know in case there could be any loop holes, breaks etc.
+ - once I validate step 2 above, start with content scrapping and building the different components needed here. use appropriate icon library for this.
+ - once step 3 above is done, you won't need my validation to move to step 4 here. in this step, you build the pages one after the other, starting from the diaspora. Note that diasporans have to specify their country of residence and it has to be stored in db.
+
+## very important rule
+
+to move from 1 task to the next, you need to give me the output of the current task and await my validation first. 
+
+ensure that backup is up to date in case there is a break we can easily recover old system.
+make sure you go through the entire system first to understand the context and concept clearly before doing any form of modification.
+unless a dependancy is abosolutely necessary, do not install it. Use always the shortest and most secure path for execution for every task.
+
+start now.
+
+delete campaigns where title is 'Une(s) Anniversaire Joyfund' and 'Teens in AI Global Techathon Cameroun'
+
+dernière mise à jour, supprime de puis la bdd : campaigns where title is 'Une(s) Anniversaire Joyfund' and 'Teens in AI Global Techathon Cameroun'
+
+sur les pages de share a drink et Div As, enleve les éléments : catégories, commnece/start date et se termine/end date. 
+sur la page principale 'Give As', les cartes des différentes communautés doivent etre tous sur une seule ligne sur desktop. Corrige seulements ces éléments ci, ne touche à rien d'autre. Utilise le chemin le plus cour et sure possible et termine la tache dans le minimum d'itérations possibles.
