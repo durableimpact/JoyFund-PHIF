@@ -1,103 +1,218 @@
-from decimal import Decimal
+import json
 import logging
+from decimal import Decimal, InvalidOperation
+
 from celery import shared_task
-from django.utils import timezone
+from celery.exceptions import Retry
+from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
+from requests.exceptions import RequestException
+
 from campaigns.models import Donation, Payment
 from payments.models import Transaction
-import json
+from utils.campay import CamPayManager, CamPayPaymentError
 
 logger = logging.getLogger(__name__)
 
 
-@shared_task
-def process_payment_task(webhook_data: dict):
+def _decimal_value(value, field_name):
+    try:
+        result = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError(f"CamPay returned an invalid {field_name}.") from exc
+    if not result.is_finite():
+        raise ValueError(f"CamPay returned an invalid {field_name}.")
+    return result
+
+
+def _validate_campay_transaction(webhook_data, transaction_data, expected_amount):
+    callback_reference = webhook_data.get("reference")
+    callback_external_reference = webhook_data.get("external_reference")
+    reference = transaction_data.get("reference")
+    external_reference = transaction_data.get("external_reference")
+
+    if not all(
+        isinstance(value, str) and value.strip()
+        for value in (
+            callback_reference,
+            callback_external_reference,
+            reference,
+            external_reference,
+        )
+    ):
+        raise ValueError("CamPay transaction references are missing.")
+    if callback_reference != reference:
+        raise ValueError("CamPay transaction reference does not match the callback.")
+    if callback_external_reference != external_reference:
+        raise ValueError("CamPay donation reference does not match the callback.")
+
+    operator = transaction_data.get("operator", "")
+    if not isinstance(operator, str):
+        operator = ""
+    operator = operator.upper()
+
+    provider_status = str(transaction_data.get("status", "")).upper()
+    if provider_status not in {"SUCCESSFUL", "FAILED"}:
+        return {
+            "status": "PENDING",
+            "reference": reference,
+            "external_reference": external_reference,
+            "operator": operator,
+        }
+
+    if provider_status == "FAILED":
+        return {
+            "status": provider_status,
+            "reference": reference,
+            "external_reference": external_reference,
+            "operator": operator,
+        }
+
+    currency = transaction_data.get("currency")
+    if not isinstance(currency, str) or currency.strip().upper() != "XAF":
+        raise ValueError("CamPay transaction currency is not XAF.")
+
+    amount = _decimal_value(transaction_data.get("amount"), "amount")
+    if amount <= 0 or amount != expected_amount:
+        raise ValueError("CamPay transaction amount does not match the donation.")
+
+    callback_amount = webhook_data.get("amount")
+    if callback_amount is not None:
+        if _decimal_value(callback_amount, "callback amount") != amount:
+            raise ValueError("Callback amount does not match CamPay's verified amount.")
+
+    app_amount = _decimal_value(
+        transaction_data.get("app_amount", amount),
+        "received amount",
+    )
+    if app_amount <= 0 or app_amount > amount:
+        raise ValueError("CamPay returned an invalid received amount.")
+
+    return {
+        "status": provider_status,
+        "reference": reference,
+        "external_reference": external_reference,
+        "amount": amount,
+        "app_amount": app_amount,
+        "operator": operator,
+    }
+
+
+@shared_task(bind=True, max_retries=5, default_retry_delay=60)
+def process_payment_task(self, webhook_data: dict):
     """
-    Process payment webhook data asynchronously for Donations.
+    Verify and process a CamPay notification asynchronously for donations.
     """
     try:
-        logger.info(
-            f"Starting process_payment_task for ref: {webhook_data.get('external_reference')}"
-        )
-
-        # Extract key information from webhook
+        callback_external_reference = webhook_data.get("external_reference")
         campay_reference = webhook_data.get("reference")
-        external_reference = webhook_data.get("external_reference")
-
-        status = webhook_data.get("status")
-        operator = webhook_data.get("operator", "").upper()
-
-        amount = Decimal(str(webhook_data.get("amount", "0")))
-        app_amount = Decimal(str(webhook_data.get("app_amount", "0")))
-
-        if not external_reference:
-            logger.error("Missing external_reference in webhook data")
+        if not callback_external_reference or not campay_reference:
             return {
                 "status": "error",
-                "message": "Missing external_reference in webhook data",
+                "message": "CamPay transaction references are required.",
+            }
+
+        try:
+            donation = Donation.objects.select_related("payment").get(
+                id=callback_external_reference
+            )
+        except (Donation.DoesNotExist, ValueError):
+            return {
+                "status": "error",
+                "message": f"Donation not found: {callback_external_reference}",
+            }
+        expected_amount = donation.payment.amount
+
+        campay = CamPayManager(
+            app_username=settings.CAMPAY_APP_USERNAME,
+            app_password=settings.CAMPAY_APP_PASSWORD,
+            environment=settings.CAMPAY_ENVIRONMENT,
+        )
+        try:
+            provider_data = campay.check_transaction_status(campay_reference)
+        except RequestException as exc:
+            logger.warning(
+                "CamPay verification request failed for donation %s",
+                callback_external_reference,
+                exc_info=True,
+            )
+            raise self.retry(exc=exc)
+        except CamPayPaymentError as exc:
+            logger.error(
+                "CamPay could not verify donation %s: %s",
+                callback_external_reference,
+                exc,
+            )
+            return {"status": "error", "message": "CamPay verification failed."}
+
+        try:
+            verified = _validate_campay_transaction(
+                webhook_data,
+                provider_data,
+                expected_amount,
+            )
+        except ValueError as exc:
+            logger.warning(
+                "Rejected unverified CamPay notification for donation %s: %s",
+                callback_external_reference,
+                exc,
+            )
+            return {"status": "error", "message": str(exc)}
+
+        if verified["status"] == "PENDING":
+            return {
+                "status": "pending",
+                "message": "CamPay has not finalized this transaction.",
             }
 
         with transaction.atomic():
             try:
-                # Use select_for_update to prevent race conditions if multiple webhooks arrive
                 donation = (
                     Donation.objects.select_related("payment")
                     .select_for_update()
-                    .get(id=external_reference)
+                    .get(id=verified["external_reference"])
                 )
             except (Donation.DoesNotExist, ValueError):
-                logger.error(
-                    f"Donation not found for external_reference: {external_reference}"
-                )
                 return {
                     "status": "error",
-                    "message": f"Donation not found: {external_reference}",
+                    "message": "Donation not found.",
                 }
 
             payment = donation.payment
-
-            # Prevent duplicate successful processing
+            if (
+                payment.payment_reference
+                and payment.payment_reference != verified["reference"]
+            ):
+                return {
+                    "status": "error",
+                    "message": "CamPay reference does not match the donation payment.",
+                }
             if payment.payment_status == "SUCCESS":
-                logger.warning(f"Payment already processed: {payment.payment_id}")
-
                 return {"status": "success", "message": "Payment already processed"}
 
-            # STORE RAW WEBHOOK
-            payment.payment_reference = campay_reference
+            if payment.amount != expected_amount:
+                return {
+                    "status": "error",
+                    "message": "Donation amount changed during CamPay verification.",
+                }
 
-            # REFERENCES
-            payment.payment_reference = campay_reference
+            payment.payment_reference = verified["reference"]
+            if verified["operator"] in {"MTN", "ORANGE"}:
+                payment.payment_method = verified["operator"]
 
-            # Map operator to payment method if applicable
-            if operator in ["MTN", "ORANGE"]:
-                payment.payment_method = operator
-
-            # MONEY VALUES
-            payment.amount = amount
-            payment.app_amount = app_amount
-
-            # AGGREGATOR FEE
-            payment.aggregator_fee = amount - app_amount
-
-            if status == "SUCCESSFUL":
+            if verified["status"] == "SUCCESSFUL":
+                payment.amount = verified["amount"]
+                payment.app_amount = verified["app_amount"]
+                payment.aggregator_fee = payment.amount - payment.app_amount
                 payment.payment_status = "SUCCESS"
                 donation.status = "SUCCESS"
-                logger.info(f"Payment SUCCESS for donation {donation.id}")
             else:
                 payment.payment_status = "FAILED"
                 donation.status = "FAILED"
-                logger.warning(f"Payment {status} for donation {donation.id}")
 
-            # SAVE PAYMENT FIRST
             payment.save()
-
-            # SAVE DONATION
-            # Donation.save() will calculate:
-            # - platform_fee_amount
-            # - net_amount
             donation.save()
-
-            logger.info(f"Donation {donation.id} processed successfully")
 
             return {
                 "status": "success",
@@ -108,6 +223,8 @@ def process_payment_task(webhook_data: dict):
                 "aggregator_fee": str(payment.aggregator_fee),
             }
 
+    except Retry:
+        raise
     except Exception as e:
         logger.exception(f"Error processing payment: {str(e)}")
         return {"status": "error", "message": str(e)}

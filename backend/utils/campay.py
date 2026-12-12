@@ -1,6 +1,7 @@
 import logging
 import re
 from typing import Dict, Optional, Union
+from urllib.parse import quote
 
 import requests
 from campay.sdk import Client as CamPayClient
@@ -31,6 +32,11 @@ class CamPayManager:
             raise ValueError("Environment must be either 'DEV' or 'PROD'")
 
         self.environment = environment
+        self.host = (
+            "https://demo.campay.net"
+            if environment == "DEV"
+            else "https://www.campay.net"
+        )
         self.mock_mode = (environment == "DEV" and not app_username and not app_password)
         if self.mock_mode:
             self.client = None
@@ -305,7 +311,61 @@ class CamPayManager:
         Returns:
             Dict: Transaction status response
         """
-        return self.client.get_transaction_status({"reference": reference})
+        if self.mock_mode:
+            raise CamPayPaymentError(
+                "CamPay transaction verification is unavailable in mock mode."
+            )
+
+        token_response = requests.post(
+            f"{self.host}/api/token/",
+            json={
+                "username": self.client.app_username,
+                "password": self.client.app_password,
+            },
+            timeout=10,
+            verify=True,
+            allow_redirects=False,
+        )
+        token_response.raise_for_status()
+        if token_response.status_code != requests.codes.ok:
+            raise CamPayPaymentError("CamPay authentication was unsuccessful.")
+
+        try:
+            token = token_response.json().get("token")
+        except (AttributeError, ValueError) as exc:
+            raise CamPayPaymentError(
+                "CamPay returned an invalid authentication response."
+            ) from exc
+        if not isinstance(token, str) or not token:
+            raise CamPayPaymentError("CamPay authentication did not return a token.")
+
+        status_response = requests.get(
+            f"{self.host}/api/transaction/{quote(reference, safe='')}/",
+            headers={
+                "Authorization": f"Token {token}",
+                "Content-Type": "application/json",
+            },
+            timeout=10,
+            verify=True,
+            allow_redirects=False,
+        )
+        status_response.raise_for_status()
+        if status_response.status_code != requests.codes.ok:
+            raise CamPayPaymentError(
+                "CamPay transaction verification was unsuccessful."
+            )
+
+        try:
+            transaction_data = status_response.json()
+        except ValueError as exc:
+            raise CamPayPaymentError(
+                "CamPay returned an invalid transaction response."
+            ) from exc
+        if not isinstance(transaction_data, dict):
+            raise CamPayPaymentError(
+                "CamPay returned an invalid transaction response."
+            )
+        return transaction_data
 
     def disburse_payment(self,
                         amount: Union[int, float, str],
