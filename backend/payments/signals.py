@@ -127,12 +127,15 @@ def create_transactions_on_successful_donation(sender, instance: Donation, **kwa
             balance=F('balance') + platform_amount
         )
 
-        # 5. Reflect the escrow portion on the campaign's fundraising progress
-        instance.campaign.__class__.objects.filter(pk=instance.campaign.id).update(
-            current_amount=F('current_amount') + escrow_amount
-        )
+        # Community donations go to JoyFund's pool, not to an individual campaign.
+        if instance.campaign_id:
+            instance.campaign.__class__.objects.filter(pk=instance.campaign_id).update(
+                current_amount=F('current_amount') + escrow_amount
+            )
     
     # After successful transaction processing, notify stakeholders via WebSocket
+    if not instance.campaign_id:
+        return
     try:
         notify_donation_made.delay(
             donation_id=str(instance.id),

@@ -1,5 +1,11 @@
 from .campaign import CampaignViewSet, CampaignAvailableBalanceListView
-from .donation import DonationViewSet, NestedDonationViewSet, DonationCreateViewSet
+from .donation import (
+    CommunityDonationCreateAPIView,
+    CommunityDonationSummaryAPIView,
+    DonationViewSet,
+    NestedDonationViewSet,
+    DonationCreateViewSet,
+)
 from .review import CampaignReviewViewSet
 
 __all__ = [
@@ -7,6 +13,8 @@ __all__ = [
     "DonationViewSet",
     "NestedDonationViewSet",
     "DonationCreateViewSet",
+    "CommunityDonationCreateAPIView",
+    "CommunityDonationSummaryAPIView",
     "CampaignAvailableBalanceListView",
     "CampaignReviewViewSet",
 ]

@@ -84,6 +84,8 @@ def handle_donation_success(sender, instance: Donation, created, **kwargs):
     
     # Auto-publish campaign on first successful donation
     campaign = instance.campaign
+    if campaign is None:
+        return
     if not campaign.is_public:
         Campaign.objects.filter(pk=campaign.pk).update(is_public=True)
         campaign.is_public = True
@@ -153,6 +155,8 @@ def create_donation_notification_and_broadcast(sender, instance, created, **kwar
     
     # Get campaign data
     campaign = instance.campaign
+    if campaign is None:
+        return
     donor_user = campaign.donor.user if campaign.donor else None
     
     if not donor_user:

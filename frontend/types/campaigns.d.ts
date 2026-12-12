@@ -293,6 +293,31 @@ declare interface DonationCreatePayload {
   failure_url: string;
 }
 
+declare interface CommunityDonationCreatePayload {
+  community: "diaspora" | "corporate" | "alumni" | "muslim" | "christian" | "other";
+  country_of_residence: string;
+  group_name?: string;
+  donor_name?: string;
+  amount: number;
+  message?: string;
+  is_anonymous?: boolean;
+  payment_method: PaymentMethod;
+  phone_number?: string;
+  success_url: string;
+  failure_url: string;
+}
+
+declare interface CommunityDonationSummary {
+  total_raised: string;
+  donation_count: number;
+  recent_donations: Array<{
+    id: string;
+    donor_name: string;
+    net_amount: string;
+    country_of_residence: string | null;
+  }>;
+}
+
 // ── Campaign Analytics ──
 
 declare type CampaignViewSource =

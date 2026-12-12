@@ -5,7 +5,13 @@ from .campaign import (
     CampaignListSerializer,
     CampaignStaffSerializer,
 )
-from .donation import DonationCreateSerializer, DonationDetailSerializer, DonationListSerializer
+from .donation import (
+    CommunityDonationCreateSerializer,
+    CommunityDonationListSerializer,
+    DonationCreateSerializer,
+    DonationDetailSerializer,
+    DonationListSerializer,
+)
 
 __all__ = [
     "CampaignCreateUpdateSerializer",
@@ -16,4 +22,6 @@ __all__ = [
     "DonationCreateSerializer",
     "DonationDetailSerializer",
     "DonationListSerializer",
+    "CommunityDonationCreateSerializer",
+    "CommunityDonationListSerializer",
 ]

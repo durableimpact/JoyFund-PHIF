@@ -7,6 +7,8 @@ from campaigns.views import (
     DonationViewSet,
     NestedDonationViewSet,
     DonationCreateViewSet,
+    CommunityDonationCreateAPIView,
+    CommunityDonationSummaryAPIView,
     CampaignAvailableBalanceListView,
     CampaignReviewViewSet,
 )
@@ -60,7 +62,19 @@ reviews_router.register(r"reviews", CampaignReviewViewSet, basename="campaign-re
 
 urlpatterns = (
     # Register specific routes FIRST, generic routes LAST
-    donations_router.urls
+    [
+        path(
+            "community-donations/",
+            CommunityDonationCreateAPIView.as_view(),
+            name="community-donation-create",
+        ),
+        path(
+            "community-donations/<str:community>/summary/",
+            CommunityDonationSummaryAPIView.as_view(),
+            name="community-donation-summary",
+        ),
+    ]
+    + donations_router.urls
     + reviews_router.urls
     + nested_donations.urls
     + campaigns_router.urls

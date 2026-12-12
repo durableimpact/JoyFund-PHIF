@@ -1,6 +1,8 @@
 import uuid
 from decimal import Decimal
+from urllib.parse import urlsplit
 
+from django.conf import settings
 from rest_framework import serializers
 
 from campaigns.models import Donation,Payment,DonationEvent,PaymentEvent
@@ -36,7 +38,9 @@ class DonationEventSerializer(serializers.ModelSerializer):
         exclude = ['donation']
 
 class DonationDetailSerializer(serializers.ModelSerializer):
-    campaign_id = serializers.UUIDField(source='campaign.id', read_only=True)
+    campaign_id = serializers.UUIDField(
+        source='campaign.id', read_only=True, allow_null=True
+    )
     donor_id = serializers.UUIDField(source='donor.id', read_only=True, allow_null=True)
 
     payment = PaymentSerializer(read_only=True)
@@ -63,7 +67,9 @@ class DonationDetailSerializer(serializers.ModelSerializer):
 
 
 class DonationListSerializer(serializers.ModelSerializer):
-    campaign_title = serializers.CharField(source='campaign.title', read_only=True)
+    campaign_title = serializers.CharField(
+        source='campaign.title', read_only=True, allow_null=True
+    )
 
     class Meta:
         model = Donation
@@ -101,6 +107,75 @@ class DonationCreateSerializer(serializers.ModelSerializer):
             'success_url',
             'failure_url',
         ]
+
+
+class CommunityDonationCreateSerializer(serializers.Serializer):
+    community = serializers.ChoiceField(choices=Donation.COMMUNITY_CHOICES)
+    country_of_residence = serializers.CharField(min_length=2, max_length=2)
+    group_name = serializers.CharField(
+        max_length=150, required=False, allow_blank=True, default=""
+    )
+    donor_name = serializers.CharField(
+        max_length=100, required=False, allow_blank=True, default=""
+    )
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2)
+    message = serializers.CharField(required=False, allow_blank=True, default="")
+    is_anonymous = serializers.BooleanField(default=False)
+    payment_method = serializers.CharField()
+    phone_number = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True, default=""
+    )
+    success_url = serializers.URLField()
+    failure_url = serializers.URLField()
+
+    def validate_country_of_residence(self, value):
+        return value.strip().upper()
+
+    def validate_success_url(self, value):
+        return self._validate_return_url(value)
+
+    def validate_failure_url(self, value):
+        return self._validate_return_url(value)
+
+    @staticmethod
+    def _validate_return_url(value):
+        parsed_url = urlsplit(value)
+        origin = f"{parsed_url.scheme}://{parsed_url.netloc}"
+        if origin not in settings.CORS_ALLOWED_ORIGINS:
+            raise serializers.ValidationError(
+                "The return URL must use an approved JoyFund website origin."
+            )
+        return value
+
+    def validate(self, attrs):
+        if attrs["community"] != "diaspora" and not attrs["group_name"].strip():
+            raise serializers.ValidationError(
+                {"group_name": "A group name is required for this community."}
+            )
+        return attrs
+
+
+class CommunityDonationListSerializer(serializers.ModelSerializer):
+    donor_name = serializers.SerializerMethodField()
+    country_of_residence = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Donation
+        fields = [
+            "id",
+            "donor_name",
+            "net_amount",
+            "created_at",
+            "country_of_residence",
+        ]
+
+    def get_donor_name(self, obj):
+        return "Anonymous" if obj.is_anonymous else obj.donor_name
+
+    def get_country_of_residence(self, obj):
+        if obj.community != "diaspora" or obj.is_anonymous:
+            return None
+        return obj.country_of_residence or None
 
 
 # class DonationCreateSerializer(serializers.Serializer):

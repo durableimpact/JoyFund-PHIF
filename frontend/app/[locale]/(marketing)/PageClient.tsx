@@ -199,10 +199,10 @@ export default function HomePage() {
         {t("hero.shareADrink")}
       </Link>
       <Link
-        href="/explore"
+        href="/give-as"
         className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-semibold text-white border-2 border-white/40 hover:bg-white/10 transition-all"
       >
-        {t("hero.exploreCampaigns")} <ArrowRight size={16} />
+        {t("hero.giveAs")} <ArrowRight size={16} />
       </Link>
     </div>
 

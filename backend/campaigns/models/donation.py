@@ -8,6 +8,15 @@ from .payment import Payment
 
 
 class Donation(models.Model):
+    COMMUNITY_CHOICES = [
+        ("diaspora", "Diaspora Community"),
+        ("corporate", "Corporate Group"),
+        ("alumni", "Alumni Community"),
+        ("muslim", "Muslim Community"),
+        ("christian", "Christian Community"),
+        ("other", "Other Community"),
+    ]
+
     STATUS_CHOICES = [
         ("PENDING", "Pending"),
         ("SUCCESS", "Success"),
@@ -23,8 +32,20 @@ class Donation(models.Model):
         related_name="donations",
     )
     campaign = models.ForeignKey(
-        Campaign, on_delete=models.CASCADE, related_name="donations"
+        Campaign,
+        on_delete=models.CASCADE,
+        related_name="donations",
+        null=True,
+        blank=True,
     )
+    community = models.CharField(
+        max_length=16,
+        choices=COMMUNITY_CHOICES,
+        null=True,
+        blank=True,
+    )
+    country_of_residence = models.CharField(max_length=2, blank=True, default="")
+    group_name = models.CharField(max_length=150, blank=True, default="")
     donor_name = models.CharField(
         max_length=100, blank=True, null=True, default="Anonymous"
     )
@@ -60,6 +81,19 @@ class Donation(models.Model):
             models.Index(fields=["status"]),
             models.Index(fields=["campaign"]),
             models.Index(fields=["donor"]),
+            models.Index(
+                fields=["community", "status"],
+                name="campaigns_d_communi_84ec24_idx",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(campaign__isnull=False, community__isnull=True)
+                    | models.Q(campaign__isnull=True, community__isnull=False)
+                ),
+                name="donation_campaign_or_community",
+            )
         ]
 
     def __init__(self, *args, **kwargs):
@@ -100,7 +134,12 @@ class Donation(models.Model):
             self._initial_status = self.status
 
     def __str__(self):
-        return f"{self.amount} XAF to {self.campaign.title} by {self.donor_name}"
+        destination = (
+            self.campaign.title
+            if self.campaign_id
+            else self.get_community_display()
+        )
+        return f"{self.amount} XAF to {destination} by {self.donor_name}"
 
 
 class DonationEvent(BaseEvent):

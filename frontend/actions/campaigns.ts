@@ -189,6 +189,35 @@ export const donateToCampaign = async (
   }
 };
 
+export const donateToCommunity = async (
+  data: CommunityDonationCreatePayload,
+  access_token?: string,
+) => {
+  try {
+    const { data: donation } = await api.post<{ payment_link: string }>(
+      "/api/campaigns/community-donations/",
+      data,
+      access_token
+        ? { headers: { Authorization: `Bearer ${access_token}` } }
+        : {},
+    );
+    return donation;
+  } catch (e) {
+    handleError(e);
+  }
+};
+
+export const getCommunityDonationSummary = async (community: string) => {
+  try {
+    const { data } = await api.get<CommunityDonationSummary>(
+      `/api/campaigns/community-donations/${encodeURIComponent(community)}/summary/`,
+    );
+    return data;
+  } catch (e) {
+    handleError(e);
+  }
+};
+
 export const listCampaignDonations = async (
   campaignId: string,
   params?: Record<string, string>,

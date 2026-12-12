@@ -4,6 +4,7 @@ import logging
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Q, Sum, Count, F
 from django.db.models.functions import TruncDate, TruncWeek, TruncMonth
 from django.shortcuts import get_object_or_404
@@ -16,12 +17,15 @@ from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from accounts.models import Role
 from accounts.utils.cache import cache_response, invalidate_cache
 from campaigns.filters import DonationFilter
 from campaigns.models import Campaign, Donation, Payment
 from campaigns.serializers import (
+    CommunityDonationCreateSerializer,
+    CommunityDonationListSerializer,
     DonationCreateSerializer,
     DonationDetailSerializer,
     DonationListSerializer,
@@ -32,6 +36,63 @@ from utils.campay import CamPayManager
 _TAG = ['Donations']
 CACHE_TIMEOUT = 30
 logger = logging.getLogger(__name__)
+
+
+def _start_campay_payment(
+    *,
+    donation,
+    amount,
+    description,
+    success_url,
+    failure_url,
+    donor,
+    donor_name,
+    normalized_phone,
+    payment_method,
+    payment_options,
+):
+    campay = CamPayManager(
+        app_username=settings.CAMPAY_APP_USERNAME,
+        app_password=settings.CAMPAY_APP_PASSWORD,
+        environment=settings.CAMPAY_ENVIRONMENT,
+    )
+
+    def clean_string(value):
+        if value is None:
+            return None
+        value = str(value).strip()
+        return None if value.lower() in ("none", "null", "undefined", "") else value
+
+    first_name = None
+    last_name = None
+    email = None
+    if donor and getattr(donor, "user", None):
+        first_name = clean_string(donor.user.first_name)
+        last_name = clean_string(donor.user.last_name)
+        email = clean_string(donor.user.email)
+    else:
+        name = clean_string(donor_name)
+        if name and name.lower() != "anonymous":
+            parts = name.split()
+            first_name = parts[0]
+            last_name = " ".join(parts[1:]) if len(parts) > 1 else None
+
+    payment_link = campay.create_payment_link(
+        amount=str(amount),
+        description=description,
+        external_reference=str(donation.id),
+        redirect_url=success_url,
+        failure_redirect_url=failure_url,
+        first_name=first_name or "",
+        last_name=last_name or "",
+        email=email or "",
+        phone=normalized_phone if payment_method != "BANK" else None,
+        payment_options=payment_options,
+    )
+    payment_url = payment_link.get("link") if isinstance(payment_link, dict) else None
+    if not payment_url:
+        raise ValueError("CamPay did not return a payment link")
+    return payment_url
 
 
 class NestedDonationViewSet(
@@ -560,60 +621,20 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
                 payment=payment,
             )
 
-            # Initialize CamPay payment
-            campay = CamPayManager(
-                app_username=settings.CAMPAY_APP_USERNAME,
-                app_password=settings.CAMPAY_APP_PASSWORD,
-                environment=settings.CAMPAY_ENVIRONMENT,
-            )
-
             description = f"Donate {amount} XAF for {campaign.title}"
 
             try:
-                def _clean_str(v):
-                    if v is None:
-                        return None
-                    if isinstance(v, str):
-                        s = v.strip()
-                        if s.lower() in ("none", "null", "undefined", ""):
-                            return None
-                        return s
-                    try:
-                        s = str(v).strip()
-                        if s.lower() in ("none", "null", "undefined", ""):
-                            return None
-                        return s
-                    except Exception:
-                        return None
-
-                first_name = None
-                last_name = None
-                email = None
-                if donor and getattr(donor, 'user', None):
-                    first_name = _clean_str(getattr(donor.user, 'first_name', None))
-                    last_name = _clean_str(getattr(donor.user, 'last_name', None))
-                    email = _clean_str(getattr(donor.user, 'email', None))
-                else:
-                    name = _clean_str(donor_name)
-                    if name and name.lower() != 'anonymous':
-                        parts = name.split()
-                        if len(parts) == 1:
-                            first_name = parts[0]
-                        elif len(parts) >= 2:
-                            first_name = parts[0]
-                            last_name = ' '.join(parts[1:])
-
-                payment_link = campay.create_payment_link(
-                    amount=str(amount),
+                payment_url = _start_campay_payment(
+                    donation=donation,
+                    amount=amount,
                     description=description,
-                    external_reference=str(donation.id),
-                    redirect_url=success_url,
-                    failure_redirect_url=failure_url,
-                    first_name=first_name if first_name is not None else "",
-                    last_name=last_name if last_name is not None else "",
-                    email=email if email is not None else "",
-                    phone=normalized_phone if payment_method != 'BANK' else None,
-                    payment_options=campay_payment_options
+                    success_url=success_url,
+                    failure_url=failure_url,
+                    donor=donor,
+                    donor_name=donor_name,
+                    normalized_phone=normalized_phone,
+                    payment_method=payment_method,
+                    payment_options=campay_payment_options,
                 )
                 
                 # Invalidate all relevant caches after successful donation creation
@@ -628,11 +649,6 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
                 # Invalidate campaigns list cache
                 cache.delete("campaign_list")
                 
-                payment_url = payment_link.get("link") if isinstance(payment_link, dict) else None
-                if not payment_url:
-                    logger.error("CamPay did not provide a payment link for donation %s", donation.id)
-                    raise ValueError("CamPay did not return a payment link")
-
                 return Response(
                     {'payment_link': payment_url},
                     status=status.HTTP_201_CREATED
@@ -651,3 +667,172 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
         except Exception as e:
             logger.exception("Unexpected error creating donation")
             return Response({'error': 'An unexpected error occurred'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CommunityDonationCreateAPIView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = CommunityDonationCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        validated_data = serializer.validated_data
+
+        donor = None
+        if (
+            request.user.is_authenticated
+            and getattr(request.user, "role", None) == Role.DONOR
+        ):
+            try:
+                donor = request.user.donor
+            except Exception:
+                donor = None
+
+        payment_method = validated_data["payment_method"].strip().upper()
+        payment_options = "MOMO,CARD"
+        if payment_method in ("MTN_MOMO", "MTN"):
+            payment_method = "MTN"
+        elif payment_method in ("ORANGE_MONEY", "ORANGE"):
+            payment_method = "ORANGE"
+        elif payment_method in ("BANK", "BANK_TRANSFER"):
+            payment_method = "BANK"
+        else:
+            return Response(
+                {"error": "Unsupported payment method. Use MTN, ORANGE, or BANK."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        phone_number = validated_data.get("phone_number") or ""
+        normalized_phone = CamPayManager.normalize_phone_number(phone_number)
+        if payment_method != "BANK" and (
+            not phone_number
+            or not (
+                normalized_phone.startswith("237")
+                and len(normalized_phone) == 12
+            )
+        ):
+            return Response(
+                {
+                    "error": (
+                        "Invalid Cameroon phone number format. Use "
+                        "237XXXXXXXXX or local 9-digit format."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        amount = validated_data["amount"]
+        if settings.CAMPAY_ENVIRONMENT == "DEV" and amount > Decimal("25.00"):
+            return Response(
+                {
+                    "error": (
+                        "In demo mode, maximum amount is limited to 25.00 XAF"
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        donor_name = validated_data["donor_name"].strip()
+        is_anonymous = validated_data["is_anonymous"]
+        donor_display_name = "Anonymous"
+        if not is_anonymous:
+            if donor:
+                donor_display_name = " ".join(
+                    part
+                    for part in (donor.user.first_name, donor.user.last_name)
+                    if part
+                ).strip() or donor.user.email or "Anonymous"
+            else:
+                donor_display_name = donor_name or "Anonymous"
+
+        with transaction.atomic():
+            payment = Payment.objects.create(
+                payment_method=payment_method,
+                phone_number=normalized_phone,
+                amount=amount,
+                app_amount=amount,
+            )
+            donation = Donation.objects.create(
+                donor=donor,
+                campaign=None,
+                community=validated_data["community"],
+                country_of_residence=validated_data["country_of_residence"],
+                group_name=validated_data["group_name"].strip(),
+                donor_name=donor_display_name,
+                amount=amount,
+                message=validated_data["message"],
+                is_anonymous=is_anonymous,
+                payment=payment,
+            )
+
+        community_label = dict(Donation.COMMUNITY_CHOICES)[
+            validated_data["community"]
+        ]
+        description = f"Donate {amount} XAF to JoyFund through {community_label}"
+
+        try:
+            payment_url = _start_campay_payment(
+                donation=donation,
+                amount=amount,
+                description=description,
+                success_url=validated_data["success_url"],
+                failure_url=validated_data["failure_url"],
+                donor=donor,
+                donor_name=donor_name,
+                normalized_phone=normalized_phone,
+                payment_method=payment_method,
+                payment_options=payment_options,
+            )
+        except Exception:
+            logger.exception(
+                "CamPay payment-link creation failed for community donation %s",
+                donation.id,
+            )
+            return Response(
+                {
+                    "error": (
+                        "We could not start your payment. Please try again or "
+                        "contact support."
+                    ),
+                    "campay_error": True,
+                },
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        cache.delete("donation_list_all")
+        return Response(
+            {"payment_link": payment_url},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class CommunityDonationSummaryAPIView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, community):
+        valid_communities = {value for value, _ in Donation.COMMUNITY_CHOICES}
+        if community not in valid_communities:
+            return Response(
+                {"detail": "Community not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        donations = Donation.objects.filter(
+            community=community,
+            status="SUCCESS",
+        ).order_by("-created_at")
+        totals = donations.aggregate(
+            total_raised=Sum("net_amount"),
+            donation_count=Count("id"),
+        )
+        recent_donations = donations.select_related("donor")[:10]
+
+        return Response(
+            {
+                "total_raised": str(totals["total_raised"] or Decimal("0.00")),
+                "donation_count": totals["donation_count"],
+                "recent_donations": CommunityDonationListSerializer(
+                    recent_donations, many=True
+                ).data,
+            },
+            status=status.HTTP_200_OK,
+        )

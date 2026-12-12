@@ -85,9 +85,15 @@ class CampaignMinimalSerializer(serializers.ModelSerializer):
 
 
 class DonationMinimalSerializer(serializers.ModelSerializer):
-    campaign_id = serializers.UUIDField(source='campaign.id', read_only=True)
-    campaign_title = serializers.CharField(source='campaign.title', read_only=True)
-    campaign_slug = serializers.CharField(source='campaign.slug', read_only=True)
+    campaign_id = serializers.UUIDField(
+        source='campaign.id', read_only=True, allow_null=True
+    )
+    campaign_title = serializers.CharField(
+        source='campaign.title', read_only=True, allow_null=True
+    )
+    campaign_slug = serializers.CharField(
+        source='campaign.slug', read_only=True, allow_null=True
+    )
 
     class Meta:
         model = Donation
