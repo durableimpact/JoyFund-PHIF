@@ -24,6 +24,7 @@ import Navbar from "@/components/shared/Navbar";
 import CampaignCard from "@/components/shared/CampaignCard";
 import Reveal from "@/components/shared/Reveal";
 import { listCampaigns, getPlatformStats } from "@/actions/campaigns";
+import { SHARE_A_DRINK_CAMPAIGN_ID } from "@/lib/share-a-drink";
 import { useEffect, useState } from "react";
 
 const stepIcons = [Cake, Gift, Hospital] as const;
@@ -190,6 +191,12 @@ export default function HomePage() {
         className="btn-primary text-base px-8 py-4 inline-flex items-center gap-2"
       >
         {t("hero.startCampaign")} <Sparkles size={18} className="fill-current" />
+      </Link>
+      <Link
+        href={`/campaign/${SHARE_A_DRINK_CAMPAIGN_ID}`}
+        className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-semibold text-white border-2 border-white/40 hover:bg-white/10 transition-all"
+      >
+        {t("hero.shareADrink")}
       </Link>
       <Link
         href="/explore"

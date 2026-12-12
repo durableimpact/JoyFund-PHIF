@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_A_DRINK_CAMPAIGN_ID } from "@/lib/share-a-drink";
 
 type Props = {
   params: Promise<{ locale: string; id: string }>;
@@ -92,6 +93,7 @@ export default async function CampaignLayout({
 }) {
   const { locale, id } = await params;
   const campaign = await fetchCampaign(id);
+  const isShareADrink = id === SHARE_A_DRINK_CAMPAIGN_ID;
 
   const jsonLd = campaign
     ? {
@@ -102,9 +104,11 @@ export default async function CampaignLayout({
         url: `${BASE_URL}/${locale}/campaign/${id}`,
         image: campaign.cover_image ? resolveImageUrl(campaign.cover_image) : undefined,
         actionPlatform: "https://joy-fund.com",
-        organizer: campaign.organizer_name
-          ? { "@type": "Person", name: campaign.organizer_name }
-          : undefined,
+        organizer: isShareADrink
+          ? { "@type": "Organization", name: "JoyFund" }
+          : campaign.organizer_name
+            ? { "@type": "Person", name: campaign.organizer_name }
+            : undefined,
         eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
         location: campaign.location
           ? { "@type": "Place", name: campaign.location }

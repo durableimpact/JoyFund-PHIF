@@ -49,8 +49,55 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useI18n, useCurrentLocale } from "@/locales/client";
+import {
+  SHARE_A_DRINK_CAMPAIGN_ID,
+  shareADrinkVideos,
+} from "@/lib/share-a-drink";
 
 const VISIBLE_DONORS = 8;
+
+function ShareADrinkVideoContent() {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2">
+      {shareADrinkVideos.map((video) => (
+        <div
+          key={video.title}
+          className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+        >
+          <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
+            {video.type === "youtube" ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${video.id}?rel=0`}
+                title={video.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                loading="lazy"
+                className="absolute inset-0 h-full w-full"
+              />
+            ) : (
+              <video
+                controls
+                preload="none"
+                aria-label={video.title}
+                className="absolute inset-0 h-full w-full"
+              >
+                <source src={video.src} type="video/mp4" />
+              </video>
+            )}
+          </div>
+          <div className="pt-4">
+            <h3 className="font-bold text-[#1A1A2E]">{video.title}</h3>
+            {"description" in video && (
+              <p className="mt-2 text-sm leading-relaxed text-gray-500">
+                {video.description}
+              </p>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function DonorListDialog({
   open,
@@ -675,10 +722,12 @@ export default function CampaignDetailPage() {
   const progressPct = campaign.progress_percentage || 0;
   const voucherFundings = campaign.voucher_fundings || [];
   const transactions = campaign.transactions || [];
-  const organizerName =
-    campaign.organizer_name ||
-    campaign.donor_name ||
-    t("campaignDetail.campaignOrganizer");
+  const isShareADrink = id === SHARE_A_DRINK_CAMPAIGN_ID;
+  const organizerName = isShareADrink
+    ? "JoyFund"
+    : campaign.organizer_name ||
+      campaign.donor_name ||
+      t("campaignDetail.campaignOrganizer");
   const organizerInitial = organizerName.charAt(0).toUpperCase();
 
   const campaignTitle = campaign.title || t("general.campaign");
@@ -718,7 +767,10 @@ export default function CampaignDetailPage() {
             url: `https://joy-fund.com/campaign/${id}`,
             image: campaign.cover_image || undefined,
             organizer: organizerName
-              ? { "@type": "Person", name: organizerName }
+              ? {
+                  "@type": isShareADrink ? "Organization" : "Person",
+                  name: organizerName,
+                }
               : undefined,
             location: campaign.location
               ? { "@type": "Place", name: campaign.location }
@@ -799,7 +851,9 @@ export default function CampaignDetailPage() {
                   value="impact"
                   className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[#1DB1DB] data-active:text-[#1A1A2E] data-active:bg-transparent hover:text-[#1A1A2E] transition-colors"
                 >
-                  {t("campaignDetail.impact")}
+                  {isShareADrink
+                    ? t("campaignDetail.watchAVideo")
+                    : t("campaignDetail.impact")}
                 </TabsTrigger>
                 <TabsTrigger
                   value="transparency"
@@ -882,7 +936,10 @@ export default function CampaignDetailPage() {
                 value="impact"
                 className="pt-8 focus-visible:outline-none"
               >
-                <div className="space-y-6">
+                {isShareADrink ? (
+                  <ShareADrinkVideoContent />
+                ) : (
+                  <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
                       <h2 className="text-xl font-bold text-[#1A1A2E] font-heading">
@@ -960,7 +1017,8 @@ export default function CampaignDetailPage() {
                       </p>
                     </div>
                   )}
-                </div>
+                  </div>
+                )}
               </TabsContent>
 
               {/* ── Transparency Tab ── */}
@@ -1096,7 +1154,7 @@ export default function CampaignDetailPage() {
               {/* Organizer */}
               <div className="border-t border-gray-100 px-6 py-4">
                 <div className="flex items-center gap-3">
-                  {campaign.donor ? (
+                  {campaign.donor && !isShareADrink ? (
                     <Avatar className="w-10 h-10 bg-[#1DB1DB]">
                       <AvatarImage
                         src={campaign.donor?.user?.profile_picture ?? undefined}
@@ -1113,10 +1171,11 @@ export default function CampaignDetailPage() {
                     <p className="text-xs text-gray-400 font-medium">
                       {t("campaignDetail.organizedBy")}
                     </p>
-                    {campaign.donor && (
+                    {(campaign.donor || isShareADrink) && (
                       <p className="text-sm font-bold text-[#1A1A2E] truncate">
-                        {campaign.donor?.user?.first_name}{" "}
-                        {campaign.donor?.user?.last_name}
+                        {isShareADrink
+                          ? organizerName
+                          : `${campaign.donor?.user?.first_name ?? ""} ${campaign.donor?.user?.last_name ?? ""}`.trim()}
                       </p>
                     )}
                   </div>
