@@ -8,7 +8,10 @@ import { ArrowLeft, Heart, Loader2 } from "lucide-react";
 import { getCountries } from "react-phone-number-input";
 import { toast } from "sonner";
 import { donateToCommunity } from "@/actions/campaigns";
-import { getCurrentFeePolicy } from "@/actions/payments";
+import {
+  DEFAULT_PLATFORM_FEE_PERCENTAGE,
+  getCurrentFeePolicy,
+} from "@/actions/payments";
 import { InputPhone } from "@/components/ui/input-phone";
 import Navbar from "@/components/shared/Navbar";
 import { formatXAF } from "@/lib/utils";
@@ -60,7 +63,9 @@ export default function CommunityDonationForm({
     queryKey: ["fee-policy-current"],
     queryFn: getCurrentFeePolicy,
   });
-  const feePercentage = Number(feePolicy?.platform_fee_percentage ?? 5);
+  const feePercentage = Number(
+    feePolicy?.platform_fee_percentage ?? DEFAULT_PLATFORM_FEE_PERCENTAGE,
+  );
   const communityName = community
     ? t(community.nameKey as Parameters<typeof t>[0])
     : "";

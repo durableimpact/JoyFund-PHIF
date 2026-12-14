@@ -3,6 +3,7 @@ import uuid
 from decimal import Decimal, ROUND_HALF_UP
 from utils.models import BaseEvent
 from accounts.models import Donor
+from payments.constants import DEFAULT_PLATFORM_FEE_PERCENTAGE
 from .campaign import Campaign
 from .payment import Payment
 
@@ -58,14 +59,14 @@ class Donation(models.Model):
         decimal_places=2,
         default=0,
         editable=False,
-        help_text="5% platform management fee calculated from the received app_amount",
+        help_text="Platform operations fee calculated from the amount received using the active fee policy",
     )
     net_amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         default=0,
         editable=False,
-        help_text="Amount received from the payment gateway after aggregator charges",
+        help_text="Amount allocated to the campaign after payment processing and platform fees",
     )
 
     is_anonymous = models.BooleanField(default=False)
@@ -111,7 +112,11 @@ class Donation(models.Model):
 
             received_amount = self.payment.app_amount
             policy = FeePolicy.objects.filter(is_active=True).first()
-            fee_pct = policy.platform_fee_percentage if policy else Decimal("5.00")
+            fee_pct = (
+                policy.platform_fee_percentage
+                if policy
+                else DEFAULT_PLATFORM_FEE_PERCENTAGE
+            )
 
             fee = (received_amount * fee_pct / Decimal("100")).quantize(
                 Decimal("0.01"), rounding=ROUND_HALF_UP

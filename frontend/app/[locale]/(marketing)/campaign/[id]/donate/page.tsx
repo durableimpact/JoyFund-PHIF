@@ -9,7 +9,10 @@ import { Helmet } from "react-helmet-async";
 import { Confetti, type ConfettiRef } from "@/components/ui/confetti";
 import { formatXAF } from "@/lib/utils";
 import { getCampaign, donateToCampaign } from "@/actions/campaigns";
-import { getCurrentFeePolicy } from "@/actions/payments";
+import {
+  DEFAULT_PLATFORM_FEE_PERCENTAGE,
+  getCurrentFeePolicy,
+} from "@/actions/payments";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -151,7 +154,9 @@ function DonatePage() {
     queryFn: getCurrentFeePolicy,
   });
 
-  const platformFeePct = Number(feePolicy?.platform_fee_percentage ?? 5);
+  const platformFeePct = Number(
+    feePolicy?.platform_fee_percentage ?? DEFAULT_PLATFORM_FEE_PERCENTAGE,
+  );
   const paymentAggregatorFee = Math.round(amount * 0.02);
   const afterAggregator = amount - paymentAggregatorFee;
   const operationsFee = Math.round(afterAggregator * platformFeePct / 100);

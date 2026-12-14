@@ -4,7 +4,10 @@ import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import { useI18n } from "@/locales/client";
 import { useQuery } from "@tanstack/react-query";
-import { getCurrentFeePolicy } from "@/actions/payments";
+import {
+  DEFAULT_PLATFORM_FEE_PERCENTAGE,
+  getCurrentFeePolicy,
+} from "@/actions/payments";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 export default function HowItWorksPage() {
@@ -14,9 +17,13 @@ export default function HowItWorksPage() {
     queryFn: getCurrentFeePolicy,
   });
 
-  const platformFeePct = Number(feePolicy?.platform_fee_percentage ?? 0);
+  const platformFeePct = Number(
+    feePolicy?.platform_fee_percentage ?? DEFAULT_PLATFORM_FEE_PERCENTAGE,
+  );
   const campayFeePct = 2;
-  const pctToCampaign = 100 - campayFeePct - platformFeePct;
+  const pctToCampaign = Number(
+    (((100 - campayFeePct) * (100 - platformFeePct)) / 100).toFixed(2),
+  );
 
   const steps = [
     {

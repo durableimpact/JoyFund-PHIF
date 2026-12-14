@@ -75,7 +75,7 @@ For each social worker:
 For each campaign:
 - Goal amount: 100,000 - 500,000 XAF
 - 3-8 donations from random donors
-- Automatic platform fee calculation (5%)
+- Automatic platform fee calculation (15%)
 - Net amount update to campaign
 
 ### Vouchers
