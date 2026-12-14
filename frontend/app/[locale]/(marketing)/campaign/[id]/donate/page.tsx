@@ -1,6 +1,7 @@
 "use client";
 import { useState, Suspense, useRef, useEffect } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, Heart, Loader2 } from "lucide-react";
@@ -8,7 +9,11 @@ import Navbar from "@/components/shared/Navbar";
 import { Helmet } from "react-helmet-async";
 import { Confetti, type ConfettiRef } from "@/components/ui/confetti";
 import { formatXAF } from "@/lib/utils";
-import { getCampaign, donateToCampaign } from "@/actions/campaigns";
+import {
+  claimRecurringDonation,
+  donateToCampaign,
+  getCampaign,
+} from "@/actions/campaigns";
 import {
   DEFAULT_PLATFORM_FEE_PERCENTAGE,
   getCurrentFeePolicy,
@@ -19,7 +24,8 @@ import * as z from "zod";
 import { InputPhone } from "@/components/ui/input-phone";
 import { toast } from "sonner";
 import { DetailPageSkeleton } from "@/components/shared/PageSkeletons";
-import { useI18n } from "@/locales/client";
+import { useCurrentLocale, useI18n } from "@/locales/client";
+import { SHARE_A_DRINK_CAMPAIGN_ID } from "@/lib/share-a-drink";
 
 const PAYMENT_METHODS = [
   {
@@ -82,6 +88,7 @@ const donateSchema = z
   );
 
 type DonateFormValues = z.infer<typeof donateSchema>;
+type RecurringFrequency = "WEEKLY" | "MONTHLY";
 
 function DonatePage() {
   const { id } = useParams<{ id: string }>();
@@ -105,6 +112,15 @@ function DonatePage() {
   const paymentStatus = searchParams.get("status");
   const [showStatusMessage, setShowStatusMessage] = useState(!!paymentStatus);
   const [useCustom, setUseCustom] = useState(false);
+  const [recurringFrequency, setRecurringFrequency] =
+    useState<RecurringFrequency | null>(null);
+  const recurringStorageKey = `joyfund:recurring-setup:${id}`;
+  const [recurringResumeToken, setRecurringResumeToken] = useState<string | null>(
+    null,
+  );
+  const [recurringClaimed, setRecurringClaimed] = useState(false);
+  const claimAttemptedToken = useRef<string | null>(null);
+  const locale = useCurrentLocale();
 
   const {
     register,
@@ -128,6 +144,58 @@ function DonatePage() {
   const amount = watch("amount");
   const isAnonymous = watch("isAnonymous");
   const paymentMethod = watch("paymentMethod");
+  const isShareADrink = id === SHARE_A_DRINK_CAMPAIGN_ID;
+  const selectedRecurringFrequency = isShareADrink ? recurringFrequency : null;
+
+  const {
+    mutate: claimRecurring,
+    isPending: isClaimingRecurring,
+    isError: recurringClaimFailed,
+    error: recurringClaimError,
+  } = useMutation({
+    mutationFn: (token: string) => {
+      if (!accessToken) {
+        throw new Error(t("donate.recurring.accountRequired"));
+      }
+      return claimRecurringDonation(token, accessToken);
+    },
+    onSuccess: () => {
+      window.sessionStorage.removeItem(recurringStorageKey);
+      setRecurringResumeToken(null);
+      setRecurringClaimed(true);
+      toast.success(t("donate.recurring.accountLinked"));
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || t("donate.recurring.claimFailed"));
+    },
+  });
+
+  useEffect(() => {
+    setRecurringResumeToken(window.sessionStorage.getItem(recurringStorageKey));
+  }, [recurringStorageKey]);
+
+  useEffect(() => {
+    if (paymentStatus === "failed") {
+      window.sessionStorage.removeItem(recurringStorageKey);
+      setRecurringResumeToken(null);
+      return;
+    }
+    if (
+      paymentStatus === "success" &&
+      recurringResumeToken &&
+      accessToken &&
+      claimAttemptedToken.current !== recurringResumeToken
+    ) {
+      claimAttemptedToken.current = recurringResumeToken;
+      claimRecurring(recurringResumeToken);
+    }
+  }, [
+    accessToken,
+    claimRecurring,
+    paymentStatus,
+    recurringResumeToken,
+    recurringStorageKey,
+  ]);
 
   // Trigger confetti on success
   useEffect(() => {
@@ -170,6 +238,16 @@ function DonatePage() {
     },
     onSuccess: (response) => {
       if (response?.payment_link) {
+        if (selectedRecurringFrequency && !isDonor) {
+          if (!response.recurring_resume_token) {
+            toast.error(t("donate.recurring.setupUnavailable"));
+            return;
+          }
+          window.sessionStorage.setItem(
+            recurringStorageKey,
+            response.recurring_resume_token,
+          );
+        }
         window.location.href = response.payment_link;
       } else {
         toast.error(t("donate.paymentLinkUnavailable"));
@@ -189,11 +267,18 @@ function DonatePage() {
       is_anonymous: data.isAnonymous,
       payment_method: data.paymentMethod,
       phone_number: data.paymentMethod === "BANK" ? "" : (data.phoneNumber || "").replace(/\s/g, ""),
-      success_url: `${origin}/campaign/${id}/donate/?status=success`,
-      failure_url: `${origin}/campaign/${id}/donate/?status=failed`,
+      recurring_frequency: selectedRecurringFrequency || undefined,
+      success_url: `${origin}/${locale}/campaign/${id}/donate/?status=success`,
+      failure_url: `${origin}/${locale}/campaign/${id}/donate/?status=failed`,
     };
 
     donateMutation.mutate(payload);
+  };
+
+  const retryRecurringClaim = () => {
+    if (!recurringResumeToken) return;
+    claimAttemptedToken.current = recurringResumeToken;
+    claimRecurring(recurringResumeToken);
   };
 
   const campaignTitle = campaign?.title || t("general.campaign");
@@ -352,6 +437,61 @@ function DonatePage() {
               >
                 {t("donate.dismiss")}
               </button>
+            </div>
+          )}
+
+          {paymentStatus === "success" &&
+            recurringResumeToken &&
+            !isDonor && (
+              <div className="card mb-5 border-l-4 border-primary p-4">
+                <p className="font-bold text-sm text-[#1A1A2E]">
+                  {t("donate.recurring.accountRequired")}
+                </p>
+                <p className="mt-1 text-xs text-gray-600">
+                  {t("donate.recurring.finishSetup")}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold">
+                  <Link
+                    className="text-primary hover:underline"
+                    href={`/${locale}/login?redirect=${encodeURIComponent(`/${locale}/campaign/${id}/donate/?status=success`)}`}
+                  >
+                    {t("auth.login.button")}
+                  </Link>
+                  <Link
+                    className="text-primary hover:underline"
+                    href={`/${locale}/register?redirect=${encodeURIComponent(`/${locale}/campaign/${id}/donate/?status=success`)}`}
+                  >
+                    {t("auth.register.button")}
+                  </Link>
+                </div>
+              </div>
+            )}
+
+          {paymentStatus === "success" && recurringResumeToken && isDonor && (
+            <div className="card mb-5 border-l-4 border-primary p-4">
+              <p className="font-bold text-sm text-[#1A1A2E]">
+                {isClaimingRecurring
+                  ? t("donate.recurring.confirming")
+                  : recurringClaimFailed
+                    ? recurringClaimError?.message ||
+                      t("donate.recurring.claimFailed")
+                    : t("donate.recurring.finishSetup")}
+              </p>
+              {recurringClaimFailed && (
+                <button
+                  type="button"
+                  className="mt-3 text-sm font-semibold text-primary hover:underline"
+                  onClick={retryRecurringClaim}
+                >
+                  {t("donate.recurring.retry")}
+                </button>
+              )}
+            </div>
+          )}
+
+          {paymentStatus === "success" && recurringClaimed && (
+            <div className="card mb-5 border-l-4 border-emerald-500 p-4 text-sm text-emerald-800">
+              {t("donate.recurring.accountLinked")}
             </div>
           )}
 
@@ -520,6 +660,45 @@ function DonatePage() {
               )}
             </div>
 
+            {isShareADrink && (
+              <fieldset>
+                <legend className="mb-2 block text-xs font-semibold text-gray-500">
+                  {t("donate.recurring.frequency")}
+                </legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {([
+                    [null, t("donate.recurring.once")],
+                    ["WEEKLY", t("donate.recurring.weekly")],
+                    ["MONTHLY", t("donate.recurring.monthly")],
+                  ] as const).map(([frequency, label]) => (
+                    <button
+                      key={frequency || "once"}
+                      type="button"
+                      aria-pressed={recurringFrequency === frequency}
+                      onClick={() => {
+                        setRecurringFrequency(frequency);
+                        if (frequency && paymentMethod === "BANK") {
+                          setValue("paymentMethod", "MTN");
+                        }
+                      }}
+                      className={`rounded-xl border-2 px-2 py-3 text-sm font-semibold transition-colors ${
+                        recurringFrequency === frequency
+                          ? "border-primary bg-primary text-white"
+                          : "border-gray-200 text-gray-700 hover:border-gray-300"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {recurringFrequency && (
+                  <p className="mt-2 text-xs text-gray-500">
+                    {t("donate.recurring.firstPromptNow")}
+                  </p>
+                )}
+              </fieldset>
+            )}
+
             {/* Message */}
             <div>
               <label className="text-xs font-semibold text-gray-500 mb-1 block">
@@ -546,10 +725,11 @@ function DonatePage() {
                   <button
                     key={pm.id}
                     type="button"
+                    disabled={!!recurringFrequency && pm.id === "BANK"}
                     onClick={() =>
                       setValue("paymentMethod", pm.id as "MTN" | "ORANGE" | "BANK")
                     }
-                    className={`p-3 rounded-xl border-2 text-left transition-all ${paymentMethod === pm.id ? "text-white" : "border-gray-200 bg-white"}`}
+                    className={`p-3 rounded-xl border-2 text-left transition-all disabled:cursor-not-allowed disabled:opacity-40 ${paymentMethod === pm.id ? "text-white" : "border-gray-200 bg-white"}`}
                     style={
                       paymentMethod === pm.id
                         ? { background: pm.color, borderColor: pm.color }
@@ -569,6 +749,11 @@ function DonatePage() {
                   </button>
                 ))}
               </div>
+              {recurringFrequency && (
+                <p className="mt-2 text-xs text-gray-500">
+                  {t("donate.recurring.mobileMoneyOnly")}
+                </p>
+              )}
               {errors.paymentMethod && (
                 <p className="text-red-500 text-[10px] mt-1">
                   {errors.paymentMethod.message && translateKey(errors.paymentMethod.message)}
@@ -620,7 +805,9 @@ function DonatePage() {
                   {t("donate.initiatingPayment")}
                 </>
               ) : (
-                t("donate.donateAmount", { amount: formatXAF(amount || 0) })
+                recurringFrequency
+                  ? t("donate.recurring.commit")
+                  : t("donate.donateAmount", { amount: formatXAF(amount || 0) })
               )}
             </button>
 

@@ -23,6 +23,7 @@ from accounts.models import Role
 from accounts.utils.cache import cache_response, invalidate_cache
 from campaigns.filters import DonationFilter
 from campaigns.models import Campaign, Donation, Payment
+from campaigns.models import RecurringDonation
 from campaigns.serializers import (
     CommunityDonationCreateSerializer,
     CommunityDonationListSerializer,
@@ -32,9 +33,15 @@ from campaigns.serializers import (
 )
 from logs.services import LogService
 from utils.campay import CamPayManager
+from campaigns.recurrence import (
+    RESUME_TOKEN_MAX_AGE,
+    create_resume_token,
+    hash_token,
+)
 
 _TAG = ['Donations']
 CACHE_TIMEOUT = 30
+SHARE_A_DRINK_CAMPAIGN_ID = "3f3c61c4-0fdc-48a5-868e-625fdde422a7"
 logger = logging.getLogger(__name__)
 
 
@@ -519,6 +526,13 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
                         'payment_link': openapi.Schema(
                             type=openapi.TYPE_STRING,
                             description='CamPay payment link URL for completing the donation'
+                        ),
+                        'recurring_resume_token': openapi.Schema(
+                            type=openapi.TYPE_STRING,
+                            description=(
+                                'Short-lived token returned only when a guest '
+                                'selects recurring giving'
+                            ),
                         )
                     }
                 )
@@ -557,6 +571,24 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
             amount = validated_data['amount']
             message = validated_data.get('message', '')
             is_anonymous = validated_data.get('is_anonymous', False)
+            recurring_frequency = validated_data.get("recurring_frequency")
+
+            if recurring_frequency:
+                if str(campaign.id) != SHARE_A_DRINK_CAMPAIGN_ID:
+                    return Response(
+                        {"error": "Recurring giving is only available for Share a Drink."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                if payment_method.strip().upper() in {"BANK", "BANK_TRANSFER"}:
+                    return Response(
+                        {"error": "Recurring giving requires MTN or Orange Mobile Money."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                if request.user.is_authenticated and donor is None:
+                    return Response(
+                        {"error": "A donor account is required for recurring giving."},
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
 
             normalized_phone = CamPayManager.normalize_phone_number(phone_number)
 
@@ -590,36 +622,56 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            # Create payment record
-            # app_amount set equal to amount as placeholder; webhook will update it with the actual net amount
-            payment = Payment.objects.create(
-                payment_method=payment_method,
-                phone_number=normalized_phone,
-                amount=amount,
-                app_amount=amount,
-            )
+            resume_token = None
+            recurring_plan = None
+            with transaction.atomic():
+                # app_amount is a placeholder until CamPay verifies settlement.
+                payment = Payment.objects.create(
+                    payment_method=payment_method,
+                    phone_number=normalized_phone,
+                    amount=amount,
+                    app_amount=amount,
+                )
 
-            # Determine donor name for donation records
-            donor_name = validated_data.get('donor_name', '').strip()
-            donor_display_name = 'Anonymous'
-            if not is_anonymous:
-                if donor:
-                    donor_display_name = ' '.join(
-                        part for part in [donor.user.first_name, donor.user.last_name] if part
-                    ).strip() or donor.user.email or 'Anonymous'
-                else:
-                    donor_display_name = donor_name or 'Anonymous'
+                donor_name = validated_data.get('donor_name', '').strip()
+                donor_display_name = 'Anonymous'
+                if not is_anonymous:
+                    if donor:
+                        donor_display_name = ' '.join(
+                            part for part in [donor.user.first_name, donor.user.last_name] if part
+                        ).strip() or donor.user.email or 'Anonymous'
+                    else:
+                        donor_display_name = donor_name or 'Anonymous'
 
-            # Create donation
-            donation = Donation.objects.create(
-                donor=donor,
-                campaign=campaign,
-                donor_name=donor_display_name,
-                amount=amount,
-                message=message,
-                is_anonymous=is_anonymous,
-                payment=payment,
-            )
+                donation = Donation.objects.create(
+                    donor=donor,
+                    campaign=campaign,
+                    donor_name=donor_display_name,
+                    amount=amount,
+                    message=message,
+                    is_anonymous=is_anonymous,
+                    payment=payment,
+                )
+
+                if recurring_frequency:
+                    if donor is None:
+                        resume_token = create_resume_token()
+                    recurring_plan = RecurringDonation.objects.create(
+                        donor=donor,
+                        campaign=campaign,
+                        initial_donation=donation,
+                        amount=amount,
+                        frequency=recurring_frequency,
+                        status=RecurringDonation.Status.PENDING_INITIAL_PAYMENT,
+                        resume_token_hash=hash_token(resume_token) if resume_token else "",
+                        resume_token_expires_at=(
+                            timezone.now() + RESUME_TOKEN_MAX_AGE
+                            if resume_token
+                            else None
+                        ),
+                    )
+                    donation.recurring_plan = recurring_plan
+                    donation.save(update_fields=["recurring_plan", "updated_at"])
 
             description = f"Donate {amount} XAF for {campaign.title}"
 
@@ -649,13 +701,21 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
                 # Invalidate campaigns list cache
                 cache.delete("campaign_list")
                 
-                return Response(
-                    {'payment_link': payment_url},
-                    status=status.HTTP_201_CREATED
-                )
+                response_data = {"payment_link": payment_url}
+                if resume_token:
+                    response_data["recurring_resume_token"] = resume_token
+                return Response(response_data, status=status.HTTP_201_CREATED)
 
             except Exception:
                 logger.exception("CamPay payment-link creation failed for donation %s", donation.id)
+                if recurring_plan:
+                    with transaction.atomic():
+                        recurring_plan.status = RecurringDonation.Status.FAILED
+                        recurring_plan.save(update_fields=["status", "updated_at"])
+                        donation.status = "FAILED"
+                        donation.save(update_fields=["status", "updated_at"])
+                        payment.payment_status = "FAILED"
+                        payment.save(update_fields=["payment_status", "updated_at"])
                 return Response(
                     {
                         'error': 'We could not start your payment. Please try again or contact support.',

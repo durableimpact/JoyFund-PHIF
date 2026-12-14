@@ -176,7 +176,10 @@ export const donateToCampaign = async (
   access_token?: string,
 ) => {
   try {
-    const { data: donation } = await api.post<{ payment_link: string }>(
+    const { data: donation } = await api.post<{
+      payment_link: string;
+      recurring_resume_token?: string;
+    }>(
       `/api/campaigns/${campaignId}/donate/`,
       data,
       access_token
@@ -184,6 +187,38 @@ export const donateToCampaign = async (
         : {},
     );
     return donation;
+  } catch (e) {
+    handleError(e);
+  }
+};
+
+export const claimRecurringDonation = async (
+  resume_token: string,
+  access_token: string,
+) => {
+  try {
+    const { data } = await api.post<{
+      status: string;
+      frequency: "WEEKLY" | "MONTHLY";
+      next_payment_at: string;
+    }>(
+      "/api/campaigns/recurring-donations/claim/",
+      { resume_token },
+      { headers: { Authorization: `Bearer ${access_token}` } },
+    );
+    return data;
+  } catch (e) {
+    handleError(e);
+  }
+};
+
+export const cancelRecurringDonation = async (token: string) => {
+  try {
+    const { data } = await api.post<{ status: string }>(
+      "/api/campaigns/recurring-donations/cancel/",
+      { token },
+    );
+    return data;
   } catch (e) {
     handleError(e);
   }

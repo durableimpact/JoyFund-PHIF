@@ -12,6 +12,7 @@ from django.utils.text import slugify
 from django.db import models
 from django.db.models import Case, DecimalField, IntegerField, Q, Sum, Value
 from django.db.models.functions import Coalesce
+from campaigns.recurring_tasks import process_recurring_donations
 
 logger = logging.getLogger(__name__)
 

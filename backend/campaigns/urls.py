@@ -11,6 +11,8 @@ from campaigns.views import (
     CommunityDonationSummaryAPIView,
     CampaignAvailableBalanceListView,
     CampaignReviewViewSet,
+    RecurringDonationCancelAPIView,
+    RecurringDonationClaimAPIView,
 )
 
 app_name = "campaigns"
@@ -72,6 +74,16 @@ urlpatterns = (
             "community-donations/<str:community>/summary/",
             CommunityDonationSummaryAPIView.as_view(),
             name="community-donation-summary",
+        ),
+        path(
+            "recurring-donations/claim/",
+            RecurringDonationClaimAPIView.as_view(),
+            name="recurring-donation-claim",
+        ),
+        path(
+            "recurring-donations/cancel/",
+            RecurringDonationCancelAPIView.as_view(),
+            name="recurring-donation-cancel",
         ),
     ]
     + donations_router.urls

@@ -289,6 +289,7 @@ declare interface DonationCreatePayload {
   is_anonymous?: boolean;
   payment_method: PaymentMethod;
   phone_number: string;
+  recurring_frequency?: "WEEKLY" | "MONTHLY";
   success_url: string;
   failure_url: string;
 }

@@ -73,6 +73,13 @@ class Donation(models.Model):
     payment = models.OneToOneField(
         Payment, on_delete=models.CASCADE, related_name="donation"
     )
+    recurring_plan = models.ForeignKey(
+        "RecurringDonation",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="donations",
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
