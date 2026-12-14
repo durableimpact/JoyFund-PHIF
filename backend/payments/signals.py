@@ -9,6 +9,10 @@ from django.db.models.signals import post_save
 
 from campaigns.models import Donation
 from payments.tasks.notifications import notify_donation_made
+from .constants import (
+    DEFAULT_ESCROW_FEE_PERCENTAGE,
+    DEFAULT_PLATFORM_FEE_PERCENTAGE,
+)
 from .models import (
     EscrowAccount,
     FeeAccount,
@@ -26,8 +30,8 @@ def create_default_fee_policy(sender, **kwargs):
     FeePolicy.objects.get_or_create(
         name="JoyFund Fund Split",
         defaults={
-            'platform_fee_percentage': Decimal('5.00'),
-            'escrow_fee_percentage': Decimal('95.00'),
+            'platform_fee_percentage': DEFAULT_PLATFORM_FEE_PERCENTAGE,
+            'escrow_fee_percentage': DEFAULT_ESCROW_FEE_PERCENTAGE,
         }
     )
 

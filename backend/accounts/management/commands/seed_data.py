@@ -45,6 +45,10 @@ from payments.models import (
     EscrowAccount, FeeAccount, FeePolicy, PaymentGateway,
     Transaction, FeeSplit, Disbursement,
 )
+from payments.constants import (
+    DEFAULT_ESCROW_FEE_PERCENTAGE,
+    DEFAULT_PLATFORM_FEE_PERCENTAGE,
+)
 from notifications.models import Notification, NotificationType
 from logs.models import ActivityLog, RequestLog, ErrorLog
 
@@ -208,18 +212,18 @@ class Command(BaseCommand):
     def seed_payment_infrastructure(self):
         self.stdout.write('Seeding payment infrastructure...')
 
-        # Fee Policy — standard 5% platform + 95% escrow
+        # Fee Policy — standard 15% platform + 85% escrow
         policy, created = FeePolicy.objects.get_or_create(
             name='Standard Platform Fee',
             defaults={
-                'description': 'Standard fee split: 5% platform operations, 95% escrow for beneficiary care.',
-                'platform_fee_percentage': Decimal('5.00'),
-                'escrow_fee_percentage': Decimal('95.00'),
+                'description': 'Standard fee split: 15% platform operations, 85% escrow for beneficiary care.',
+                'platform_fee_percentage': DEFAULT_PLATFORM_FEE_PERCENTAGE,
+                'escrow_fee_percentage': DEFAULT_ESCROW_FEE_PERCENTAGE,
                 'is_active': True,
             },
         )
         if created:
-            self.stdout.write('  ✓ Created FeePolicy: Standard Platform Fee (5% / 95%)')
+            self.stdout.write('  ✓ Created FeePolicy: Standard Platform Fee (15% / 85%)')
 
         # Payment Gateways
         for gw_name, gw_desc in [
@@ -767,7 +771,15 @@ class Command(BaseCommand):
                     payment_status='SUCCESS',
                 )
 
-                platform_fee = (app_amount * (policy.platform_fee_percentage if policy else Decimal('5')) / Decimal('100')).quantize(Decimal('0.01'))
+                platform_fee = (
+                    app_amount
+                    * (
+                        policy.platform_fee_percentage
+                        if policy
+                        else DEFAULT_PLATFORM_FEE_PERCENTAGE
+                    )
+                    / Decimal('100')
+                ).quantize(Decimal('0.01'))
 
                 Donation.objects.create(
                     campaign=campaign,

@@ -27,20 +27,20 @@ export default function TrustAndTransparencyPage() {
             </p>
           </div>
 
-          {/* The 95/5 Split */}
+          {/* The 85/15 Split */}
           <div className="grid md:grid-cols-2 gap-8 mb-16">
             <div className="card p-8 border-2 border-emerald-100 bg-emerald-50/30">
-              <div className="text-4xl font-black text-emerald-500 mb-2">{t('trust.percent95')}</div>
-              <h3 className="text-lg font-bold text-[#1A1A2E] mb-2">{t('trust.percent95Title')}</h3>
+              <div className="text-4xl font-black text-emerald-500 mb-2">{t('trust.percent85')}</div>
+              <h3 className="text-lg font-bold text-[#1A1A2E] mb-2">{t('trust.percent85Title')}</h3>
               <p className="text-gray-600 text-sm leading-relaxed">
-                {t('trust.percent95Desc')}
+                {t('trust.percent85Desc')}
               </p>
             </div>
             <div className="card p-8 border-2 border-blue-100 bg-blue-50/30">
-              <div className="text-4xl font-black text-blue-500 mb-2">{t('trust.percent5')}</div>
-              <h3 className="text-lg font-bold text-[#1A1A2E] mb-2">{t('trust.percent5Title')}</h3>
+              <div className="text-4xl font-black text-blue-500 mb-2">{t('trust.percent15')}</div>
+              <h3 className="text-lg font-bold text-[#1A1A2E] mb-2">{t('trust.percent15Title')}</h3>
               <p className="text-gray-600 text-sm leading-relaxed">
-                {t('trust.percent5Desc')}
+                {t('trust.percent15Desc')}
               </p>
             </div>
           </div>

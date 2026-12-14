@@ -23,6 +23,10 @@ from hospitals.models import Hospital, PartnershipStatus, Services
 from beneficiaries.models import Beneficiary, HealthIssue
 from campaigns.models import Campaign, Donation
 from vouchers.models import Voucher, VoucherFunding
+from payments.constants import (
+    DEFAULT_ESCROW_FEE_PERCENTAGE,
+    DEFAULT_PLATFORM_FEE_PERCENTAGE,
+)
 
 
 class UserFactory:
@@ -322,8 +326,16 @@ class CampaignFactory:
         """Create or get a donation."""
         from payments.models import FeePolicy
         policy = FeePolicy.objects.filter(is_active=True).first()
-        platform_pct = policy.platform_fee_percentage if policy else Decimal('5.00')
-        escrow_pct = policy.escrow_fee_percentage if policy else Decimal('95.00')
+        platform_pct = (
+            policy.platform_fee_percentage
+            if policy
+            else DEFAULT_PLATFORM_FEE_PERCENTAGE
+        )
+        escrow_pct = (
+            policy.escrow_fee_percentage
+            if policy
+            else DEFAULT_ESCROW_FEE_PERCENTAGE
+        )
         platform_fee = (amount * platform_pct / Decimal('100')).quantize(Decimal('0.01'))
         net_amount = (amount * escrow_pct / Decimal('100')).quantize(Decimal('0.01'))
 

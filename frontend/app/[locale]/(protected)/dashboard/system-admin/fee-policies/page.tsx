@@ -5,7 +5,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Percent, Loader2, Plus, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { formatDate } from "@/lib/utils";
-import { listFeePolicies, createFeePolicy, updateFeePolicy, deleteFeePolicy } from "@/actions/payments";
+import {
+  DEFAULT_ESCROW_FEE_PERCENTAGE,
+  DEFAULT_PLATFORM_FEE_PERCENTAGE,
+  listFeePolicies,
+  createFeePolicy,
+  updateFeePolicy,
+  deleteFeePolicy,
+} from "@/actions/payments";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function FeePoliciesPage() {
@@ -15,7 +22,13 @@ export default function FeePoliciesPage() {
   const queryClient = useQueryClient();
   const [showCreate, setShowCreate] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [form, setForm] = useState({ name: "", description: "", platform_fee_percentage: 0, escrow_fee_percentage: 0, is_active: true });
+  const [form, setForm] = useState({
+    name: "",
+    description: "",
+    platform_fee_percentage: DEFAULT_PLATFORM_FEE_PERCENTAGE,
+    escrow_fee_percentage: DEFAULT_ESCROW_FEE_PERCENTAGE,
+    is_active: true,
+  });
   const [error, setError] = useState("");
 
   const { data: policiesRes, isLoading } = useQuery({
@@ -43,7 +56,16 @@ export default function FeePoliciesPage() {
     onError: (e: any) => setError(e?.message || t("systemAdmin.feePolicies.failedDelete")),
   });
 
-  function resetForm() { setForm({ name: "", description: "", platform_fee_percentage: 0, escrow_fee_percentage: 0, is_active: true }); setError(""); }
+  function resetForm() {
+    setForm({
+      name: "",
+      description: "",
+      platform_fee_percentage: DEFAULT_PLATFORM_FEE_PERCENTAGE,
+      escrow_fee_percentage: DEFAULT_ESCROW_FEE_PERCENTAGE,
+      is_active: true,
+    });
+    setError("");
+  }
 
   return (
     <>

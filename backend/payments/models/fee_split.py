@@ -31,7 +31,10 @@ class FeeSplit(models.Model):
     )
     gross_amount = models.DecimalField(
         max_digits=10, decimal_places=2,
-        help_text="Total donation amount before any deduction (XAF).",
+        help_text=(
+            "Amount received from the payment gateway before the platform fee "
+            "is deducted (XAF)."
+        ),
     )
     escrow_amount = models.DecimalField(
         max_digits=10, decimal_places=2,

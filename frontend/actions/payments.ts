@@ -3,6 +3,9 @@
 import api from "./api";
 import { AxiosError } from "axios";
 
+export const DEFAULT_PLATFORM_FEE_PERCENTAGE = 15;
+export const DEFAULT_ESCROW_FEE_PERCENTAGE = 85;
+
 function handleError(e: unknown): never {
   const err = e as AxiosError;
   const data = err.response?.data;

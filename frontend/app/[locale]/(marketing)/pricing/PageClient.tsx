@@ -2,7 +2,10 @@
 import { useQuery } from '@tanstack/react-query';
 import Navbar from '@/components/shared/Navbar';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { getCurrentFeePolicy } from '@/actions/payments';
+import {
+  DEFAULT_PLATFORM_FEE_PERCENTAGE,
+  getCurrentFeePolicy,
+} from '@/actions/payments';
 import { useState } from 'react';
 import { useI18n } from '@/locales/client';
 import Link from 'next/link';
@@ -27,9 +30,13 @@ export default function PricingPage() {
     queryFn: getCurrentFeePolicy,
   });
 
-  const platformFeePct = Number(feePolicy?.platform_fee_percentage ?? 5);
+  const platformFeePct = Number(
+    feePolicy?.platform_fee_percentage ?? DEFAULT_PLATFORM_FEE_PERCENTAGE,
+  );
   const campayFeePct = 2;
-  const pctToCampaign = 100 - campayFeePct - platformFeePct;
+  const pctToCampaign = Number(
+    (((100 - campayFeePct) * (100 - platformFeePct)) / 100).toFixed(2),
+  );
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState<string>('');
 

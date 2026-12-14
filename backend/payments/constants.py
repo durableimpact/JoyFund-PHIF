@@ -1,0 +1,4 @@
+from decimal import Decimal
+
+DEFAULT_PLATFORM_FEE_PERCENTAGE = Decimal("15.00")
+DEFAULT_ESCROW_FEE_PERCENTAGE = Decimal("85.00")
