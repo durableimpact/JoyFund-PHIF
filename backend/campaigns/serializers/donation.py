@@ -158,6 +158,7 @@ class CommunityDonationCreateSerializer(serializers.Serializer):
 class CommunityDonationListSerializer(serializers.ModelSerializer):
     donor_name = serializers.SerializerMethodField()
     country_of_residence = serializers.SerializerMethodField()
+    group_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Donation
@@ -167,6 +168,7 @@ class CommunityDonationListSerializer(serializers.ModelSerializer):
             "net_amount",
             "created_at",
             "country_of_residence",
+            "group_name",
         ]
 
     def get_donor_name(self, obj):
@@ -176,6 +178,11 @@ class CommunityDonationListSerializer(serializers.ModelSerializer):
         if obj.community != "diaspora" or obj.is_anonymous:
             return None
         return obj.country_of_residence or None
+
+    def get_group_name(self, obj):
+        if obj.community == "diaspora" or obj.is_anonymous:
+            return None
+        return obj.group_name.strip() or None
 
 
 # class DonationCreateSerializer(serializers.Serializer):

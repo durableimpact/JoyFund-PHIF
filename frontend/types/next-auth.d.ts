@@ -16,6 +16,7 @@ declare module "next-auth" {
       | SocialWorkerInfo
       | HospitalAdminInfo
       | ReceptionistInfo
+      | null
   }
 
   interface Session extends DefaultSession {
@@ -42,5 +43,6 @@ declare module "next-auth/jwt" {
       | SocialWorkerInfo
       | HospitalAdminInfo
       | ReceptionistInfo
+      | null
   }
 }

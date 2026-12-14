@@ -1,7 +1,7 @@
 declare interface Beneficiary {
   id: string;
   digital_health_id?: string | null;
-  picture?: any | null;
+  picture?: string | null;
   full_name: string;
   date_of_birth: string;
   gender: string;
@@ -28,7 +28,7 @@ declare interface Beneficiary {
 declare interface BeneficiaryDocument {
   id?: number;
   beneficiary: string;
-  document: any;
+  document: string | { url?: string | null; file?: string | null } | null;
   description?: string;
   uploaded_at?: string;
 }

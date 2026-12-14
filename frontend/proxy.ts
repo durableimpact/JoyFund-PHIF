@@ -55,7 +55,7 @@ export const proxy: NextProxy = async (request, event) => {
 
   if (
     session &&
-    (session as any).error === "RefreshAccessTokenError" &&
+    session.error === "RefreshAccessTokenError" &&
     isProtectedRoute &&
     !pathWithoutLocale.startsWith("/login")
   ) {
@@ -87,7 +87,7 @@ export const proxy: NextProxy = async (request, event) => {
     }
 
     if (pathWithoutLocale === "/dashboard") {
-      const userRole = (session.user as any)?.role as USER_ROLE;
+      const userRole = session.user.role;
       if (userRole && roleRedirectMap[userRole]) {
         return redirect(roleRedirectMap[userRole]);
       }
@@ -96,7 +96,7 @@ export const proxy: NextProxy = async (request, event) => {
 
   // 2. AUTH ROUTES
   if (authRoutes.some((route) => pathWithoutLocale.startsWith(route))) {
-    if (session && !(session as any).error) {
+    if (session && !session.error) {
       const redirectParam = request.nextUrl.searchParams.get("redirect");
       const next = request.nextUrl.searchParams.get("next");
       const candidate = redirectParam || next || "/dashboard";
@@ -106,7 +106,7 @@ export const proxy: NextProxy = async (request, event) => {
           ? candidate
           : "/dashboard";
 
-      const userRole = (session.user as any)?.role as USER_ROLE;
+      const userRole = session.user.role;
       if (userRole && roleRedirectMap[userRole]) {
         destination = roleRedirectMap[userRole];
       }
@@ -125,7 +125,7 @@ export const proxy: NextProxy = async (request, event) => {
       return NextResponse.redirect(loginUrl);
     }
 
-    const userRole = (session?.user as any)?.role;
+    const userRole = session?.user.role;
     const adminRoles = ["SYSTEM_ADMIN", "HOSPITAL_ADMIN"];
 
     if (!adminRoles.includes(userRole)) {

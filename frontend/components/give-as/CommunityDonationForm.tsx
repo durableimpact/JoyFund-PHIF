@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ArrowLeft, Heart, Loader2 } from "lucide-react";
@@ -24,6 +24,15 @@ const PAYMENT_METHODS = [
 
 type PaymentMethod = (typeof PAYMENT_METHODS)[number]["id"];
 
+function subscribeToSearchChanges(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+}
+
+function getPaymentStatus() {
+  return new URLSearchParams(window.location.search).get("status");
+}
+
 export default function CommunityDonationForm({
   communitySlug,
 }: {
@@ -42,8 +51,16 @@ export default function CommunityDonationForm({
   const [message, setMessage] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("MTN");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
-  const [feePercentage, setFeePercentage] = useState(5);
+  const paymentStatus = useSyncExternalStore(
+    subscribeToSearchChanges,
+    getPaymentStatus,
+    () => null,
+  );
+  const { data: feePolicy } = useQuery({
+    queryKey: ["fee-policy-current"],
+    queryFn: getCurrentFeePolicy,
+  });
+  const feePercentage = Number(feePolicy?.platform_fee_percentage ?? 5);
   const communityName = community
     ? t(community.nameKey as Parameters<typeof t>[0])
     : "";
@@ -52,8 +69,7 @@ export default function CommunityDonationForm({
     !session.error &&
     session.user?.role === "DONOR" &&
     session.accessToken &&
-    session.expiresAt &&
-    Date.now() < session.expiresAt
+    session.expiresAt
   );
 
   const countries = useMemo(() => {
@@ -63,18 +79,6 @@ export default function CommunityDonationForm({
       .sort((a, b) => a.name.localeCompare(b.name, locale));
   }, [locale]);
 
-  useEffect(() => {
-    const status = new URLSearchParams(window.location.search).get("status");
-    if (status === "success" || status === "failed") {
-      setPaymentStatus(status);
-    }
-    getCurrentFeePolicy().then((policy) => {
-      if (policy?.platform_fee_percentage != null) {
-        setFeePercentage(Number(policy.platform_fee_percentage));
-      }
-    });
-  }, []);
-
   const paymentMutation = useMutation({
     mutationFn: (payload: CommunityDonationCreatePayload) => {
       if (!community) {
@@ -82,10 +86,10 @@ export default function CommunityDonationForm({
       }
       return donateToCommunity(
         payload,
-        isDonor ? session?.accessToken : undefined,
+        isDonor ? (session as any)?.accessToken : undefined,
       );
     },
-    onSuccess: (response) => {
+    onSuccess: (response: Awaited<ReturnType<typeof donateToCommunity>>) => {
       if (response?.payment_link) {
         window.location.assign(response.payment_link);
         return;
@@ -392,7 +396,7 @@ export default function CommunityDonationForm({
                 <InputPhone
                   value={phoneNumber}
                   onChange={(value) => setPhoneNumber(value || "")}
-                  country="CM"
+                  defaultCountry="CM"
                   placeholder={t("donate.phonePlaceholderMTN")}
                 />
                 <p className="mt-1 text-xs text-gray-400">

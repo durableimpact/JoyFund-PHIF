@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
@@ -61,7 +61,6 @@ export default function AdminCampaignDetailPage() {
   const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
   const [txFilter, setTxFilter] = useState("ALL");
   const [selectedDonation, setSelectedDonation] = useState<any>(null);
-  const [analytics, setAnalytics] = useState<CampaignAnalytics | null>(null);
   const [analyticsPeriod, setAnalyticsPeriod] = useState<CampaignAnalyticsPeriod>("day");
 
   // Fetch campaign
@@ -98,9 +97,7 @@ export default function AdminCampaignDetailPage() {
     enabled: !!id && !!token && sessionStatus !== "loading",
   });
 
-  useEffect(() => {
-    if (analyticsData) setAnalytics(analyticsData as CampaignAnalytics);
-  }, [analyticsData]);
+  const analytics = analyticsData || null;
 
   const statusColor = (status: string) => {
     switch (status) {

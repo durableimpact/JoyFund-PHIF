@@ -56,8 +56,8 @@ import { roleRedirectMap } from "@/lib/role-redirect"
 export async function requireAuth() {
   const session = await auth()
 
-  if (!session || (session as any).error) {
-    const loginUrl = (session as any)?.error === "RefreshAccessTokenError" 
+  if (!session || session.error) {
+    const loginUrl = session?.error === "RefreshAccessTokenError"
       ? "/login?reason=session_expired" 
       : "/login";
     redirect(loginUrl)
@@ -101,14 +101,14 @@ export async function requireAuth() {
 export async function requireRole(allowedRoles: string | string[]) {
   const session = await auth()
 
-  if (!session || (session as any).error) {
-    const loginUrl = (session as any)?.error === "RefreshAccessTokenError" 
+  if (!session || session.error) {
+    const loginUrl = session?.error === "RefreshAccessTokenError"
       ? "/login?reason=session_expired" 
       : "/login";
     redirect(loginUrl)
   }
 
-  const userRole = (session.user as any)?.role
+  const userRole = session.user.role;
   const roles = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles]
 
   if (!roles.includes(userRole)) {

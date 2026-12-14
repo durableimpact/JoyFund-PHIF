@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 type ParamValue = string | number | boolean | undefined;
 type Params = Record<string, ParamValue>;
-type Types = Record<string, any>;
+type ParamType = NumberConstructor | BooleanConstructor | readonly string[];
+type Types = Record<string, ParamType | undefined>;
 
 function serializeValue(value: ParamValue): string | null {
   if (value === undefined || value === null) return null;
@@ -11,8 +12,7 @@ function serializeValue(value: ParamValue): string | null {
   return String(value);
 }
 
-function deserializeValue(raw: string | null, type: any, defaultVal: any): any {
-  if (raw === null || raw === undefined) return defaultVal;
+function deserializeValue(raw: string, type: ParamType | undefined): ParamValue {
   if (type === Number) return Number(raw);
   if (type === Boolean) return raw === "true";
   return raw;
@@ -25,7 +25,7 @@ function readParams(initial: Params, types: Types): Params {
   for (const key of Object.keys(initial)) {
     const raw = search.get(key);
     if (raw !== null) {
-      result[key] = deserializeValue(raw, types[key], initial[key]);
+      result[key] = deserializeValue(raw, types[key]);
     }
   }
   return result;
@@ -58,18 +58,22 @@ export function useUrlSearchParams(
   types: Types = {},
 ): [Params, (next: Params) => void] {
   const [, forceUpdate] = useState(0);
+  const [configuration] = useState(() => ({ initial, types }));
+  const { initial: defaultParams, types: paramTypes } = configuration;
+  const search =
+    typeof window !== "undefined" ? window.location.search : "";
 
-  const params = useMemo(() => readParams(initial, types), [
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    typeof window !== "undefined" ? window.location.search : "",
-  ]);
+  const params = useMemo(
+    () => readParams(defaultParams, paramTypes),
+    [search, defaultParams, paramTypes],
+  );
 
   const setParams = useCallback(
     (next: Params) => {
-      writeParams(next, initial);
+      writeParams(next, defaultParams);
       forceUpdate((n) => n + 1);
     },
-    [initial],
+    [defaultParams],
   );
 
   useEffect(() => {

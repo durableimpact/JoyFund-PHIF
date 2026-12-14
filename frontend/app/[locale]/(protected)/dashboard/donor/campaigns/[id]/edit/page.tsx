@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -19,7 +19,7 @@ export default function EditCampaignPage() {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const authUserId = session?.user?.id;
-  const token = session?.accessToken || session?.user?.accessToken;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -49,15 +49,17 @@ export default function EditCampaignPage() {
   // Load campaign data when fetched
   useEffect(() => {
     if (campaign) {
-      setTitle(campaign.title);
-      setDescription(campaign.description);
-      setGoalAmount(campaign.goal_amount);
-      setEndDate(campaign.end_date?.split("T")[0] || "");
-      setIsPublic(campaign.is_public);
-      if (campaign.cover_image) {
-        setCoverImagePreview(campaign.cover_image);
-      }
-      setIsLoading(false);
+      startTransition(() => {
+        setTitle(campaign.title);
+        setDescription(campaign.description);
+        setGoalAmount(campaign.goal_amount);
+        setEndDate(campaign.end_date?.split("T")[0] || "");
+        setIsPublic(campaign.is_public);
+        if (campaign.cover_image) {
+          setCoverImagePreview(campaign.cover_image);
+        }
+        setIsLoading(false);
+      });
     }
   }, [campaign]);
 

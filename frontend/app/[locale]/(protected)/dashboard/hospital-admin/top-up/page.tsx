@@ -65,7 +65,7 @@ export default function HospitalAdminTopUpRequests() {
     <>
       <div className="mb-6">
         <h1 className="text-2xl font-black text-gray-900">{t('hospitalAdmin.topUp.title')}</h1>
-        <p className="text-gray-500 text-sm">{t('hospitalAdmin.topUp.total', { count: totalCount })}</p>
+        <p className="text-gray-500 text-sm">{t('hospitalAdmin.topUp.total')}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
@@ -136,7 +136,7 @@ export default function HospitalAdminTopUpRequests() {
                       #{r.id?.toString().slice(-8)}
                     </td>
                     <td className="p-4 font-bold text-gray-900">
-                      {formatXAF(Number(r.requested_amount || r.amount || 0))}
+                      {formatXAF(Number(r.requested_amount || 0))}
                     </td>
                     <td className="p-4 text-gray-600 text-xs truncate max-w-[200px]">
                       {r.reason || "—"}
@@ -188,9 +188,7 @@ export default function HospitalAdminTopUpRequests() {
                   t('hospitalAdmin.topUp.amount'),
                   formatXAF(
                     Number(
-                      selectedRequest.requested_amount ||
-                        selectedRequest.amount ||
-                        0,
+                      selectedRequest.requested_amount || 0,
                     ),
                   ),
                 ],

@@ -38,7 +38,6 @@ export default function DevicesSection() {
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
   const fetchDevices = useCallback(async () => {
-    setLoading(true);
     try {
       const data = await getDevices();
       setDevices(data);
@@ -50,7 +49,8 @@ export default function DevicesSection() {
   }, [t]);
 
   useEffect(() => {
-    fetchDevices();
+    const timer = setTimeout(() => fetchDevices(), 0);
+    return () => clearTimeout(timer);
   }, [fetchDevices]);
 
   const handleBlock = async (device: Device) => {

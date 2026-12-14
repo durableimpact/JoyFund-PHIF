@@ -3,7 +3,7 @@ declare interface DonorInfo {
   email?: string;
   first_name?: string;
   last_name?: string;
-  profile_picture?: any | null;
+  profile_picture?: string | null;
   phone_number?: string;
   role?: USER_ROLE;
   is_verified?: boolean;
@@ -17,7 +17,7 @@ declare interface SystemAdminInfo {
   email?: string;
   first_name?: string;
   last_name?: string;
-  profile_picture?: any | null;
+  profile_picture?: string | null;
   phone_number?: string;
   role?: USER_ROLE;
   is_verified?: boolean;
@@ -31,7 +31,7 @@ declare interface SocialWorkerInfo {
   email?: string;
   first_name?: string;
   last_name?: string;
-  profile_picture?: any | null;
+  profile_picture?: string | null;
   phone_number?: string;
   role?: USER_ROLE;
   is_verified?: boolean;
@@ -42,8 +42,8 @@ declare interface SocialWorkerInfo {
 
 declare interface CommonInfo {
   national_id_number: string;
-  front_national_id_image: any;
-  back_national_id_image: any;
+  front_national_id_image: string | null;
+  back_national_id_image: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -60,7 +60,7 @@ declare interface HospitalAdminInfo {
   email?: string;
   first_name?: string;
   last_name?: string;
-  profile_picture?: any | null;
+  profile_picture?: string | null;
   phone_number?: string;
   role?: USER_ROLE;
   is_verified?: boolean;
@@ -79,7 +79,7 @@ declare interface ReceptionistInfo {
   email?: string;
   first_name?: string;
   last_name?: string;
-  profile_picture?: any | null;
+  profile_picture?: string | null;
   phone_number?: string;
   role?: USER_ROLE;
   is_verified?: boolean;

@@ -10,21 +10,29 @@ import { useI18n } from "@/locales/client";
 export default function SocialWorkerDashboard() {
   const t = useI18n();
   const { data: session } = useSession();
-  const token = session?.accessToken || session?.user?.accessToken;
-  const currentUser = session?.user?.userInfo as SocialWorkerInfo | undefined;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
+  const currentUser = (session?.user as any)?.userInfo as SocialWorkerInfo | undefined;
   const authUserId = session?.user?.id;
   const swId = currentUser?.id;
   const socialWorkerId = currentUser?.profile?.id;
 
   const { data: dashboard, isLoading: dLoading } = useQuery({
     queryKey: ["sw-dashboard", authUserId, socialWorkerId],
-    queryFn: () => getSocialWorkerDashboard(socialWorkerId, token),
+    queryFn: () => {
+      if (!token || !socialWorkerId) {
+        throw new Error("Social worker profile is unavailable");
+      }
+      return getSocialWorkerDashboard(socialWorkerId, token);
+    },
     enabled: !!token && !!authUserId && !!socialWorkerId,
   });
 
   const { data: beneficiariesData } = useQuery({
     queryKey: ["sw-beneficiaries", authUserId, socialWorkerId],
     queryFn: async () => {
+      if (!token || !socialWorkerId) {
+        throw new Error("Social worker profile is unavailable");
+      }
       const res = await listBeneficiaries(token, {
         page_size: "1000",
         enrolled_by_id: socialWorkerId,

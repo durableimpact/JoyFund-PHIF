@@ -1,7 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useSession } from "next-auth/react";
+import {
+  createContext,
+  useContext,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { useNotificationSocket } from "@/hooks/use-notification-socket";
 import { useDonationSocket } from "@/hooks/use-donation-socket";
 
@@ -11,6 +15,9 @@ interface WebSocketContextValue {
 }
 
 const WebSocketContext = createContext<WebSocketContextValue | null>(null);
+const subscribeToMount = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
 
 export function useWebSocketContext() {
   const ctx = useContext(WebSocketContext);
@@ -21,12 +28,11 @@ export function useWebSocketContext() {
 }
 
 export default function WebSocketProvider({ children }: { children: ReactNode }) {
-  const { data: session } = useSession();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribeToMount,
+    getClientMounted,
+    getServerMounted,
+  );
 
   const notifications = useNotificationSocket();
   const donations = useDonationSocket();

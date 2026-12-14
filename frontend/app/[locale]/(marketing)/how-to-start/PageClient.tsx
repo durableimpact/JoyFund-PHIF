@@ -24,6 +24,8 @@ export default function HowItWorksPage() {
       titleKey: "howItWorks.step1.title",
       descKey: "howItWorks.step1.desc",
       bulletsKey: "howItWorks.step1.bullets",
+      noteKey: undefined,
+      highlightKey: undefined,
     },
     {
       num: 2,
@@ -31,23 +33,30 @@ export default function HowItWorksPage() {
       descKey: "howItWorks.step2.desc",
       bulletsKey: "howItWorks.step2.bullets",
       noteKey: "howItWorks.step2.note",
+      highlightKey: undefined,
     },
     {
       num: 3,
       titleKey: "howItWorks.step3.title",
       descKey: "howItWorks.step3.desc",
       bulletsKey: "howItWorks.step3.bullets",
+      noteKey: undefined,
+      highlightKey: undefined,
     },
     {
       num: 4,
       titleKey: "howItWorks.step4.title",
       descKey: "howItWorks.step4.desc",
       bulletsKey: "howItWorks.step4.bullets",
+      noteKey: undefined,
+      highlightKey: undefined,
     },
     {
       num: 5,
       titleKey: "howItWorks.step5.title",
       descKey: "howItWorks.step5.desc",
+      bulletsKey: undefined,
+      noteKey: undefined,
       highlightKey: "howItWorks.step5.highlight",
     },
     {
@@ -55,8 +64,10 @@ export default function HowItWorksPage() {
       titleKey: "howItWorks.step6.title",
       descKey: "howItWorks.step6.desc",
       bulletsKey: "howItWorks.step6.bullets",
+      noteKey: undefined,
+      highlightKey: undefined,
     },
-  ];
+  ] as const;
 
   return (
     <div className="min-h-screen bg-white">
@@ -222,7 +233,7 @@ export default function HowItWorksPage() {
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[
+            {([
               {
                 icon: "💳",
                 titleKey: "howItWorks.flow.item1.title",
@@ -243,7 +254,7 @@ export default function HowItWorksPage() {
                 titleKey: "howItWorks.flow.item5.title",
                 descKey: "howItWorks.flow.item5.desc",
               },
-            ].map((item) => (
+            ] as const).map((item) => (
               <div key={item.titleKey} className="rounded-2xl bg-white/5 p-5">
                 <div className="mb-3 text-2xl">{item.icon}</div>
                 <h4 className="mb-2 font-heading text-base font-bold">

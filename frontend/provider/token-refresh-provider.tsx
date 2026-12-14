@@ -21,19 +21,11 @@ export default function TokenRefreshProvider({
   const isRefreshingRef = useRef(false);
   const hasLoggedOutRef = useRef(false);
 
-  // Use refs so the interval callback always reads fresh values
-  // without depending on closure re-creation
-  const sessionRef = useRef(session);
-  sessionRef.current = session;
-
   const doRefresh = useCallback(async () => {
-    if (isRefreshingRef.current || hasLoggedOutRef.current) return;
+    if (isRefreshingRef.current || hasLoggedOutRef.current || !session || session.error) return;
 
-    const currentSession = sessionRef.current;
-    if (!currentSession || (currentSession as any).error) return;
-
-    const refreshToken = currentSession.refreshToken;
-    const expiresAt = currentSession.expiresAt;
+    const refreshToken = session.refreshToken;
+    const expiresAt = session.expiresAt;
     if (!refreshToken || !expiresAt) return;
 
     const now = Date.now();
@@ -65,7 +57,7 @@ export default function TokenRefreshProvider({
       // Public pages (e.g. campaign views) stay accessible — only redirect
       // from protected routes.
       try {
-        await update({ error: "RefreshAccessTokenError" } as any);
+        await update({ error: "RefreshAccessTokenError" });
       } catch {
         // If even the update fails, clear everything and force sign-out
         try {
@@ -83,11 +75,11 @@ export default function TokenRefreshProvider({
     } finally {
       isRefreshingRef.current = false;
     }
-  }, [update, queryClient]);
+  }, [session, update, queryClient]);
 
   useEffect(() => {
     // Reset state when session becomes invalid
-    if (!session || (session as any).error) {
+    if (!session || session.error) {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -110,7 +102,7 @@ export default function TokenRefreshProvider({
       clearInterval(refreshInterval);
       intervalRef.current = null;
     };
-  }, [session?.refreshToken, session?.expiresAt, (session as any)?.error, doRefresh]);
+  }, [session, doRefresh]);
 
   return <>{children}</>;
 }

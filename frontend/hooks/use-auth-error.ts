@@ -19,7 +19,7 @@ export function useAuthError() {
 
   useEffect(() => {
     if (status !== "loading" && session) {
-      const error = (session as any).error;
+      const error = session.error;
       const isProtected = protectedPrefixes.some((p) => pathname.startsWith(p));
       if (!isProtected) return;
 

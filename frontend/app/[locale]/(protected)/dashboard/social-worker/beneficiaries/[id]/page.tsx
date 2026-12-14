@@ -184,7 +184,7 @@ export default function BeneficiaryDetailPage() {
           <div className="card">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wide flex items-center gap-2">
-                <Heart size={14} /> {t("socialWorker.beneficiaryDetail.healthIssues", { count: hiCount })}
+                <Heart size={14} /> {t("socialWorker.beneficiaryDetail.healthIssues")}
               </h2>
               <button onClick={() => setShowHiForm(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#0D9488' }}>
                 <Plus size={14} /> {t("socialWorker.beneficiaryDetail.addIssue")}
@@ -207,7 +207,7 @@ export default function BeneficiaryDetailPage() {
                     </div>
                     <p className="text-xs text-gray-600">{hi.description}</p>
                     <div className="flex items-center gap-3 mt-1.5 text-[10px] text-gray-400">
-                      <span>{t("socialWorker.beneficiaryDetail.severity", { severity: hi.severity })}</span>
+                      <span>{t("socialWorker.beneficiaryDetail.severity")}: {hi.severity}</span>
                       {hi.created_at && <span>{formatDate(hi.created_at)}</span>}
                     </div>
                   </div>
@@ -220,7 +220,7 @@ export default function BeneficiaryDetailPage() {
           <div className="card">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wide flex items-center gap-2">
-                <FileText size={14} /> {t("socialWorker.beneficiaryDetail.documents", { count: docCount })}
+                <FileText size={14} /> {t("socialWorker.beneficiaryDetail.documents")}
               </h2>
               <button onClick={() => setShowDocUpload(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#0D9488' }}>
                 <Upload size={14} /> {t("socialWorker.beneficiaryDetail.upload")}
@@ -494,7 +494,7 @@ function DocPreview({ doc }: { doc: BeneficiaryDocument }) {
         </div>
       )}
       {doc.description && <p className="text-xs text-gray-500 text-center">{doc.description}</p>}
-      {doc.uploaded_at && <p className="text-[10px] text-gray-400 text-center">{t("socialWorker.beneficiaryDetail.uploaded", { date: formatDate(doc.uploaded_at) })}</p>}
+      {doc.uploaded_at && <p className="text-[10px] text-gray-400 text-center">{t("socialWorker.beneficiaryDetail.uploaded")} {formatDate(doc.uploaded_at)}</p>}
     </div>
   );
 }

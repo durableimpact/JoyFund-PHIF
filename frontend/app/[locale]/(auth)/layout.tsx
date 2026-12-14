@@ -21,7 +21,7 @@ export default async function AuthLayout({
   // Only redirect authenticated users who have a VALID session.
   // Sessions with RefreshAccessTokenError must stay on the login page to re-authenticate,
   // otherwise we create an infinite redirect loop with the proxy.
-  if (session && !(session as any).error) {
+  if (session && !session.error) {
     redirect("/dashboard");
   }
 

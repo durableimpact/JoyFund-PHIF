@@ -51,7 +51,7 @@ export default function ReceptionistVouchers() {
     <>
       <div className="mb-6">
         <h1 className="text-2xl font-black text-gray-900">{t('receptionist.vouchers.title')}</h1>
-        <p className="text-gray-500 text-sm">{t('receptionist.vouchers.count', { count: totalCount })}</p>
+        <p className="text-gray-500 text-sm">{t('receptionist.vouchers.count')}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-5">

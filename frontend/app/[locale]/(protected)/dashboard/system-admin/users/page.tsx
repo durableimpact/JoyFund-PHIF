@@ -30,7 +30,7 @@ export default function UsersPage() {
   const t = useI18n();
   const { data: session } = useSession();
   const token =
-    session?.accessToken ||
+    (session as any)?.accessToken ||
     (session?.user as { accessToken?: string })?.accessToken;
   const [params, setParams] = useUrlSearchParams(
     { tab: "all", page: 1 },
@@ -48,7 +48,7 @@ export default function UsersPage() {
       setParams({ page: 1 }); // Reset page on search change
     }, 300);
     return () => clearTimeout(handler);
-  }, [search]);
+  }, [search, setParams]);
 
   // Reset page on tab change
   const handleTabChange = (newTab: TabKey) => {
@@ -196,7 +196,7 @@ export default function UsersPage() {
             }`}
             style={tab === tabItem.key ? { background: "#471DDB" } : {}}
           >
-            {t(tabItem.labelKey as any)}
+            {t(tabItem.labelKey)}
           </button>
         ))}
       </div>

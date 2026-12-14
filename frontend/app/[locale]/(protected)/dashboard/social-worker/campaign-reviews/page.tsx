@@ -61,6 +61,15 @@ const RELATIONSHIPS = [
   "OTHER",
 ] as const;
 
+const relationshipTranslationKeys = {
+  SPOUSE: "socialWorker.createBeneficiary.relationshipSpouse",
+  PARENT: "socialWorker.createBeneficiary.relationshipParent",
+  SIBLING: "socialWorker.createBeneficiary.relationshipSibling",
+  FRIEND: "socialWorker.createBeneficiary.relationshipFriend",
+  NEIGHBOR: "socialWorker.createBeneficiary.relationshipNeighbor",
+  OTHER: "socialWorker.createBeneficiary.relationshipOther",
+} as const;
+
 const beneficiarySchema = z.object({
   full_name: z.string().min(2, "Full name is required"),
   date_of_birth: z.string().min(1, "Date of birth is required"),
@@ -138,8 +147,8 @@ function Field({
 export default function CampaignReviewsPage() {
   const t = useI18n();
   const { data: session } = useSession();
-  const token = session?.accessToken || session?.user?.accessToken;
-  const userRole = (session?.user as any)?.role as string | undefined;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
+  const userRole = session?.user?.role as string | undefined;
   const isSystemAdmin = userRole === "SYSTEM_ADMIN";
   const queryClient = useQueryClient();
 
@@ -850,7 +859,11 @@ export default function CampaignReviewsPage() {
                               </option>
                               {GENDERS.map((g) => (
                                 <option key={g} value={g}>
-                                  {t(`socialWorker.createBeneficiary.${g.toLowerCase()}`)}
+                                  {g === "FEMALE"
+                                    ? t("socialWorker.beneficiaryDetail.female")
+                                    : g === "MALE"
+                                      ? t("socialWorker.beneficiaryDetail.male")
+                                      : t("socialWorker.beneficiaryDetail.genderOther")}
                                 </option>
                               ))}
                             </select>
@@ -877,7 +890,11 @@ export default function CampaignReviewsPage() {
                               </option>
                               {CATEGORIES.map((c) => (
                                 <option key={c} value={c}>
-                                  {t(`socialWorker.createBeneficiary.category${c}`)}
+                                  {c === "MATERNAL"
+                                    ? t("socialWorker.beneficiaryDetail.pregnantWoman")
+                                    : c === "ELDERLY"
+                                      ? t("socialWorker.beneficiaryDetail.elderly")
+                                      : t("socialWorker.beneficiaryDetail.categoryOther")}
                                 </option>
                               ))}
                             </select>
@@ -1005,7 +1022,7 @@ export default function CampaignReviewsPage() {
                               </option>
                               {RELATIONSHIPS.map((r) => (
                                 <option key={r} value={r}>
-                                  {t(`socialWorker.createBeneficiary.relationship${r}`)}
+                                  {t(relationshipTranslationKeys[r])}
                                 </option>
                               ))}
                             </select>

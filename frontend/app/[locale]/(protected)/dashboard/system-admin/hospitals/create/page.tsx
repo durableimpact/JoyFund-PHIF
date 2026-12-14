@@ -12,7 +12,7 @@ export default function CreateHospitalPage() {
   const t = useI18n();
   const { data: session } = useSession();
   const token =
-    session?.accessToken ||
+    (session as any)?.accessToken ||
     (session?.user as { accessToken?: string })?.accessToken;
   const router = useRouter();
   const queryClient = useQueryClient();

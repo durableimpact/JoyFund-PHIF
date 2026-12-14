@@ -46,25 +46,32 @@ const locationFields = ['region', 'city', 'address', 'lat', 'lng'] as const;
 const emergencyFields = ['emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship'] as const;
 
 const GENDERS = [
-  { value: 'FEMALE', label: 'Female' },
-  { value: 'MALE', label: 'Male' },
-  { value: 'OTHER', label: 'Other' },
+  { value: 'FEMALE', labelKey: 'socialWorker.beneficiaryDetail.female' },
+  { value: 'MALE', labelKey: 'socialWorker.beneficiaryDetail.male' },
+  { value: 'OTHER', labelKey: 'socialWorker.beneficiaryDetail.genderOther' },
 ] as const;
 
 const CATEGORIES = [
-  { value: 'MATERNAL', label: 'Pregnant Woman' },
-  { value: 'ELDERLY', label: 'Elderly' },
-  { value: 'OTHER', label: 'Other' },
+  { value: 'MATERNAL', labelKey: 'socialWorker.beneficiaryDetail.pregnantWoman' },
+  { value: 'ELDERLY', labelKey: 'socialWorker.beneficiaryDetail.elderly' },
+  { value: 'OTHER', labelKey: 'socialWorker.beneficiaryDetail.categoryOther' },
 ] as const;
 
-const RELATIONSHIPS = ['SPOUSE', 'PARENT', 'SIBLING', 'FRIEND', 'NEIGHBOR', 'OTHER'] as const;
+const RELATIONSHIPS = [
+  { value: 'SPOUSE', labelKey: 'socialWorker.createBeneficiary.relationshipSpouse' },
+  { value: 'PARENT', labelKey: 'socialWorker.createBeneficiary.relationshipParent' },
+  { value: 'SIBLING', labelKey: 'socialWorker.createBeneficiary.relationshipSibling' },
+  { value: 'FRIEND', labelKey: 'socialWorker.createBeneficiary.relationshipFriend' },
+  { value: 'NEIGHBOR', labelKey: 'socialWorker.createBeneficiary.relationshipNeighbor' },
+  { value: 'OTHER', labelKey: 'socialWorker.createBeneficiary.relationshipOther' },
+] as const;
 
 const STEPS = [
-  { key: 'personal',  label: 'Personal',  num: 1, fields: personalFields },
-  { key: 'details',   label: 'Details',   num: 2, fields: detailFields },
-  { key: 'location',  label: 'Location',  num: 3, fields: locationFields },
-  { key: 'emergency', label: 'Emergency', num: 4, fields: emergencyFields },
-  { key: 'documents', label: 'Documents', num: 5, fields: [] as readonly string[] },
+  { key: 'personal', labelKey: 'socialWorker.createBeneficiary.personalInfo', num: 1, fields: personalFields },
+  { key: 'details', labelKey: 'socialWorker.createBeneficiary.additionalDetails', num: 2, fields: detailFields },
+  { key: 'location', labelKey: 'socialWorker.createBeneficiary.location', num: 3, fields: locationFields },
+  { key: 'emergency', labelKey: 'socialWorker.createBeneficiary.emergencyContact', num: 4, fields: emergencyFields },
+  { key: 'documents', labelKey: 'socialWorker.createBeneficiary.supportingDocuments', num: 5, fields: [] as readonly string[] },
 ] as const;
 
 type Step = typeof STEPS[number];
@@ -186,7 +193,7 @@ export default function CreateBeneficiaryPage() {
 
       <div className="mb-6">
         <h1 className="text-2xl font-black text-gray-900">{t("socialWorker.createBeneficiary.title")}</h1>
-        <p className="text-gray-500 text-sm">{t("socialWorker.createBeneficiary.stepIndicator", { current: stepIdx + 1, total: STEPS.length })}</p>
+        <p className="text-gray-500 text-sm">{t("socialWorker.createBeneficiary.stepIndicator")} {stepIdx + 1}/{STEPS.length}</p>
       </div>
 
       <div className="flex items-center gap-1 mb-8">
@@ -204,7 +211,7 @@ export default function CreateBeneficiaryPage() {
                 style={active ? { background: '#0D9488' } : {}}
               >
                 {done ? <Check size={12} /> : <span className="text-[10px] font-black">{s.num}</span>}
-                <span className="hidden sm:inline">{t(`socialWorker.createBeneficiary.step${s.key}`)}</span>
+                <span className="hidden sm:inline">{t(s.labelKey)}</span>
               </button>
               {i < STEPS.length - 1 && <div className={`w-4 h-px shrink-0 ${i < stepIdx ? 'bg-teal-300' : 'bg-gray-200'}`} />}
             </div>
@@ -230,7 +237,7 @@ export default function CreateBeneficiaryPage() {
                   <Controller name="gender" control={control} render={({ field }) => (
                     <select className="input-field" value={field.value || ''} onChange={e => field.onChange(e.target.value || undefined)}>
                       <option value="">{t("socialWorker.createBeneficiary.selectPlaceholder")}</option>
-                      {GENDERS.map(g => <option key={g.value} value={g.value}>{t(`socialWorker.createBeneficiary.${g.value.toLowerCase()}`)}</option>)}
+                      {GENDERS.map(g => <option key={g.value} value={g.value}>{t(g.labelKey)}</option>)}
                     </select>
                   )} />
                 </Field>
@@ -238,7 +245,7 @@ export default function CreateBeneficiaryPage() {
                   <Controller name="category" control={control} render={({ field }) => (
                     <select className="input-field" value={field.value || ''} onChange={e => field.onChange(e.target.value || undefined)}>
                       <option value="">{t("socialWorker.createBeneficiary.selectPlaceholder")}</option>
-                      {CATEGORIES.map(c => <option key={c.value} value={c.value}>{t(`socialWorker.createBeneficiary.category${c.value}`)}</option>)}
+                      {CATEGORIES.map(c => <option key={c.value} value={c.value}>{t(c.labelKey)}</option>)}
                     </select>
                   )} />
                 </Field>
@@ -335,7 +342,7 @@ export default function CreateBeneficiaryPage() {
                   <Controller name="emergency_contact_relationship" control={control} render={({ field }) => (
                     <select className="input-field" value={field.value || ''} onChange={e => field.onChange(e.target.value || undefined)}>
                       <option value="">{t("socialWorker.createBeneficiary.selectPlaceholder")}</option>
-                      {RELATIONSHIPS.map(r => <option key={r} value={r}>{t(`socialWorker.createBeneficiary.relationship${r}`)}</option>)}
+                      {RELATIONSHIPS.map(r => <option key={r.value} value={r.value}>{t(r.labelKey)}</option>)}
                     </select>
                   )} />
                 </Field>

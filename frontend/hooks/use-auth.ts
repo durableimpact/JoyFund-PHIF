@@ -39,7 +39,7 @@ export function useAuth() {
   return {
     session,
     status,
-    accessToken: session?.accessToken,
+    accessToken: (session as any)?.accessToken,
     refreshToken: session?.refreshToken,
     role: session?.role,
     expiresAt: session?.expiresAt,

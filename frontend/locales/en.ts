@@ -2852,6 +2852,12 @@ export default {
   'socialWorker.createBeneficiary.selectPlaceholder': 'Enter select',
 
   'socialWorker.createBeneficiary.stepIndicator': 'Step Indicator',
+  'socialWorker.createBeneficiary.relationshipSpouse': 'Spouse',
+  'socialWorker.createBeneficiary.relationshipParent': 'Parent',
+  'socialWorker.createBeneficiary.relationshipSibling': 'Sibling',
+  'socialWorker.createBeneficiary.relationshipFriend': 'Friend',
+  'socialWorker.createBeneficiary.relationshipNeighbor': 'Neighbor',
+  'socialWorker.createBeneficiary.relationshipOther': 'Other',
   'socialWorker.createBeneficiary.supportingDocuments': 'Supporting Documents',
   'socialWorker.createBeneficiary.title': 'Create Beneficiary',
 

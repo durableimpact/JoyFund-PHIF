@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,6 +14,15 @@ import { CheckCircle2, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/locales/client";
 
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+function getStoredEmail() {
+  return sessionStorage.getItem("temp_email") || "";
+}
+
 export default function VerifyEmailPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -22,23 +31,16 @@ export default function VerifyEmailPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-  const [email, setEmail] = useState("");
+  const email = useSyncExternalStore(subscribeToStorage, getStoredEmail, () => "");
   const [resendLoading, setResendLoading] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
   const [resendError, setResendError] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
+  const displayedError = error || (!email ? "Email not found. Please register again." : "");
 
-  // Get stored email and password from session storage
   useEffect(() => {
-    const storedEmail = sessionStorage.getItem("temp_email");
-    if (!storedEmail) {
-      const message = "Email not found. Please register again.";
-      setError(message);
-      toast.error(message);
-      return;
-    }
-    setEmail(storedEmail);
-  }, []);
+    if (!email) toast.error("Email not found. Please register again.");
+  }, [email]);
 
   // Cooldown timer for resend
   useEffect(() => {
@@ -176,10 +178,10 @@ export default function VerifyEmailPage() {
           onSubmit={handleVerify}
           className="bg-white rounded-3xl border border-gray-100 shadow-sm p-8 space-y-6"
         >
-          {error && (
+          {displayedError && (
             <div className="bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl px-4 py-3 flex gap-2">
               <AlertCircle size={18} className="shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <span>{displayedError}</span>
             </div>
           )}
 

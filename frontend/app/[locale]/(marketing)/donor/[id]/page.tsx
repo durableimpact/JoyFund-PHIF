@@ -57,7 +57,7 @@ export default function DonorPublicProfilePage() {
             <div className="bg-white rounded-3xl p-12 text-center shadow-sm border border-gray-100">
               <Heart size={48} className="mx-auto text-gray-300 mb-4" />
               <h2 className="text-2xl font-bold text-[#1A1A2E] mb-2">Profile Not Found</h2>
-              <p className="text-gray-500 mb-6">We couldn't load this donor's profile. They may have set it to private or the link is invalid.</p>
+              <p className="text-gray-500 mb-6">We couldn&apos;t load this donor&apos;s profile. They may have set it to private or the link is invalid.</p>
               <Link href="/leaderboard" className="inline-flex items-center justify-center bg-[#1D38DB] hover:bg-[#1530c4] text-white font-semibold px-6 py-3 rounded-full transition-all shadow-md">
                 Return to Leaderboard
               </Link>
@@ -217,7 +217,7 @@ export default function DonorPublicProfilePage() {
                   <div className="bg-white rounded-3xl p-12 text-center shadow-sm border border-gray-100">
                     <Heart size={48} className="mx-auto text-gray-200 mb-4" />
                     <p className="text-[#1A1A2E] text-lg font-bold mb-2">No public activity yet</p>
-                    <p className="text-gray-500">This donor hasn't made any public contributions yet.</p>
+                    <p className="text-gray-500">This donor hasn&apos;t made any public contributions yet.</p>
                   </div>
                 )}
               </div>

@@ -390,7 +390,7 @@ export default function ReceptionistVoucherDetailPage() {
                   style={{ background: '#1D75DB' }}
                 >
                   {createClaimMutation.isPending && <Loader2 size={16} className="animate-spin" />}
-                  {t('receptionist.vouchers.detail.createClaimButton', { count: pendingItems.length })}
+                  {t('receptionist.vouchers.detail.createClaimButton')}
                 </button>
               </div>
             </div>
@@ -437,7 +437,7 @@ export default function ReceptionistVoucherDetailPage() {
               {/* Claim Items */}
               <div className="card p-5">
                 <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4">
-                  {t('receptionist.vouchers.detail.servicesItems', { count: activeClaim.claim_items?.length || 0 })}
+                  {t('receptionist.vouchers.detail.servicesItems')}
                 </h3>
 
                 {activeClaim.claim_items && activeClaim.claim_items.length > 0 && (
@@ -508,7 +508,7 @@ export default function ReceptionistVoucherDetailPage() {
                     <div className="flex-1">
                       <h4 className="font-bold text-amber-800 text-sm mb-1">{t('receptionist.vouchers.detail.overBudgetTitle')}</h4>
                       <p className="text-xs text-amber-700 mb-3">
-                        {t('receptionist.vouchers.detail.overBudgetDesc', { claimTotal: money(claimTotal), voucherAmount: money(voucherAmount) })}
+                        {t('receptionist.vouchers.detail.overBudgetDesc')}
                       </p>
                       {!showTopUp ? (
                         <button onClick={() => { setShowTopUp(true); setTopUpAmount(String(claimTotal - voucherAmount)); }} className="text-xs font-bold text-amber-800 underline">{t('receptionist.vouchers.detail.requestTopUp')}</button>
@@ -539,7 +539,7 @@ export default function ReceptionistVoucherDetailPage() {
               {/* Proofs */}
               <div className="card p-5">
                 <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4">
-                  {t('receptionist.vouchers.detail.documentProofs', { count: activeClaim.proofs?.length || 0 })}
+                  {t('receptionist.vouchers.detail.documentProofs')}
                 </h3>
 
                 {activeClaim.proofs && activeClaim.proofs.length > 0 && (
