@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
@@ -22,6 +22,17 @@ type RegisterInput = {
   confirmPassword: string;
   website?: string;
 };
+
+function getSafeRedirectPath(value: string | null | undefined) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return undefined;
+  try {
+    const url = new URL(value, "https://joyfund.invalid");
+    if (url.origin !== "https://joyfund.invalid") return undefined;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return undefined;
+  }
+}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -50,6 +61,14 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [generalError, setGeneralError] = useState<string>("");
+  const [authReturnPath, setAuthReturnPath] = useState("/dashboard/donor");
+
+  useEffect(() => {
+    const redirectPath = getSafeRedirectPath(
+      new URLSearchParams(window.location.search).get("redirect"),
+    );
+    if (redirectPath) setAuthReturnPath(redirectPath);
+  }, []);
 
   const onSubmit = async (data: RegisterInput) => {
     setGeneralError("");
@@ -93,13 +112,22 @@ export default function RegisterPage() {
 
       // Account created successfully - now automatically sign in the user
       toast.success(t("auth.register.success"));
+      const redirectPath =
+        getSafeRedirectPath(
+          new URLSearchParams(window.location.search).get("redirect"),
+        ) || "/dashboard/donor";
+      const localizedLoginPath = window.location.pathname.replace(
+        /\/register\/?$/,
+        "/login",
+      );
+      const loginPath = `${localizedLoginPath}?redirect=${encodeURIComponent(redirectPath)}`;
 
       try {
         const signInResult = await signIn("credentials", {
           email: data.email,
           password: data.password,
           redirect: false,
-          callbackUrl: "/dashboard/donor",
+          callbackUrl: redirectPath,
         });
 
         if (signInResult?.error) {
@@ -109,21 +137,23 @@ export default function RegisterPage() {
             signInResult.error,
           );
           toast.info(t("auth.register.accountCreated"));
-          router.push("/login");
+          router.push(loginPath);
         } else if (signInResult?.ok) {
           // Successfully signed in
           toast.success(t("auth.register.welcomeSignedIn"));
-          router.push("/dashboard/donor");
+          window.location.replace(
+            getSafeRedirectPath(signInResult.url) || redirectPath,
+          );
         } else {
           // Unexpected response
           console.warn("[register] Unexpected sign-in response:", signInResult);
           toast.info(t("auth.register.accountCreated"));
-          router.push("/login");
+          router.push(loginPath);
         }
       } catch (signInError: unknown) {
         console.error("[register] Auto-login error:", signInError);
         toast.info(t("auth.register.accountCreated"));
-        router.push("/login");
+        router.push(loginPath);
       }
       reset();
     } catch (err) {
@@ -328,7 +358,7 @@ export default function RegisterPage() {
           <p className="text-center text-sm text-gray-500">
             {t("auth.register.haveAccount")}{" "}
             <Link
-              href="/login"
+              href={`/login?redirect=${encodeURIComponent(authReturnPath)}`}
               className="text-[#1DB1DB] font-semibold hover:underline"
             >
               {t("auth.register.signIn")}

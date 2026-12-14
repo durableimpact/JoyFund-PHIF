@@ -90,6 +90,11 @@ class DonationCreateSerializer(serializers.ModelSerializer):
 
     payment_method = serializers.CharField()
     phone_number = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    recurring_frequency = serializers.ChoiceField(
+        choices=("WEEKLY", "MONTHLY"),
+        required=False,
+        allow_null=True,
+    )
     
     success_url = serializers.URLField()
     failure_url = serializers.URLField()
@@ -104,6 +109,7 @@ class DonationCreateSerializer(serializers.ModelSerializer):
             'is_anonymous',
             'payment_method',
             'phone_number',
+            'recurring_frequency',
             'success_url',
             'failure_url',
         ]

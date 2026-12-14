@@ -21,11 +21,22 @@ function getRedirectPath(role: string | undefined) {
   return ROLE_HOME[role as keyof typeof ROLE_HOME] ?? "/dashboard";
 }
 
+function getSafeRedirectPath(value: string | null | undefined) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return undefined;
+  try {
+    const url = new URL(value, "https://joyfund.invalid");
+    if (url.origin !== "https://joyfund.invalid") return undefined;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return undefined;
+  }
+}
+
 function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const redirectParam = searchParams?.get("redirect") || undefined;
+  const redirectParam = getSafeRedirectPath(searchParams?.get("redirect"));
   const t = useI18n();
 
   const [form, setForm] = useState({ email: "", password: "" });
@@ -103,11 +114,8 @@ function LoginPageContent() {
       toast.success(t("auth.login.signedIn"));
       console.log("[login] Sign in successful, redirecting...");
 
-      const destination = result?.url
-        ? result.url
-        : redirectParam
-          ? decodeURIComponent(redirectParam)
-          : "/dashboard";
+      const destination =
+        getSafeRedirectPath(result?.url) || redirectParam || "/dashboard";
 
       queryClient.clear();
 
@@ -227,7 +235,11 @@ function LoginPageContent() {
           <p className="text-center text-sm text-gray-500">
             {t("auth.login.newDonor")}{" "}
             <Link
-              href="/register"
+              href={
+                redirectParam
+                  ? `/register?redirect=${encodeURIComponent(redirectParam)}`
+                  : "/register"
+              }
               className="text-[#1DB1DB] font-semibold hover:underline"
             >
               {t("auth.login.createAccountLink")}

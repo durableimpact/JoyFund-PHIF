@@ -213,6 +213,12 @@ def process_payment_task(self, webhook_data: dict):
 
             payment.save()
             donation.save()
+            from campaigns.recurrence import process_recurring_payment_result
+
+            process_recurring_payment_result(
+                donation,
+                successful=verified["status"] == "SUCCESSFUL",
+            )
 
             return {
                 "status": "success",
@@ -307,7 +313,35 @@ def check_pending_donations():
         pending_donations = Donation.objects.filter(
             status="PENDING", created_at__lt=cutoff_time
         )
-        count = pending_donations.count()
+        recurring_donation_ids = list(
+            pending_donations.filter(recurring_plan__isnull=False).values_list(
+                "pk", flat=True
+            )
+        )
+        failed_recurring_count = 0
+        for donation_id in recurring_donation_ids:
+            with transaction.atomic():
+                donation = (
+                    Donation.objects.select_for_update()
+                    .select_related("payment")
+                    .filter(pk=donation_id, status="PENDING")
+                    .first()
+                )
+                if not donation:
+                    continue
+                failed_recurring_count += 1
+                donation.status = "FAILED"
+                donation.save(update_fields=["status", "updated_at"])
+                donation.payment.payment_status = "FAILED"
+                donation.payment.save(
+                    update_fields=["payment_status", "updated_at"]
+                )
+                from campaigns.recurrence import process_recurring_payment_result
+
+                process_recurring_payment_result(donation, successful=False)
+
+        pending_donations = pending_donations.filter(recurring_plan__isnull=True)
+        count = pending_donations.count() + failed_recurring_count
 
         if count > 0:
             logger.info(
