@@ -52,7 +52,7 @@ export default function SocialWorkerTicketDetailPage({
         </Link>
         <div>
           <h1 className="text-2xl font-black text-gray-900">
-            {t("socialWorker.support.ticketTitle", { number: ticket.ticket_number })}
+            {t("socialWorker.support.ticketTitle")}
           </h1>
           <p className="text-gray-500 text-sm">{ticket.subject}</p>
         </div>

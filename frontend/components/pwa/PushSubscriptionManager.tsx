@@ -9,12 +9,17 @@ import {
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "";
 
+type SubscriptionState =
+  | { stage: "idle" }
+  | { stage: "subscribed" }
+  | { stage: "error"; reason: string };
+
 export default function PushSubscriptionManager() {
   const { data: session, status } = useSession();
-  const token = session?.accessToken || session?.user?.accessToken;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
   const isAuthenticated = status === "authenticated" && !!token;
 
-  const [state, setState] = useState(() => {
+  const [state, setState] = useState<SubscriptionState>(() => {
     if (typeof window === "undefined") return { stage: "idle" as const };
     if (!VAPID_PUBLIC_KEY) {
       console.warn("[Push] NEXT_PUBLIC_VAPID_PUBLIC_KEY is not set");
@@ -40,8 +45,6 @@ export default function PushSubscriptionManager() {
     if (state.stage !== "idle") return;
 
     let cancelled = false;
-    setState({ stage: "registering" });
-
     async function subscribe() {
       try {
         let registration = await navigator.serviceWorker.getRegistration("/");
@@ -60,9 +63,12 @@ export default function PushSubscriptionManager() {
           console.log("[Push] Found existing push subscription");
         } else {
           console.log("[Push] Creating new push subscription...");
+          const decodedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+          const applicationServerKey = new Uint8Array(decodedKey.length);
+          applicationServerKey.set(decodedKey);
           subscription = await registration.pushManager.subscribe({
             userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+            applicationServerKey: applicationServerKey.buffer,
           });
           console.log("[Push] Push subscription created");
         }

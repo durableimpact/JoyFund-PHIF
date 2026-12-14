@@ -49,7 +49,7 @@ export default function HospitalCombobox({ value, onChange, placeholder = "— S
         if (!newOpen) setInputValue("");
       }}
       value={value}
-      onValueChange={(val) => onChange(val)}
+      onValueChange={(val) => onChange(val ?? "")}
     >
       <ComboboxInput
         placeholder={selectedHospital ? `${selectedHospital.name} · ${selectedHospital.city}` : placeholder}

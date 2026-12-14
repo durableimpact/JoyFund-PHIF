@@ -23,6 +23,18 @@ import {
 import { useState } from "react";
 
 const TEAL = "#0B7B63";
+const supportFaqKeys = [
+  ["support.page.faq.q1", "support.page.faq.a1"],
+  ["support.page.faq.q2", "support.page.faq.a2"],
+  ["support.page.faq.q3", "support.page.faq.a3"],
+  ["support.page.faq.q4", "support.page.faq.a4"],
+  ["support.page.faq.q5", "support.page.faq.a5"],
+  ["support.page.faq.q6", "support.page.faq.a6"],
+  ["support.page.faq.q7", "support.page.faq.a7"],
+  ["support.page.faq.q8", "support.page.faq.a8"],
+  ["support.page.faq.q9", "support.page.faq.a9"],
+  ["support.page.faq.q10", "support.page.faq.a10"],
+] as const;
 
 type VideoCardProps = {
   videoId: string;
@@ -157,9 +169,9 @@ export default function ResourcesPage() {
     },
   ];
 
-  const faqs = Array.from({ length: 10 }, (_, i) => ({
-    q: t(`support.page.faq.q${i + 1}` as any),
-    a: t(`support.page.faq.a${i + 1}` as any),
+  const faqs = supportFaqKeys.map(([questionKey, answerKey]) => ({
+    q: t(questionKey),
+    a: t(answerKey),
   }));
 
   const legalResources = [

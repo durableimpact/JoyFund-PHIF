@@ -23,7 +23,7 @@ export function useNotificationSocket() {
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const authUserId = session?.user?.id;
-  const token = session?.accessToken || session?.user?.accessToken;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
 
   const handleMessage = useCallback(
     (data: Record<string, unknown>) => {

@@ -395,7 +395,7 @@ export default function AdminCreateUser() {
                     <User size={18} className="text-indigo-500" />
                     Personal Information
                   </h2>
-                  <p className="text-sm text-gray-500 mt-1">Enter the user's basic details</p>
+                  <p className="text-sm text-gray-500 mt-1">Enter the user&apos;s basic details</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
@@ -508,7 +508,7 @@ export default function AdminCreateUser() {
                     name="hospitalId"
                     control={control}
                     render={({ field }) => (
-                      <HospitalCombobox value={field.value} onChange={field.onChange} />
+                      <HospitalCombobox value={field.value ?? ""} onChange={field.onChange} />
                     )}
                   />
                 </div>

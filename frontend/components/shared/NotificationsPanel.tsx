@@ -14,7 +14,7 @@ export default function NotificationsPanel() {
   const ref = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const authUserId = session?.user?.id;
-  const token = session?.accessToken || session?.user?.accessToken;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
 
   const { data: notificationsData, isLoading } = useQuery({
     queryKey: ["notifications", authUserId],

@@ -178,7 +178,7 @@ export default function HospitalStaff() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-black text-gray-900">{t('hospitalAdmin.receptionist.title')}</h1>
-          <p className="text-gray-500 text-sm">{t('hospitalAdmin.receptionist.staffCount', { count: staff.length })}</p>
+          <p className="text-gray-500 text-sm">{t('hospitalAdmin.receptionist.staffCount')}</p>
         </div>
         <button onClick={() => setShowAdd(true)} className="btn-admin text-sm flex items-center gap-2" style={{ background: '#1D75DB' }}>
           <UserPlus size={16} /> {t('hospitalAdmin.receptionist.addButton')}

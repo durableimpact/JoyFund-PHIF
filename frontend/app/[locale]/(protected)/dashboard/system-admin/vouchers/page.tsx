@@ -35,7 +35,7 @@ interface SelectedAllocation {
 export default function AdminVouchers() {
   const t = useI18n();
   const { data: session } = useSession();
-  const token = session?.accessToken || session?.user?.accessToken;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
   const queryClient = useQueryClient();
 
   const [params, setParams] = useUrlSearchParams({ search: "", filter: "all", page: 1 }, { page: Number });

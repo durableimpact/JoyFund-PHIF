@@ -66,7 +66,7 @@ export default function DashboardShell({
   };
 
   const role = session?.user?.role as string | undefined;
-  const currentUser = session?.user?.userInfo;
+  const currentUser = (session?.user as any)?.userInfo;
   const initials =
     currentUser?.first_name && currentUser?.last_name
       ? (currentUser.first_name[0] + currentUser.last_name[0]).toUpperCase()

@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { startTransition, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -57,27 +57,29 @@ export default function EditHospitalModal({ open, onClose, hospital }: Props) {
   // Seed form from hospital prop
   useEffect(() => {
     if (hospital) {
-      setName(hospital.name || '');
-      setAccreditationNumber(hospital.accreditation_number || '');
-      setLicenceNumber(hospital.licence_number || '');
-      setRegion(hospital.region || '');
-      setCity(hospital.city || '');
-      setAddress(hospital.address || '');
-      setPhoneNumber(hospital.phone_number || '');
-      setEmail(hospital.email || '');
-      setWebsite(hospital.website || '');
-      setPartnershipStatus(hospital.partnership_status || 'PENDING');
-      setIsActive(hospital.is_active ?? true);
-      setMomoNumber(hospital.momo_number || '');
-      setMomoName(hospital.momo_name || '');
-      setOrangeNumber(hospital.orange_number || '');
-      setOrangeName(hospital.orange_name || '');
-      setBankAccountNumber(hospital.bank_account_number || '');
-      setBankAccountName(hospital.bank_account_name || '');
-      setBankName(hospital.bank_name || '');
-      setBankBranch(hospital.bank_branch || '');
-      setLat(hospital.lat ?? null);
-      setLng(hospital.lng ?? null);
+      startTransition(() => {
+        setName(hospital.name || '');
+        setAccreditationNumber(hospital.accreditation_number || '');
+        setLicenceNumber(hospital.licence_number || '');
+        setRegion(hospital.region || '');
+        setCity(hospital.city || '');
+        setAddress(hospital.address || '');
+        setPhoneNumber(hospital.phone_number || '');
+        setEmail(hospital.email || '');
+        setWebsite(hospital.website || '');
+        setPartnershipStatus(hospital.partnership_status || 'PENDING');
+        setIsActive(hospital.is_active ?? true);
+        setMomoNumber(hospital.momo_number || '');
+        setMomoName(hospital.momo_name || '');
+        setOrangeNumber(hospital.orange_number || '');
+        setOrangeName(hospital.orange_name || '');
+        setBankAccountNumber(hospital.bank_account_number || '');
+        setBankAccountName(hospital.bank_account_name || '');
+        setBankName(hospital.bank_name || '');
+        setBankBranch(hospital.bank_branch || '');
+        setLat(hospital.lat ?? null);
+        setLng(hospital.lng ?? null);
+      });
     }
   }, [hospital]);
 

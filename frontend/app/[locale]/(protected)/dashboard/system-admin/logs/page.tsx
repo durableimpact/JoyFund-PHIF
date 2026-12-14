@@ -65,7 +65,7 @@ export default function AdminLogs() {
     ActivityLog | RequestLog | ErrorLog | null
   >(null);
   const token =
-    session?.accessToken ||
+    (session as any)?.accessToken ||
     (session?.user as { accessToken?: string })?.accessToken;
 
   const handleTabChange = (newTab: LogTab) => {
@@ -97,6 +97,7 @@ export default function AdminLogs() {
   const { data: requestData, isLoading: loadingRequests } = useQuery({
     queryKey: ["logs-requests", token, currentPage, userId],
     queryFn: async () => {
+      if (!token) throw new Error("Authentication is required");
       const res = await listRequestLogs(token, {
         page: currentPage.toString(),
         page_size: PAGE_SIZE.toString(),
@@ -110,6 +111,7 @@ export default function AdminLogs() {
   const { data: errorData, isLoading: loadingErrors } = useQuery({
     queryKey: ["logs-errors", token, currentPage, userId],
     queryFn: async () => {
+      if (!token) throw new Error("Authentication is required");
       const res = await listErrorLogs(token, {
         page: currentPage.toString(),
         page_size: PAGE_SIZE.toString(),
@@ -172,7 +174,10 @@ export default function AdminLogs() {
 
   const { data: stats } = useQuery<LogStats>({
     queryKey: ["logs-stats", token],
-    queryFn: () => getLogStats(token),
+    queryFn: () => {
+      if (!token) throw new Error("Authentication is required");
+      return getLogStats(token);
+    },
     enabled: !!token,
   });
 
@@ -485,7 +490,7 @@ export default function AdminLogs() {
           <div className="flex-1 min-h-0 px-6 py-4 overflow-y-auto">
             {selectedLog && (
               <div className="space-y-4">
-                {Object.entries(selectedLog as Record<string, unknown>).map(
+                {Object.entries(selectedLog).map(
                   ([key, value]) => {
                     const formatted = formatFieldValue(value);
                     const isJsonLike =

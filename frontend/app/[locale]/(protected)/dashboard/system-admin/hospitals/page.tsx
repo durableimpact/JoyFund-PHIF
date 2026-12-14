@@ -26,7 +26,7 @@ export default function AdminHospitals() {
   const t = useI18n();
   const { data: session } = useSession();
   const token =
-    session?.accessToken ||
+    (session as any)?.accessToken ||
     (session?.user as { accessToken?: string })?.accessToken;
   const [params, setParams] = useUrlSearchParams({ search: "", page: 1 }, { page: Number });
   const search = (params.search as string) || "";
@@ -38,6 +38,7 @@ export default function AdminHospitals() {
   const { data, isLoading } = useQuery({
     queryKey: ["hospitals", token, currentPage, search],
     queryFn: async () => {
+      if (!token) throw new Error("Authentication is required");
       const params: Record<string, string> = {
         page: currentPage.toString(),
         page_size: PAGE_SIZE.toString(),

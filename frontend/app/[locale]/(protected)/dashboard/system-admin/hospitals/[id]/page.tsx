@@ -25,7 +25,7 @@ export default function HospitalDetailPage() {
   const router = useRouter();
   const { data: session } = useSession();
   const token =
-    session?.accessToken ||
+    (session as any)?.accessToken ||
     (session?.user as { accessToken?: string })?.accessToken;
   const [staffTab, setStaffTab] = useState<StaffTab>("all");
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -33,19 +33,28 @@ export default function HospitalDetailPage() {
 
   const { data: hospital, isLoading } = useQuery<Hospital>({
     queryKey: ["hospital", id, token],
-    queryFn: () => getHospital(id, token),
+    queryFn: () => {
+      if (!token || !id) throw new Error("Hospital details are unavailable");
+      return getHospital(id, token);
+    },
     enabled: !!token && !!id,
   });
 
   const { data: staffData, isLoading: staffLoading } = useQuery({
     queryKey: ["hospital-staff", id, token],
-    queryFn: () => getHospitalStaff(id, token),
+    queryFn: () => {
+      if (!token || !id) throw new Error("Hospital staff are unavailable");
+      return getHospitalStaff(id, token);
+    },
     enabled: !!token && !!id,
   });
 
   useQuery({
     queryKey: ["hospital-receptionists", id, token],
-    queryFn: () => getHospitalReceptionists(id, token),
+    queryFn: () => {
+      if (!token || !id) throw new Error("Hospital receptionists are unavailable");
+      return getHospitalReceptionists(id, token);
+    },
     enabled: !!token && !!id,
   });
 

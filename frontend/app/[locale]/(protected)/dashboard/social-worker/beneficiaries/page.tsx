@@ -14,9 +14,9 @@ const PAGE_SIZE = 10;
 export default function SocialWorkerBeneficiaries() {
   const t = useI18n();
   const { data: session } = useSession();
-  const token = session?.accessToken || session?.user?.accessToken;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
   const socialWorkerId = (
-    session?.user?.userInfo as SocialWorkerInfo | undefined
+    (session?.user as any)?.userInfo as SocialWorkerInfo | undefined
   )?.profile?.id;
   const authUserId = session?.user?.id;
   const [params, setParams] = useUrlSearchParams({ search: "", page: 1 }, { page: Number });
@@ -35,11 +35,14 @@ export default function SocialWorkerBeneficiaries() {
       search,
     ],
     queryFn: async () => {
+      if (!token || !socialWorkerId) {
+        throw new Error("Social worker profile is unavailable");
+      }
       const params: Record<string, string> = {
         page: currentPage.toString(),
         page_size: PAGE_SIZE.toString(),
       };
-      if (socialWorkerId) params.enrolled_by_id = socialWorkerId;
+      params.enrolled_by_id = socialWorkerId;
       if (search) params.search = search;
       const res = await listBeneficiaries(token, params);
       return (res as any)?.json || res;
@@ -59,7 +62,7 @@ export default function SocialWorkerBeneficiaries() {
         <div>
           <h1 className="text-2xl font-black text-gray-900">{t("socialWorker.beneficiaries.title")}</h1>
           <p className="text-gray-500 text-sm">
-            {t("socialWorker.beneficiaries.count", { count: totalCount })}
+            {t("socialWorker.beneficiaries.count")}
           </p>
         </div>
         <Link

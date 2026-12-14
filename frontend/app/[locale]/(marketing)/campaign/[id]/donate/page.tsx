@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { ArrowLeft, Heart, Loader2 } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
 import { Helmet } from "react-helmet-async";
-import { Confetti } from "@/components/ui/confetti";
+import { Confetti, type ConfettiRef } from "@/components/ui/confetti";
 import { formatXAF } from "@/lib/utils";
 import { getCampaign, donateToCampaign } from "@/actions/campaigns";
 import { getCurrentFeePolicy } from "@/actions/payments";
@@ -86,13 +86,13 @@ function DonatePage() {
   const t = useI18n();
   const translateKey = (key: string) => t(key as Parameters<typeof t>[0]);
   const searchParams = useSearchParams();
-  const confettiRef = useRef<{ fire: (opts: { particleCount: number; spread: number; origin: { y: number } }) => void } | null>(null);
+  const confettiRef = useRef<ConfettiRef>(null);
   const { data: session } = useSession();
   const isDonor = !!(
     session &&
     !session?.error &&
     session?.user?.role === "DONOR" &&
-    session?.accessToken &&
+    (session as any)?.accessToken &&
     session?.expiresAt &&
     Date.now() < session.expiresAt
   );

@@ -29,6 +29,18 @@ import { useEffect, useState } from "react";
 
 const stepIcons = [Cake, Gift, Hospital] as const;
 const stepKeys = ["step1", "step2", "step3", "step4", "step5", "step6"] as const;
+const supportFaqKeys = [
+  ["support.page.faq.q1", "support.page.faq.a1"],
+  ["support.page.faq.q2", "support.page.faq.a2"],
+  ["support.page.faq.q3", "support.page.faq.a3"],
+  ["support.page.faq.q4", "support.page.faq.a4"],
+  ["support.page.faq.q5", "support.page.faq.a5"],
+  ["support.page.faq.q6", "support.page.faq.a6"],
+  ["support.page.faq.q7", "support.page.faq.a7"],
+  ["support.page.faq.q8", "support.page.faq.a8"],
+  ["support.page.faq.q9", "support.page.faq.a9"],
+  ["support.page.faq.q10", "support.page.faq.a10"],
+] as const;
 
 const featureIcons = [
   Sparkles, ShieldCheck, Smartphone, TrendingUp,
@@ -115,7 +127,7 @@ export default function HomePage() {
       3000,
     );
     return () => clearInterval(t);
-  }, []);
+  }, [activityFeed.length]);
 
   const activeCampaigns = (campaignsResponse?.results || []).slice(0, 3);
 
@@ -571,7 +583,7 @@ export default function HomePage() {
             </div>
           </Reveal>
           <div className="space-y-3">
-            {Array.from({ length: faqCount }, (_, i) => (
+            {supportFaqKeys.slice(0, faqCount).map(([questionKey, answerKey], i) => (
               <Reveal key={i} delay={i * 60}>
                 <div className="card overflow-hidden">
                   <button
@@ -579,7 +591,7 @@ export default function HomePage() {
                     className="w-full flex items-center justify-between gap-4 p-5 text-left"
                   >
                     <span className="font-semibold text-[#1A1A2E] text-sm sm:text-base">
-                      {t(`support.page.faq.q${i + 1}` as any)}
+                      {t(questionKey)}
                     </span>
                     <ChevronDown
                       size={18}
@@ -592,7 +604,7 @@ export default function HomePage() {
                   {openFaq === i && (
                     <div className="px-5 pb-5 -mt-1">
                       <p className="text-gray-500 text-sm leading-relaxed">
-                        {t(`support.page.faq.a${i + 1}` as any)}
+                        {t(answerKey)}
                       </p>
                     </div>
                   )}

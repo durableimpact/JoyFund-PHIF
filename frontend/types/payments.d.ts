@@ -8,8 +8,8 @@ declare interface Account {
   updated_at: string;
 }
 
-declare interface EscrowAccount extends Account {}
-declare interface FeeAccount extends Account {}
+declare type EscrowAccount = Account;
+declare type FeeAccount = Account;
 
 // ── Fee Policies ──
 
@@ -99,7 +99,7 @@ declare interface Transaction {
   status: TransactionStatus;
   source_id?: string | null;
   destination_id?: string | null;
-  metadata?: Record<string, any> | null;
+  metadata?: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
   events?: TransactionEvent[];
@@ -148,7 +148,7 @@ declare interface WebhookEvent {
   id: number;
   gateway_id: number;
   event_type: string;
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
   received_at: string;
 }
 
@@ -183,7 +183,7 @@ declare interface Disbursement {
   transaction_id?: string | null;
   notes?: string | null;
   error_message?: string | null;
-  metadata?: Record<string, any> | null;
+  metadata?: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
   disbursed_at?: string | null;
@@ -201,7 +201,7 @@ declare interface DisbursementCreatePayload {
   gateway_transaction_id?: string;
   transaction_id?: string;
   notes?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   disbursed_at?: string;
 }
 
@@ -216,7 +216,7 @@ declare interface DisbursementUpdatePayload {
   gateway_transaction_id?: string;
   notes?: string;
   error_message?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   disbursed_at?: string;
 }
 
@@ -341,10 +341,10 @@ declare interface DisbursementDetail {
   voucher: DisbursementVoucher | null;
   voucher_code: string | null;
   gateway_transaction_id: string | null;
-  transaction_details: any | null; // Keep dynamic based on Transaction model
+  transaction_details: Record<string, unknown> | null;
   notes: string | null;
   error_message: string | null;
-  metadata: Record<string, any> | null;
+  metadata: Record<string, unknown> | null;
   created_at: string; // ISO 8601 Date string
   updated_at: string; // ISO 8601 Date string
   disbursed_at: string | null; // ISO 8601 Date string

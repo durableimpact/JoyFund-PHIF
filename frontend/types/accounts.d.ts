@@ -18,7 +18,7 @@ declare interface User {
   email: string;
   first_name: string;
   last_name: string;
-  profile_picture?: any | null;
+  profile_picture?: string | null;
   phone_number: string;
   role: USER_ROLE;
   is_verified: boolean;
@@ -40,8 +40,8 @@ declare interface HospitalAdmin {
   id: string;
   user: User;
   national_id_number: string;
-  front_national_id_image: any;
-  back_national_id_image: any;
+  front_national_id_image: string | null;
+  back_national_id_image: string | null;
   hospital?: {
     id: string;
     name: string;
@@ -75,8 +75,8 @@ declare interface Receptionist {
   id: string;
   user: User;
   national_id_number: string;
-  front_national_id_image: any;
-  back_national_id_image: any;
+  front_national_id_image: string | null;
+  back_national_id_image: string | null;
   enrolled_by_id: string;
   is_active: boolean;
   hospital_id?: string | null;
@@ -86,8 +86,8 @@ declare interface SocialWorker {
   id: string;
   user: User;
   national_id_number: string;
-  front_national_id_image: any;
-  back_national_id_image: any;
+  front_national_id_image: string | null;
+  back_national_id_image: string | null;
   is_approved: boolean;
   organization: string;
   region_assigned: string;

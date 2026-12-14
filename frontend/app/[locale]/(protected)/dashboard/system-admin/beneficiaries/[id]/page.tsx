@@ -206,14 +206,14 @@ export default function AdminBeneficiaryDetailPage() {
   });
 
   const verifyHiMutation = useMutation({
-    mutationFn: (hiId: number) => verifyHealthIssue(hiId, token),
+    mutationFn: (hiId: number) => verifyHealthIssue(String(hiId), token),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['beneficiary-health-issues', id] });
     },
   });
 
   const rejectHiMutation = useMutation({
-    mutationFn: (hiId: number) => rejectHealthIssue(hiId, token, rejectReason),
+    mutationFn: (hiId: number) => rejectHealthIssue(String(hiId), token, rejectReason),
     onSuccess: () => {
       setRejectHiId(null); setRejectReason('');
       queryClient.invalidateQueries({ queryKey: ['beneficiary-health-issues', id] });
@@ -327,11 +327,11 @@ export default function AdminBeneficiaryDetailPage() {
                     </div>
                     {hi.status === 'REPORTED' && (
                       <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-200">
-                        <button onClick={() => verifyHiMutation.mutate(hi.id)} disabled={verifyHiMutation.isPending}
+                        <button onClick={() => hi.id != null && verifyHiMutation.mutate(hi.id)} disabled={verifyHiMutation.isPending}
                           className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors flex items-center gap-1">
                           {verifyHiMutation.isPending ? <Loader2 size={10} className="animate-spin" /> : null} {t('systemAdmin.beneficiaries.detail.validate')}
                         </button>
-                        <button onClick={() => { setRejectHiId(hi.id); setRejectReason(''); }}
+                        <button onClick={() => { if (hi.id != null) { setRejectHiId(hi.id); setRejectReason(''); } }}
                           className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition-colors">
                           {t('systemAdmin.beneficiaries.detail.reject')}
                         </button>
@@ -718,6 +718,7 @@ function MiniPagination({ page, setPage, hasPrev, hasNext }: { page: number; set
 }
 
 function EditBeneficiaryModal({ beneficiary, onClose, onSave, saving }: { beneficiary: any; onClose: () => void; onSave: (fd: FormData) => void; saving: boolean }) {
+  const t = useI18n();
   const [full_name, setFullName] = useState(beneficiary.full_name);
   const [date_of_birth, setDob] = useState(beneficiary.date_of_birth);
   const [gender, setGender] = useState(beneficiary.gender);
@@ -791,6 +792,7 @@ function EditBeneficiaryModal({ beneficiary, onClose, onSave, saving }: { benefi
 }
 
 function DocPreview({ doc }: { doc: BeneficiaryDocument }) {
+  const t = useI18n();
   const docUrl = typeof doc.document === 'string' ? doc.document : (doc.document?.url || doc.document?.file || '');
   const fullUrl = docUrl.startsWith('http') ? docUrl : `${process.env.NEXT_PUBLIC_DJANGO_API_URL || 'http://localhost:8000'}${docUrl}`;
   const isImage = docUrl && /\.(png|jpg|jpeg|gif|webp|svg)/i.test(docUrl);

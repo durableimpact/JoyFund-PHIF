@@ -30,7 +30,7 @@ declare interface ActivityLog {
   target_id?: string | null;
   target_label?: string | null;
   description: string;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
   ip_address?: string | null;
   user_agent: string;
   request_id: string;
@@ -48,7 +48,7 @@ declare interface ErrorLog {
   error_message: string;
   stack_trace: string;
   path: string;
-  extra: Record<string, any>;
+  extra: Record<string, unknown>;
   created_at: string;
 }
 
@@ -73,7 +73,7 @@ declare interface RequestLog {
   path: string;
   view_name: string | null;
   action: string | null;
-  query_params: Record<string, any>;
+  query_params: Record<string, unknown>;
   request_body: string;
   status_code: number;
   response_time_ms: number;

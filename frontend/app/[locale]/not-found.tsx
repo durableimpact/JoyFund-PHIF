@@ -32,7 +32,7 @@ export default function NotFound() {
 
         <p className="mb-10 max-w-md text-gray-500 leading-relaxed">
           The page you are looking for might have been removed, had its name changed,
-          or is temporarily unavailable. Let's get you back on track.
+          or is temporarily unavailable. Let&apos;s get you back on track.
         </p>
 
         <div className="flex flex-col gap-4 sm:flex-row">

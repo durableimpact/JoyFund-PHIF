@@ -46,7 +46,7 @@ export default function CampaignDetailPage() {
   const router = useRouter();
   const t = useI18n();
   const { data: session, status } = useSession();
-  const token = session?.accessToken || session?.user?.accessToken;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
 
   const [campaign, setCampaign] = useState<CampaignDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);

@@ -72,8 +72,14 @@ class CommunityDonationCreateSerializerTests(SimpleTestCase):
         )
         corporate_donation = Donation(
             community="corporate",
+            group_name="JoyFund Partner",
             country_of_residence="US",
             is_anonymous=False,
+        )
+        anonymous_corporate_donation = Donation(
+            community="corporate",
+            group_name="Private Organisation",
+            is_anonymous=True,
         )
 
         self.assertEqual(
@@ -81,7 +87,12 @@ class CommunityDonationCreateSerializerTests(SimpleTestCase):
         )
         self.assertIsNone(serializer.get_country_of_residence(anonymous_donation))
         self.assertIsNone(serializer.get_country_of_residence(corporate_donation))
-        self.assertNotIn("group_name", serializer.fields)
+        self.assertIsNone(serializer.get_group_name(diaspora_donation))
+        self.assertEqual(
+            serializer.get_group_name(corporate_donation), "JoyFund Partner"
+        )
+        self.assertIsNone(serializer.get_group_name(anonymous_corporate_donation))
+        self.assertIn("group_name", serializer.fields)
 
 
 @override_settings(CAMPAY_ENVIRONMENT="PROD")
@@ -162,3 +173,39 @@ class CommunityDonationAPITests(TestCase):
         self.assertIsNone(
             donations_by_name["Anonymous"]["country_of_residence"]
         )
+
+    def test_summary_includes_group_name_for_non_anonymous_group_donors(self):
+        for group_name, donor_name, is_anonymous in [
+            ("Class of 2010", "An alumni donor", False),
+            ("Private alumni group", "Anonymous", True),
+        ]:
+            payment = Payment.objects.create(
+                payment_method="BANK",
+                amount="1000.00",
+                app_amount="1000.00",
+            )
+            donation = Donation.objects.create(
+                campaign=None,
+                community="alumni",
+                group_name=group_name,
+                donor_name=donor_name,
+                amount="1000.00",
+                net_amount="950.00",
+                is_anonymous=is_anonymous,
+                payment=payment,
+            )
+            Donation.objects.filter(pk=donation.pk).update(status="SUCCESS")
+
+        response = self.client.get(
+            "/api/campaigns/community-donations/alumni/summary/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        donations_by_name = {
+            donation["donor_name"]: donation
+            for donation in response.data["recent_donations"]
+        }
+        self.assertEqual(
+            donations_by_name["An alumni donor"]["group_name"], "Class of 2010"
+        )
+        self.assertIsNone(donations_by_name["Anonymous"]["group_name"])

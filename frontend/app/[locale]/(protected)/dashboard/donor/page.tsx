@@ -20,8 +20,8 @@ export default function DonorDashboardPage() {
   const router = useRouter();
   const t = useI18n();
   const { data: session, status } = useSession();
-  const token = session?.accessToken || session?.user?.accessToken;
-  const donorProfileId = (session?.user?.userInfo as DonorInfo | undefined)
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
+  const donorProfileId = ((session?.user as any)?.userInfo as DonorInfo | undefined)
     ?.profile?.id;
 
   const [campaigns, setCampaigns] = useState<CampaignList[]>([]);
@@ -94,7 +94,7 @@ export default function DonorDashboardPage() {
 
   const loading = campaignsLoading || donationsLoading || dashboardLoading;
 
-  const userInfo = (session?.user?.userInfo as DonorInfo | undefined);
+  const userInfo = ((session?.user as any)?.userInfo as DonorInfo | undefined);
   const firstName = userInfo?.first_name || session?.user?.name?.split(" ")[0] || t("dashboard.donor.there");
 
   const totalRaised =

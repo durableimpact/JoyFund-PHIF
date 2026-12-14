@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, Suspense, useRef } from 'react';
+import { startTransition, useState, useEffect, Suspense, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useMutation } from '@tanstack/react-query';
@@ -68,23 +68,33 @@ function CreateCampaignContent() {
   
   // Donation state
   const [donationAmount, setDonationAmount] = useState(() => Math.round(120000 * 0.1));
-  const [paymentMethod, setPaymentMethod] = useState('MTN');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('MTN');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [donationMessage, setDonationMessage] = useState('');
   const [campaignCreatedForDonation, setCampaignCreatedForDonation] = useState<any>(null);
 
   const eventLabel = eventTypeT(eventType) || t('donor.campaigns.create.celebration');
   const userName = session?.user?.name || t('donor.campaigns.create.donorFallback');
+  const generatedTitle = `${userName.split(' ')[0]}'s ${eventLabel} JoyFund`;
+  const effectiveTitle = title || generatedTitle;
   const userInitials = userName.split(' ').map((n: string) => n[0]).join('').slice(0, 2);
 
+  const updateGoalAmount = (amount: number) => {
+    setGoalAmount(amount);
+    setDonationAmount(Math.round(amount * 0.1));
+  };
+
   // Mutation for creating campaign (used at step 5 before donation)
-  const createCampaignForDonationMutation = useMutation({
+  const {
+    mutate: createCampaignForDonation,
+    isPending: isCreatingCampaign,
+  } = useMutation({
     mutationFn: async () => {
-      const token = (session as any)?.accessToken || session?.user?.accessToken;
+      const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
       if (!token) throw new Error('No access token');
 
       const formData = new FormData();
-      formData.append('title', title);
+      formData.append('title', effectiveTitle);
       formData.append('description', description);
       formData.append('event_type', eventType);
       formData.append('goal_amount', goalAmount.toString());
@@ -167,19 +177,6 @@ function CreateCampaignContent() {
     },
   });
 
-  // Update donation amount when goal amount changes
-  useEffect(() => {
-    const minDonation = Math.round(goalAmount * 0.1);
-    setDonationAmount(minDonation);
-  }, [goalAmount]);
-
-  // Auto-generate title when event type or user name changes
-  useEffect(() => {
-    if (!title) {
-      setTitle(`${userName.split(' ')[0]}'s ${eventLabel} JoyFund`);
-    }
-  }, [eventType, userName]);
-
   // Restore draft after login redirect
   useEffect(() => {
     if (searchParams?.get('draft') !== '1' || !session?.user) return;
@@ -187,21 +184,23 @@ function CreateCampaignContent() {
       const raw = localStorage.getItem('pending_campaign_step');
       if (!raw) return;
       const d = JSON.parse(raw);
-      setEventType(d.eventType || 'BIRTHDAY');
-      setTitle(d.title || '');
-      setDescription(d.description || '');
-      setGoalAmount(d.goalAmount || 120000);
-      setEndDate(d.endDate || endDate);
-      setIsPublic(d.isPublic ?? true);
-      setCoverColor(d.coverColor || COLORS[0]);
-      setSupportsSpecificPerson(d.supportsSpecificPerson ?? false);
-      setBeneficiaryName(d.beneficiaryName || '');
-      setBeneficiaryContact(d.beneficiaryContact || '');
-      setBeneficiarySituation(d.beneficiarySituation || '');
+      startTransition(() => {
+        setEventType(d.eventType || 'BIRTHDAY');
+        setTitle(d.title || '');
+        setDescription(d.description || '');
+        updateGoalAmount(d.goalAmount || 120000);
+        setEndDate(d.endDate || endDate);
+        setIsPublic(d.isPublic ?? true);
+        setCoverColor(d.coverColor || COLORS[0]);
+        setSupportsSpecificPerson(d.supportsSpecificPerson ?? false);
+        setBeneficiaryName(d.beneficiaryName || '');
+        setBeneficiaryContact(d.beneficiaryContact || '');
+        setBeneficiarySituation(d.beneficiarySituation || '');
+        setStep(4);
+      });
       localStorage.removeItem('pending_campaign_step');
-      setStep(4);
     } catch {}
-  }, [searchParams, session?.user]);
+  }, [searchParams, session?.user, endDate]);
 
   // Handle payment success - show success screen
   useEffect(() => {
@@ -211,30 +210,36 @@ function CreateCampaignContent() {
       if (!raw) {
         // Campaign already in state
         if (campaignCreatedForDonation) {
-          setPublishedCampaign(campaignCreatedForDonation);
-          setStep(6);
+          startTransition(() => {
+            setPublishedCampaign(campaignCreatedForDonation);
+            setStep(6);
+          });
         }
         return;
       }
       const data = JSON.parse(raw);
-      setPublishedCampaign(data.campaignData);
+      startTransition(() => {
+        setPublishedCampaign(data.campaignData);
+        setStep(6);
+      });
       localStorage.removeItem('campaign_donation_info');
-      setStep(6);
     } catch (err) {
       console.error('Error handling payment success:', err);
       if (campaignCreatedForDonation) {
-        setPublishedCampaign(campaignCreatedForDonation);
-        setStep(6);
+        startTransition(() => {
+          setPublishedCampaign(campaignCreatedForDonation);
+          setStep(6);
+        });
       }
     }
   }, [searchParams, campaignCreatedForDonation]);
 
   // Auto-create campaign when entering step 5 (donation step)
   useEffect(() => {
-    if (step === 5 && !campaignCreatedForDonation && !createCampaignForDonationMutation.isPending) {
-      createCampaignForDonationMutation.mutate();
+    if (step === 5 && !campaignCreatedForDonation && !isCreatingCampaign) {
+      createCampaignForDonation();
     }
-  }, [step, campaignCreatedForDonation]);
+  }, [step, campaignCreatedForDonation, isCreatingCampaign, createCampaignForDonation]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -262,7 +267,7 @@ function CreateCampaignContent() {
       router.push(`/login?redirect=/dashboard/donor/campaigns/create?draft=1`);
       return;
     }
-    if (!title || !description || !goalAmount || !endDate) {
+    if (!effectiveTitle || !description || !goalAmount || !endDate) {
       alert(t('donor.campaigns.create.fillRequired'));
       return;
     }
@@ -393,7 +398,7 @@ function CreateCampaignContent() {
               <div>
                 <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('donor.campaigns.create.campaignTitle')}</label>
                 <input className="input-field" placeholder={t('donor.campaigns.create.titlePlaceholder', { name: userName.split(' ')[0], event: eventLabel })}
-                  value={title} onChange={e => setTitle(e.target.value)} />
+                  value={effectiveTitle} onChange={e => setTitle(e.target.value)} />
               </div>
               <div>
                 <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('donor.campaigns.create.yourStory')} <span className="font-normal text-gray-400">{t('donor.campaigns.create.minChars')}</span></label>
@@ -473,7 +478,7 @@ function CreateCampaignContent() {
                 <button className="btn-outline flex-1 flex items-center justify-center gap-2" onClick={() => setStep(1)}>
                   <ArrowLeft size={16} /> {t('general.back')}
                 </button>
-                <button className="btn-primary flex-1 flex items-center justify-center gap-2" onClick={() => setStep(3)} disabled={!title || description.length < 50}>
+                <button className="btn-primary flex-1 flex items-center justify-center gap-2" onClick={() => setStep(3)} disabled={!effectiveTitle || description.length < 50}>
                   {t('donor.campaigns.create.continue')}
                   <ArrowRight size={16} />
                 </button>
@@ -488,7 +493,7 @@ function CreateCampaignContent() {
               <div>
                 <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('donor.campaigns.create.goalAmount')}</label>
                 <input className="input-field font-mono text-lg" type="number" min={6000} step={6000}
-                  placeholder={t('donor.campaigns.create.goalPlaceholder')} value={goalAmount} onChange={e => setGoalAmount(Number(e.target.value))} />
+                  placeholder={t('donor.campaigns.create.goalPlaceholder')} value={goalAmount} onChange={e => updateGoalAmount(Number(e.target.value))} />
                 <p className="text-xs text-gray-400 mt-1">
                   {Math.round(goalAmount / 60000) === 1
                     ? t('donor.campaigns.create.deliveryFunded', { count: Math.round(goalAmount / 60000) })
@@ -497,7 +502,7 @@ function CreateCampaignContent() {
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {[60000, 120000, 300000, 600000].map(n => (
-                  <button key={n} onClick={() => setGoalAmount(n)}
+                  <button key={n} onClick={() => updateGoalAmount(n)}
                     className={`p-2 rounded-xl text-xs font-bold border-2 transition-all ${goalAmount === n ? 'text-white' : 'border-gray-200 text-gray-600'}`}
                     style={goalAmount === n ? { background: 'var(--primary)', borderColor: 'var(--primary)' } : {}}>
                     {(n/1000)}k
@@ -620,11 +625,11 @@ function CreateCampaignContent() {
                   <div>
                     <label className="text-xs font-semibold text-gray-500 mb-2 block">{t('donor.campaigns.create.paymentMethod')}</label>
                     <div className="grid grid-cols-3 gap-3">
-                      {[
+                      {([
                         { id: 'MTN', label: t('donor.campaigns.create.mtnMobileMoney'), color: '#FFC107' },
                         { id: 'ORANGE', label: t('donor.campaigns.create.orangeMoney'), color: '#FF5A00' },
                         { id: 'BANK', label: 'Bank Transfer', color: '#1DB1DB' }
-                      ].map(pm => (
+                      ] as const).map(pm => (
                         <button 
                           key={pm.id} 
                           type="button"

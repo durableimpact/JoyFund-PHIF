@@ -149,11 +149,9 @@ function DonorListDialog({
   }, [currentPage, fetchDonations]);
 
   useEffect(() => {
-    if (open) {
-      setPages([]);
-      setCurrentPage(1);
-      fetchDonations(1);
-    }
+    if (!open) return;
+    const timer = setTimeout(() => fetchDonations(1), 0);
+    return () => clearTimeout(timer);
   }, [open, campaignId, fetchDonations]);
 
   const allDonations: Donation[] =
@@ -230,7 +228,7 @@ function DonorListDialog({
                   </p>
                   {donation.message && (
                     <p className="text-sm text-gray-500 mt-1.5 leading-relaxed line-clamp-3 italic">
-                      "{donation.message}"
+                      &quot;{donation.message}&quot;
                     </p>
                   )}
                 </div>
@@ -336,7 +334,7 @@ function DonorList({
                   </p>
                   {donation.message && (
                     <p className="text-xs text-gray-500 mt-1 leading-relaxed line-clamp-2 italic">
-                      "{donation.message}"
+                      &quot;{donation.message}&quot;
                     </p>
                   )}
                 </div>
@@ -364,6 +362,7 @@ function DonorList({
       </div>
 
       <DonorListDialog
+        key={`${campaignId}-${dialogOpen}`}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         campaignId={campaignId}

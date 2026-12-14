@@ -28,7 +28,7 @@ export default function DonationsPage() {
   const t = useI18n();
   const { data: session, status } = useSession();
   const authUserId = session?.user?.id;
-  const token = session?.accessToken || session?.user?.accessToken;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
   const [expandedDonations, setExpandedDonations] = useState<Record<string, boolean>>({});
   const [sharing, setSharing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -37,7 +37,7 @@ export default function DonationsPage() {
   const [copied, setCopied] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const userInfo = session?.user?.userInfo as
+  const userInfo = (session?.user as any)?.userInfo as
     | { first_name?: string; last_name?: string }
     | undefined;
   const donorName = [userInfo?.first_name, userInfo?.last_name]
@@ -398,7 +398,7 @@ export default function DonationsPage() {
                       {donation.message && (
                         <div className="pl-4 border-l-2 border-gray-200">
                           <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1.5">{t("dashboard.donor.sectionMessage")}</p>
-                          <p className="text-sm text-gray-600 italic">"{donation.message}"</p>
+                          <p className="text-sm text-gray-600 italic">&quot;{donation.message}&quot;</p>
                         </div>
                       )}
 

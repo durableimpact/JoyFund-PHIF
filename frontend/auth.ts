@@ -18,7 +18,7 @@ async function fetchFromAPI<T>(
   });
 
   if (!response.ok) {
-    let errorData: any;
+    let errorData: unknown;
     try {
       errorData = await response.json();
       console.error(`[fetchFromAPI] Error response:`, errorData);
@@ -82,7 +82,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         try {
           // Forward the browser's User-Agent so Django records the real device
           const headers: Record<string, string> = {};
-          const userAgent = (credentials as any)?.userAgent;
+          const userAgent =
+            "userAgent" in credentials &&
+            typeof credentials.userAgent === "string"
+              ? credentials.userAgent
+              : undefined;
           if (userAgent) {
             headers["X-Device-User-Agent"] = userAgent;
           }
@@ -172,9 +176,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             console.error("[auth] Failed to fetch user info:", error);
           }
 
+          if (!userInfo?.id) {
+            console.error("[auth] User profile did not include an ID");
+            return null;
+          }
+
           return {
-            id: userInfo?.id as string,
+            id: userInfo.id,
             email: credentials.email as string,
+            first_name: userInfo.first_name ?? "",
+            last_name: userInfo.last_name ?? "",
             accessToken: response.access_token,
             refreshToken: response.refresh_token,
             role: response.role as USER_ROLE,
@@ -220,7 +231,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           };
           const endpoint = INFO_ENDPOINTS[token.role as string];
           if (endpoint) {
-            const freshUserInfo = await fetchFromAPI<any>(endpoint, {
+            const freshUserInfo = await fetchFromAPI<
+              | DonorInfo
+              | SystemAdminInfo
+              | SocialWorkerInfo
+              | HospitalAdminInfo
+              | ReceptionistInfo
+            >(endpoint, {
               method: "GET",
               headers: { Authorization: `Bearer ${token.accessToken}` },
             });
@@ -236,12 +253,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       // Initial login
       if (user) {
-        token.id = (user as any).id;
-        token.accessToken = (user as any).accessToken;
-        token.refreshToken = (user as any).refreshToken;
-        token.role = (user as any).role;
-        token.userInfo = (user as any).userInfo;
-        token.expiresAt = (user as any).expiresAt;
+        token.id = user.id;
+        token.accessToken = user.accessToken;
+        token.refreshToken = user.refreshToken;
+        token.role = user.role;
+        token.userInfo = user.userInfo;
+        token.expiresAt = user.expiresAt;
         return token;
       }
 
@@ -305,7 +322,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         accessToken: token.accessToken as string,
         refreshToken: token.refreshToken as string,
         role: token.role as USER_ROLE,
-        userInfo: token.userInfo,
+        userInfo: token.userInfo as
+          | DonorInfo
+          | SystemAdminInfo
+          | SocialWorkerInfo
+          | HospitalAdminInfo
+          | ReceptionistInfo
+          | null,
         expiresAt: token.expiresAt as number,
       };
       session.accessToken = token.accessToken as string;
@@ -313,8 +336,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session.role = token.role as USER_ROLE;
       session.expiresAt = token.expiresAt as number;
 
-      if (token.error) {
-        (session as any).error = token.error;
+      if (
+        token.error === "RefreshAccessTokenError" ||
+        token.error === "NoRefreshToken"
+      ) {
+        session.error = token.error;
       }
       return session;
     },

@@ -45,7 +45,7 @@ export function ProtectedRoute({
 
     // Check role-based access if required role is specified
     if (status === "authenticated" && requiredRole) {
-      const userRole = (session?.user as any)?.role
+      const userRole = session?.user?.role
       const allowedRoles = Array.isArray(requiredRole)
         ? requiredRole
         : [requiredRole]

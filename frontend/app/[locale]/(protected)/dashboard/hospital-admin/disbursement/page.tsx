@@ -15,7 +15,7 @@ const PAGE_SIZE = 10;
 export default function HospitalAdminDisbursements() {
   const t = useI18n();
   const { data: session } = useSession();
-  const userInfo = session?.user?.userInfo as HospitalAdminInfo;
+  const userInfo = (session?.user as any)?.userInfo as HospitalAdminInfo;
   const hospital_id = userInfo?.hospital?.id;
   const token =
     (session as any)?.accessToken || (session?.user as any)?.accessToken;

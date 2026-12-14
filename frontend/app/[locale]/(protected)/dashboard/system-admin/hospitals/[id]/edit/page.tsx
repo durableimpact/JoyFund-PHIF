@@ -16,7 +16,7 @@ export default function EditHospitalPage() {
   const { id } = useParams<{ id: string }>();
   const { data: session } = useSession();
   const token =
-    session?.accessToken ||
+    (session as any)?.accessToken ||
     (session?.user as { accessToken?: string })?.accessToken;
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -24,12 +24,15 @@ export default function EditHospitalPage() {
 
   const { data: hospital, isLoading: isLoadingHospital } = useQuery<Hospital>({
     queryKey: ["hospital", id, token],
-    queryFn: () => getHospital(id, token),
+    queryFn: () => {
+      if (!token || !id) throw new Error("Hospital details are unavailable");
+      return getHospital(id, token);
+    },
     enabled: !!token && !!id,
   });
 
   const handleSubmit = async (data: HospitalFormData): Promise<void> => {
-    if (!hospital) return;
+    if (!hospital || !token) return;
 
     try {
       setIsLoading(true);

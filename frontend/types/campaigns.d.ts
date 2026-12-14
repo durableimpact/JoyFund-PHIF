@@ -315,6 +315,7 @@ declare interface CommunityDonationSummary {
     donor_name: string;
     net_amount: string;
     country_of_residence: string | null;
+    group_name: string | null;
   }>;
 }
 

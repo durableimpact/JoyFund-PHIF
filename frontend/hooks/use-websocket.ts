@@ -39,6 +39,7 @@ export function useWebSocket({
   const reconnectAttemptsRef = useRef(0);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(true);
+  const connectRef = useRef<() => void>(() => {});
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const [lastMessage, setLastMessage] = useState<WebSocketMessage | null>(null);
@@ -94,7 +95,7 @@ export function useWebSocket({
           const delay = Math.min(reconnectInterval * Math.pow(1.5, reconnectAttemptsRef.current), 30000);
           reconnectTimerRef.current = setTimeout(() => {
             reconnectAttemptsRef.current++;
-            connect();
+            connectRef.current();
           }, delay);
         }
       };
@@ -134,10 +135,10 @@ export function useWebSocket({
 
   useEffect(() => {
     mountedRef.current = true;
-    if (enabled) {
-      connect();
-    }
+    connectRef.current = connect;
+    const timer = enabled ? setTimeout(connect, 0) : null;
     return () => {
+      if (timer) clearTimeout(timer);
       mountedRef.current = false;
       disconnect();
     };

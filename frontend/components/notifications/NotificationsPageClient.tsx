@@ -50,7 +50,7 @@ function NotificationTypeBadge({ type }: { type: string }) {
 export default function NotificationsPageClient() {
   const t = useI18n();
   const { data: session } = useSession();
-  const token = session?.accessToken || session?.user?.accessToken;
+  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<Notification | null>(null);
 
