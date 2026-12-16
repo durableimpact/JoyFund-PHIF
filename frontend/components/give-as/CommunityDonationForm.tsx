@@ -17,6 +17,7 @@ import Navbar from "@/components/shared/Navbar";
 import { formatXAF } from "@/lib/utils";
 import { useCurrentLocale, useI18n } from "@/locales/client";
 import { giveAsCommunities } from "@/lib/give-as-communities";
+import Image from "next/image";
 
 const AMOUNTS = [5000, 10000, 25000, 50000, 100000];
 const PAYMENT_METHODS = [
@@ -111,7 +112,7 @@ export default function CommunityDonationForm({
   const operationsFee = Math.round((afterAggregator * feePercentage) / 100);
   const netContribution = Math.max(afterAggregator - operationsFee, 0);
   if (!community) return null;
-  const Icon = community.icon;
+  //const Icon = community.icon;
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -166,8 +167,15 @@ export default function CommunityDonationForm({
           </Link>
 
           <div className="card mb-5 flex items-center gap-3 border-l-4 border-primary p-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-white">
-              <Icon aria-hidden="true" className="size-5" />
+            <span className="flex size-10 shrink-0 items-center justify-center">
+              <Image
+                src={community.iconSrc}
+                alt=""
+                aria-hidden="true"
+                width={32}
+                height={32}
+                className="size-8 object-contain"
+              />
             </span>
             <div className="min-w-0">
               <p className="text-xs text-gray-500">{t("giveAs.donate.community")}</p>
