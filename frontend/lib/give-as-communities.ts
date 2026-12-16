@@ -6,7 +6,7 @@
     headingKey: "giveAs.community.diaspora.heading",
     introKey: "giveAs.community.diaspora.intro",
     requiresGroupName: false,
-    iconSrc: "/icons/give-as/globe2.svg",
+    iconSrc: "/icons/give-as/globe-plane.svg",
   },
   {
     slug: "corporate",
@@ -15,7 +15,7 @@
     headingKey: "giveAs.community.corporate.heading",
     introKey: "giveAs.community.corporate.intro",
     requiresGroupName: true,
-    iconSrc: "/icons/give-as/buildings.svg",
+    iconSrc: "/icons/give-as/building-people.svg",
   },
   {
     slug: "alumni",
@@ -33,7 +33,7 @@
     headingKey: "giveAs.community.muslim.heading",
     introKey: "giveAs.community.muslim.intro",
     requiresGroupName: true,
-    iconSrc: "/icons/give-as/moon-stars.svg",
+    iconSrc: "/icons/give-as/mosque.svg",
   },
   {
     slug: "christian",
@@ -42,7 +42,7 @@
     headingKey: "giveAs.community.christian.heading",
     introKey: "giveAs.community.christian.intro",
     requiresGroupName: true,
-    iconSrc: "/icons/give-as/book-half.svg",
+    iconSrc: "/icons/give-as/church.svg",
   },
   {
     slug: "other",

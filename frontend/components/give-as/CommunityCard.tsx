@@ -33,7 +33,7 @@ export default function CommunityCard({
           flex h-full min-h-0 flex-col
           justify-center gap-2
           overflow-hidden
-          !py-1 px-3 sm:px-4
+          !py-[1.33px] px-3 sm:px-4
           transition-all duration-200
           group-hover:-translate-y-1
           group-hover:shadow-lg
