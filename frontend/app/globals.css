@@ -141,8 +141,18 @@
   --background: #F9FAFB;
   --text: #1A1A2E;
   --accent-warm: #D97757;
+
+    /* Give As community cards */
+  --give-as-accent: #15803D;
+  --give-as-accent-soft: #F0FDF4;
+  --give-as-accent-border: #BBF7D0;
 }
 
+.dark {
+  --give-as-accent: #4ADE80;
+  --give-as-accent-soft: rgb(20 83 45 / 28%);
+  --give-as-accent-border: rgb(74 222 128 / 45%);
+}
 * { box-sizing: border-box; }
 
 body {
