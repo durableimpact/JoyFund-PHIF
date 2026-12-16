@@ -27,6 +27,7 @@ import { useCurrentLocale, useI18n } from "@/locales/client";
 import { giveAsCommunities } from "@/lib/give-as-communities";
 import { giveAsStories } from "@/lib/give-as-stories";
 import { shareADrinkVideos } from "@/lib/share-a-drink";
+import Image from "next/image";
 
 const shareOptions = [
   {
@@ -106,13 +107,16 @@ export default function CommunityDetailPage({
             {heading}
           </h1>
 
-          <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white lg:col-start-1 lg:row-start-2">
-            <img
-              src="/assets/images/joyfund-hero-image.jpeg"
-              alt={communityName}
-              className="aspect-video w-full object-cover"
-            />
-          </div>
+          <div className="relative aspect-video overflow-hidden rounded-3xl border border-gray-200 bg-white lg:col-start-1 lg:row-start-2">
+  <Image
+    src={community.imageSrc}
+    alt={communityName}
+    fill
+    priority
+    sizes="(max-width: 1024px) 100vw, 70vw"
+    className="object-cover"
+  />
+</div>
 
           <aside className="card flex flex-col justify-center gap-3 p-6 lg:col-start-2 lg:row-start-2">
             <Link
@@ -185,7 +189,7 @@ export default function CommunityDetailPage({
                 value="Our Cause"
                 className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:text-[#1A1A2E] data-active:bg-transparent sm:text-sm"
               >
-                {t("campaignDetail.story")}
+                {t("campaignDetail.ourCause")}
               </TabsTrigger>
               <TabsTrigger
                 value="video"
