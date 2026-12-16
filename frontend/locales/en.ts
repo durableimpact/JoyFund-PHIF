@@ -734,6 +734,7 @@ export default {
   'campaignDetail.category': 'Category',
   'campaignDetail.ends': 'Ends',
   'campaignDetail.story': 'Story',
+  'campaignDetail.ourCause': 'Our Cause',
   'campaignDetail.impact': 'Impact',
   'campaignDetail.watchAVideo': 'Watch a Video',
   'campaignDetail.transparency': 'Transparency',
