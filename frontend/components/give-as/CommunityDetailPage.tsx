@@ -174,7 +174,7 @@ export default function CommunityDetailPage({
           </aside>
 
           <Tabs
-            defaultValue="story"
+            defaultValue="Our Cause"
             className="w-full lg:col-start-1 lg:row-start-3"
           >
             <TabsList
@@ -182,7 +182,7 @@ export default function CommunityDetailPage({
               className="h-auto w-full justify-start gap-4 rounded-none border-b border-gray-200 bg-transparent p-0 sm:gap-6"
             >
               <TabsTrigger
-                value="story"
+                value="Our Cause"
                 className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:text-[#1A1A2E] data-active:bg-transparent sm:text-sm"
               >
                 {t("campaignDetail.story")}
@@ -202,7 +202,7 @@ export default function CommunityDetailPage({
             </TabsList>
 
             <TabsContent
-              value="story"
+              value="Our Cause"
               lang={communityStory ? "en" : locale}
               className="space-y-5 pt-6"
             >
