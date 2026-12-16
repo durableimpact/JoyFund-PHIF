@@ -18,89 +18,24 @@ const story = (content: string, heading?: string): CommunityStory => ({
 
 export const giveAsStories: Partial<Record<CommunitySlug, CommunityStory>> = {
   diaspora: story(`
-Leaving home often means pursuing new opportunities, building a future and creating a better life for yourself and your family. But no matter how far you travel, the connection to the people, communities and places that shaped you never truly disappears.
+<strong>Participate in Community-Led Development by Helping to Reduce Maternal and Newborn Mortality Back Home.</strong>
+For generations, Cameroonians living abroad have contributed to the well-being of their families and communities back home. Through remittances, hometown associations, cultural networks and collective acts of generosity, the diaspora continues to play an important role in Cameroon's development. Yet many vulnerable pregnant women back home continue to face financial and practical barriers to essential maternal and newborn healthcare. According to Cameroon's Ministry of Public Health, in the third quarter of 2025, nearly one in three expected pregnant women did not attend antenatal care, while 45% of women delivered without skilled birth attendance. Cameroon also reported 232 maternal deaths per 100,000 live births during the same period. Behind these statistics are mothers, newborns, families and communities. The challenge is not only whether maternal healthcare services exist. It is whether every pregnant woman can afford and reach these services when she needs them.
+Through JoyFund, we are creating an opportunity to organise a small part of the generosity that already exists within the Cameroonian diaspora into a structured, community-powered maternal and newborn healthcare financing mechanism. Our digital giving platform brings together contributions from individuals, families, diaspora associations and other networks into a common healthcare financing pool. Vulnerable pregnant women and their healthcare needs are verified, supported medical bills are paid directly to healthcare facilities, and approved transport assistance is provided to beneficiaries.
+By bringing our individual and collective contributions together, we can help vulnerable pregnant women overcome financial and last-mile barriers to essential healthcare, from pregnancy through childbirth and the first 42 days after birth. Beyond supporting individual mothers and newborns, we can strengthen community solidarity, expand the diaspora's contribution to social welfare and demonstrate the power of community-led development in Cameroon.
+We invite Cameroonians living abroad, diaspora associations, hometown development associations, families and friends of Cameroon to become part of this collective effort. Contribute whatever you can afford, mobilise your networks and encourage your community to support this shared cause. Together, we can build on our existing culture of giving to help protect the lives of mothers and newborns back home.
+<strong>Your Home. Your People. Your Impact.</strong>
+<strong>Your Joy Saves Lives!</strong>
 
-For Cameroonians living around the world, that connection is reflected in countless acts of generosity. From supporting relatives and helping friends through difficult moments to contributing to community projects and responding when people back home need a helping hand, the diaspora has always played an important role in the wellbeing of communities in Cameroon.
-
-It is a powerful expression of belonging: the understanding that even when we are separated by oceans, borders and time zones, we remain connected by the lives and futures we share.
-
-But there is another way we can turn that connection into lasting impact.
-
-Every day, vulnerable pregnant women in Cameroon face financial and practical barriers that make accessing essential maternal healthcare difficult. A woman may need transportation to reach a health facility, assistance accessing a referral hospital or support with healthcare costs that she and her family cannot afford. For some, these barriers can make the difference between receiving timely care and going without it.
-
-Maternal and newborn health should not become a privilege reserved for those who can afford it. Every mother deserves the opportunity to receive essential care, and every newborn deserves a healthy start in life.
-
-Yet addressing these challenges cannot depend on occasional acts of generosity or the ability of individual families to carry the burden alone. It requires a collective commitment, resources that can be mobilised when needs arise, and a system capable of connecting generosity to real healthcare needs.
-
-This is the opportunity we are creating with JoyFund.
-
-JoyFund brings the spirit of solidarity that already exists among Cameroonians into a community-powered maternal and newborn health fund. By pooling contributions from individuals, families, friends, diaspora networks and other communities, we are creating a way to mobilise collective resources to help vulnerable mothers overcome verified financial and last-mile barriers to essential care.
-
-Your contribution becomes part of something greater than an individual donation. It joins the generosity of people who share a common commitment to improving maternal and newborn health in Cameroon, regardless of where they live.
-
-Through this collective approach, eligible women are screened by social workers, their healthcare needs are verified with participating health facilities, and supported healthcare costs are paid directly to providers where applicable. From transportation assistance to access to essential care, JoyFund focuses on addressing the practical barriers that can prevent vulnerable women from receiving the support they need.
-
-And you do not have to wait until someone in your immediate family needs help before making a difference. You can be part of a community that stands behind mothers and newborns who may never know your name, but whose lives can be positively affected by your generosity.
-
-Imagine what becomes possible when thousands of people, each contributing according to their ability, decide that the health of mothers and newborns back home is a responsibility worth sharing. What one person may struggle to accomplish alone, an entire community can make possible together.
-
-You have built lives across the world. Now, together, we can help build healthier beginnings back home.
-
-Whether you are in Europe, North America, Asia, the Middle East or anywhere else in the world, your connection to Cameroon can become a force for good.
-
-Join the diaspora community in supporting vulnerable mothers and newborns. Let your generosity travel beyond borders, reach those who need it most and become part of a collective effort to make essential maternal healthcare more accessible.
-
-Home is not just where we come from. It is also the people and communities we choose to stand for.
-Your Home. Your People. Your Impact.
-Every contribution brings us closer to a future where no mother is left behind because she cannot afford essential care.
-
-Make your connection count.
 `),
   corporate: story(
-    `
-Every successful business is built within a society. It depends on people, communities, infrastructure, institutions and opportunities that make growth possible. Behind every organisation's achievements are individuals and families whose wellbeing contributes, directly or indirectly, to the environment in which businesses operate.
+    `Businesses are not only engines of economic growth and employment creation; they are also important partners in the sustainable development of the communities in which they operate. In Cameroon, many vulnerable pregnant women continue to face financial and last-mile barriers to essential maternal and newborn healthcare. In the third quarter of 2025, nearly one in three expected pregnant women did not attend antenatal care, while 45% of women delivered without skilled birth attendance. Addressing these challenges requires collective action. Through Corporate Social Responsibility (CSR), businesses operating in Cameroon can mobilise additional local resources to complement government efforts and development assistance.
+JoyFund provides businesses with a structured, community-powered and technology-enabled mechanism through which they can channel part of their corporate social investment resources towards maternal and newborn healthcare. Through our digital giving platform, contributions from businesses of different sizes are brought together into a common healthcare financing pool. Beneficiaries and their healthcare needs are verified, supported medical bills are paid directly to healthcare facilities, and approved transport assistance is provided to beneficiaries. Transparent financial and impact reporting helps businesses understand how their contributions are used and the difference they make.
+Through collective corporate giving, we can help vulnerable pregnant women overcome financial and last-mile barriers to essential healthcare, from pregnancy through childbirth and the first 42 days after birth. Beyond supporting mothers and newborns, businesses can strengthen their relationships with communities, demonstrate responsible corporate citizenship and contribute to Sustainable Development Goal 3 – Good Health and Well-being. Together, we can demonstrate the potential of corporate social investment as a complementary source of local development financing in Cameroon.
+We invite small, medium-sized and large businesses, corporate foundations and business associations operating in Cameroon to integrate maternal and newborn healthcare into their corporate social investment priorities. Make a one-off or recurring contribution, mobilise your employees and business networks, or establish a long-term partnership with JoyFund. Regardless of the size of your business, you have an opportunity to contribute to meaningful and sustainable community development.
 
-This creates an opportunity, and a responsibility, for organisations to look beyond their immediate commercial objectives and consider the society they help shape.
-
-Across Cameroon, businesses and institutions are increasingly recognising that their role in development extends beyond providing products, services and employment. Through Corporate Social Responsibility (CSR), they can contribute to addressing social challenges, strengthening communities and creating opportunities for a better future.
-
-But meaningful corporate responsibility requires more than good intentions or occasional acts of generosity. It requires choosing causes that matter, mobilising resources effectively and ensuring that the resulting impact can be understood, documented and communicated.
-*Maternal and newborn health is one such cause that deserves our collective attention.*
-Pregnancy and childbirth should be moments of hope, dignity and new beginnings. Yet for many vulnerable women in Cameroon, accessing essential maternal healthcare remains difficult because of financial and practical barriers.
-
-A woman may need assistance reaching a health facility, accessing a referral hospital or meeting healthcare costs that her family cannot afford. When these barriers remain unresolved, women and newborns can be exposed to avoidable risks simply because the resources needed to access care are beyond their reach.
-
-Improving access to maternal and newborn healthcare is therefore not only a health-sector concern. It is a shared social responsibility. Healthy mothers and newborns contribute to stronger families, healthier communities and a more resilient society.
-*Where corporate leadership can make a meaningful difference.*
-Through JoyFund, organisations have an opportunity to translate their CSR commitments into direct support for vulnerable mothers and newborns across Cameroon.
-
-JoyFund is a community-powered maternal and newborn health financing platform that mobilises local philanthropy to help vulnerable women overcome verified financial and last-mile barriers to essential care, from pregnancy through childbirth and the first 42 days after birth.
-
-By contributing to JoyFund, your organisation becomes part of a collective effort to make essential healthcare more accessible to women who need support. Rather than limiting your contribution to an isolated charitable gesture, you help strengthen a shared financing mechanism that brings together businesses, individuals, families, associations and other communities around a common social objective.
-
-Your organisation can participate by making a corporate contribution, mobilising employees around a shared giving initiative or encouraging its business partners and wider professional network to support the cause.
-
-Whether you are a growing enterprise, an established national institution or a multinational organisation, your participation can help demonstrate that businesses have the capacity to become active contributors to the wellbeing of the communities in which they operate.
-
-And importantly, responsible corporate giving should be accompanied by accountability.
-
-JoyFund's approach combines beneficiary screening by social workers, healthcare-needs verification through participating health facilities, direct payments to providers where applicable and digital documentation of contributions and supported care. This creates a stronger foundation for organisations that want to understand how their contributions are managed and what their support helps make possible.
-
-For your organisation, this is an opportunity to connect your CSR objectives to a concrete human need, involve your employees in a meaningful social initiative and contribute to an impact that extends beyond your immediate business environment.
-
-Imagine what could happen if businesses across Cameroon made maternal and newborn health a shared corporate giving priority. If organisations of different sizes, industries and locations each contributed according to their capacity, their combined efforts could help mobilise significant resources for women and newborns who might otherwise struggle to access essential care.
-*Corporate responsibility becomes more powerful when individual organisations act together.*
-We invite your organisation to become part of this collective commitment.
-
-Stand with vulnerable mothers. Support healthier beginnings for newborns. Demonstrate that your organisation's contribution to society goes beyond business.
-
-Let your organisation's success become part of something bigger: a healthier future for Cameroon.
-Your Business. Your Responsibility. Our Collective Impact.
-Join organisations and communities working together to make essential maternal and newborn healthcare more accessible across Cameroon.
-
-Make your CSR commitment count.
+<strong>Responsible Businesses. Healthier Communities. Sustainable Impact.</strong>
+<strong>JoyFund – Your Joy Saves Lives!</strong>
 `,
-    "Beyond Business. Building a Healthier Society Together.",
   ),
   alumni: story(
     `
