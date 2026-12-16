@@ -1,8 +1,8 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { useI18n } from "@/locales/client";
 import type { giveAsCommunities } from "@/lib/give-as-communities";
@@ -15,7 +15,6 @@ export default function CommunityCard({
   community: GiveAsCommunity;
 }) {
   const t = useI18n();
-  const Icon = community.icon;
 
   return (
     <Link
@@ -32,47 +31,39 @@ export default function CommunityCard({
       <Card
         className="
           flex h-full min-h-0 flex-col
-          justify-center
-          gap-2 overflow-hidden p-3
+          justify-center gap-2
+          overflow-hidden
+          !py-1 px-3 sm:px-4
           transition-all duration-200
           group-hover:-translate-y-1
           group-hover:shadow-lg
           group-hover:ring-[var(--give-as-accent)]/30
-          sm:gap-2.5 sm:p-4
           motion-reduce:transition-none
         "
       >
-        {/* Community icon and information */}
+        {/* Icon and community information */}
         <div className="flex min-h-0 items-center gap-2.5 sm:gap-3">
-
-          {/* Large standalone icon — no background */}
-          <div
-            className="
-              flex w-[40%] shrink-0
-              items-center justify-center
-              text-[var(--give-as-accent)]
-            "
-          >
-            <Icon
+          <div className="flex aspect-square w-[40%] shrink-0 items-center justify-center">
+            <Image
+              src={community.iconSrc}
+              alt=""
+              width={96}
+              height={96}
               aria-hidden="true"
               className="
-                size-10
-                sm:size-12
-                lg:size-14
+                h-full w-full object-contain
                 transition-transform duration-200
                 group-hover:scale-110
               "
-              strokeWidth={1.7}
             />
           </div>
 
-          {/* Community name and description */}
+          {/* Community information */}
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <CardTitle
               className="
                 break-words text-xs font-bold
-                leading-snug
-                sm:text-sm
+                leading-snug sm:text-sm
                 [overflow-wrap:anywhere]
               "
             >
@@ -83,8 +74,7 @@ export default function CommunityCard({
               className="
                 line-clamp-4 min-w-0
                 break-words text-[10px]
-                leading-relaxed
-                sm:text-xs
+                leading-relaxed sm:text-xs
                 [overflow-wrap:anywhere]
               "
             >
@@ -93,7 +83,7 @@ export default function CommunityCard({
           </div>
         </div>
 
-        {/* Compact centered action */}
+        {/* Centered action */}
         <div className="flex w-full justify-center">
           <span
             className="
@@ -114,12 +104,18 @@ export default function CommunityCard({
               {t("giveAs.giveNow")}
             </span>
 
-            <ArrowRight
+            <Image
+              src="/icons/give-as/arrow-right.svg"
+              alt=""
               aria-hidden="true"
+              width={16}
+              height={16}
               className="
                 size-4 shrink-0
-                transition-transform duration-200
+                transition-all duration-200
                 group-hover:translate-x-1
+                group-hover:brightness-0
+                group-hover:invert
               "
             />
           </span>

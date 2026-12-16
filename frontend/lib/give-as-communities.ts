@@ -1,13 +1,4 @@
-import {
-  Building2,
-  Church,
-  Globe2,
-  GraduationCap,
-  MoonStar,
-  Users,
-} from "lucide-react";
-
-export const giveAsCommunities = [
+ export const giveAsCommunities = [
   {
     slug: "diaspora",
     nameKey: "giveAs.community.diaspora.name",
@@ -15,7 +6,7 @@ export const giveAsCommunities = [
     headingKey: "giveAs.community.diaspora.heading",
     introKey: "giveAs.community.diaspora.intro",
     requiresGroupName: false,
-    icon: Globe2,
+    iconSrc: "/icons/give-as/globe2.svg",
   },
   {
     slug: "corporate",
@@ -24,7 +15,7 @@ export const giveAsCommunities = [
     headingKey: "giveAs.community.corporate.heading",
     introKey: "giveAs.community.corporate.intro",
     requiresGroupName: true,
-    icon: Building2,
+    iconSrc: "/icons/give-as/buildings.svg",
   },
   {
     slug: "alumni",
@@ -33,7 +24,7 @@ export const giveAsCommunities = [
     headingKey: "giveAs.community.alumni.heading",
     introKey: "giveAs.community.alumni.intro",
     requiresGroupName: true,
-    icon: GraduationCap,
+    iconSrc: "/icons/give-as/mortarboard.svg",
   },
   {
     slug: "muslim",
@@ -42,7 +33,7 @@ export const giveAsCommunities = [
     headingKey: "giveAs.community.muslim.heading",
     introKey: "giveAs.community.muslim.intro",
     requiresGroupName: true,
-    icon: MoonStar,
+    iconSrc: "/icons/give-as/moon-stars.svg",
   },
   {
     slug: "christian",
@@ -51,7 +42,7 @@ export const giveAsCommunities = [
     headingKey: "giveAs.community.christian.heading",
     introKey: "giveAs.community.christian.intro",
     requiresGroupName: true,
-    icon: Church,
+    iconSrc: "/icons/give-as/book-half.svg",
   },
   {
     slug: "other",
@@ -60,6 +51,7 @@ export const giveAsCommunities = [
     headingKey: "giveAs.community.other.heading",
     introKey: "giveAs.community.other.intro",
     requiresGroupName: true,
-    icon: Users,
+    iconSrc: "/icons/give-as/people.svg",
   },
 ] as const;
+
