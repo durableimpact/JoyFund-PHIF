@@ -295,7 +295,7 @@ declare interface DonationCreatePayload {
 }
 
 declare interface CommunityDonationCreatePayload {
-  community: "diaspora" | "corporate" | "alumni" | "muslim" | "christian" | "other";
+  community: "diaspora" | "corporate" | "alumni" | "muslim" | "christian" | "family";
   country_of_residence: string;
   group_name?: string;
   donor_name?: string;

@@ -828,10 +828,10 @@ export default {
   'giveAs.community.christian.description': 'Exprimez votre foi par le don et les soins aux mères et aux nouveau-nés.',
   'giveAs.community.christian.heading': 'Communauté chrétienne',
   'giveAs.community.christian.intro': 'Exprimez votre foi par le don et les soins aux mères et aux nouveau-nés.',
-  'giveAs.community.other.name': 'Autres communautés',
-  'giveAs.community.other.description': 'Un espace où les associations, les familles et d’autres groupes peuvent donner ensemble.',
-  'giveAs.community.other.heading': 'Autres communautés',
-  'giveAs.community.other.intro': 'Un espace où les associations, les familles et d’autres groupes peuvent donner ensemble.',
+    'giveAs.community.family.name': 'Familles et communautés',
+  'giveAs.community.family.description': 'Mobilisez votre famille, vos associations et vos réseaux communautaires pour soutenir les mères et les nouveau-nés.',
+  'giveAs.community.family.heading': 'La force de la solidarité familiale et communautaire',
+  'giveAs.community.family.intro': 'Ensemble, les familles et les réseaux communautaires peuvent transformer leur solidarité en un soutien concret aux mères et aux nouveau-nés.',
 
   // Donate
   'donate.back': 'Retour',

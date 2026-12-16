@@ -828,10 +828,10 @@ export default {
   'giveAs.community.christian.description': 'Express your faith through giving and care for mothers and newborns.',
   'giveAs.community.christian.heading': 'Christian Community',
   'giveAs.community.christian.intro': 'Express your faith through giving and care for mothers and newborns.',
-  'giveAs.community.other.name': 'Other Community',
-  'giveAs.community.other.description': 'A space for associations, families and other groups to give together.',
-  'giveAs.community.other.heading': 'Other Community',
-  'giveAs.community.other.intro': 'A space for associations, families and other groups to give together.',
+    'giveAs.community.family.name': 'Family & Community',
+  'giveAs.community.family.description': 'Bring your family, associations and community networks together to support mothers and newborns.',
+  'giveAs.community.family.heading': 'The Power of Family and Community Solidarity',
+  'giveAs.community.family.intro': 'Together, families and community networks can turn solidarity into meaningful support for mothers and newborns.',
 
   // Donate
   'donate.back': 'Back',
