@@ -51,53 +51,70 @@ import {
 import { useI18n, useCurrentLocale } from "@/locales/client";
 import {
   SHARE_A_DRINK_CAMPAIGN_ID,
-  shareADrinkVideos,
-} from "@/lib/share-a-drink";
+  shareADrinkCampaignVideo,
+  shareADrinkCauseContent,
+} from "@/lib/share-a-drink";from "@/lib/share-a-drink";
 
 const VISIBLE_DONORS = 8;
 
+
 function ShareADrinkVideoContent() {
+  const video = shareADrinkCampaignVideo;
+
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
-      {shareADrinkVideos.map((video) => (
-        <div
-          key={video.title}
-          className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
-        >
-          <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
-            {video.type === "youtube" ? (
-              <iframe
-                src={`https://www.youtube.com/embed/${video.id}?rel=0`}
-                title={video.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                loading="lazy"
-                className="absolute inset-0 h-full w-full"
-              />
-            ) : (
-              <video
-                controls
-                preload="none"
-                aria-label={video.title}
-                className="absolute inset-0 h-full w-full"
-              >
-                <source src={video.src} type="video/mp4" />
-              </video>
-            )}
-          </div>
-          <div className="pt-4">
-            <h3 className="font-bold text-[#1A1A2E]">{video.title}</h3>
-            {"description" in video && (
-              <p className="mt-2 text-sm leading-relaxed text-gray-500">
-                {video.description}
-              </p>
-            )}
-          </div>
-        </div>
-      ))}
+    <div className="w-full">
+      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
+        <iframe
+          src={`https://www.youtube.com/embed/${video.id}?rel=0`}
+          title={video.title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          loading="lazy"
+          className="absolute inset-0 h-full w-full"
+        />
+      </div>
     </div>
   );
 }
+
+
+function ShareADrinkCauseContent() {
+  const locale = useCurrentLocale();
+  const content =
+    locale === "fr"
+      ? shareADrinkCauseContent.fr
+      : shareADrinkCauseContent.en;
+
+  return (
+    <div className="prose prose-gray max-w-none space-y-5">
+      {content.paragraphs.map((paragraph, index) => {
+        const parts = paragraph.split(content.donateButtonLabel);
+
+        return (
+          <p
+            key={index}
+            className="text-[15px] leading-[1.85] text-gray-600 whitespace-pre-line"
+          >
+            {parts[0]}
+            {parts.length > 1 && (
+              <>
+                <strong className="font-bold text-[#1A1A2E]">
+                  {content.donateButtonLabel}
+                </strong>
+                {parts.slice(1).join(content.donateButtonLabel)}
+              </>
+            )}
+          </p>
+        );
+      })}
+
+      <p className="pt-2 text-lg font-bold text-[#1A1A2E]">
+        {content.closing}
+      </p>
+    </div>
+  );
+}
+
 
 function DonorListDialog({
   open,
@@ -844,7 +861,9 @@ export default function CampaignDetailPage() {
                   value="story"
                   className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[#1DB1DB] data-active:text-[#1A1A2E] data-active:bg-transparent hover:text-[#1A1A2E] transition-colors"
                 >
-                  {t("campaignDetail.story")}
+                  {isShareADrink
+                  ? t("campaignDetail.ourCause")
+                  : t("campaignDetail.story")}
                 </TabsTrigger>
                 <TabsTrigger
                   value="impact"
@@ -867,15 +886,19 @@ export default function CampaignDetailPage() {
                 value="story"
                 className="pt-8 focus-visible:outline-none"
               >
-                <div className="prose prose-gray max-w-none">
-                  <h2 className="text-xl font-bold text-[#1A1A2E] mb-4 font-heading">
-                    {t("campaignDetail.aboutCampaign")}
-                  </h2>
-                  <p className="text-gray-600 leading-relaxed whitespace-pre-wrap text-[15px]">
-                    {campaign.description ||
-                      t("campaignDetail.noDescription")}
-                  </p>
-                </div>
+                {isShareADrink ? (
+                  <ShareADrinkCauseContent />
+                ) : (
+                  <div className="prose prose-gray max-w-none">
+                    <h2 className="text-xl font-bold text-[#1A1A2E] mb-4 font-heading">
+                      {t("campaignDetail.aboutCampaign")}
+                    </h2>
+                    <p className="text-gray-600 leading-relaxed whitespace-pre-wrap text-[15px]">
+                      {campaign.description ||
+                        t("campaignDetail.noDescription")}
+                    </p>
+                  </div>
+                )}
 
                 {/* Campaign meta */}
                 {!isShareADrink && (
