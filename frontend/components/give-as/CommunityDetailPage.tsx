@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   CheckCircle,
@@ -14,21 +16,26 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+
 import Navbar from "@/components/shared/Navbar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
+
 import { getCommunityDonationSummary } from "@/actions/campaigns";
 import { formatXAF } from "@/lib/utils";
 import { useCurrentLocale, useI18n } from "@/locales/client";
 import { giveAsCommunities } from "@/lib/give-as-communities";
 import { giveAsStories } from "@/lib/give-as-stories";
-import { shareADrinkVideos } from "@/lib/share-a-drink";
 import { giveAsVideos } from "@/lib/give-as-videos";
-import Image from "next/image";
 
 const shareOptions = [
   {
@@ -64,29 +71,47 @@ export default function CommunityDetailPage({
 }) {
   const t = useI18n();
   const locale = useCurrentLocale();
+
   const [shareUrl, setShareUrl] = useState("");
   const [copied, setCopied] = useState(false);
-  const translateKey = (key: string) => t(key as Parameters<typeof t>[0]);
+
+  const translateKey = (key: string) =>
+    t(key as Parameters<typeof t>[0]);
+
   const community = giveAsCommunities.find(
     (item) => item.slug === communitySlug,
   );
+
+  // Each community gets only its explicitly configured video.
+  // No shared video collection or fallback is used.
   const communityVideo = community
-  ? giveAsVideos[community.slug]
-  : undefined;
-  const communityStory = community ? giveAsStories[community.slug] : undefined;
+    ? giveAsVideos[community.slug]
+    : undefined;
+
+  const communityStory = community
+    ? giveAsStories[community.slug]
+    : undefined;
+
   const { data, isLoading, isError } = useQuery({
     queryKey: ["community-donations", communitySlug],
     queryFn: () => getCommunityDonationSummary(communitySlug),
     enabled: !!community,
   });
-  const countryNames = new Intl.DisplayNames([locale], { type: "region" });
+
+  const countryNames = new Intl.DisplayNames([locale], {
+    type: "region",
+  });
 
   if (!community) return null;
 
   const heading =
     communityStory?.heading ?? translateKey(community.headingKey);
+
   const paragraphs =
-    communityStory?.paragraphs ?? [translateKey(community.introKey)];
+    communityStory?.paragraphs ?? [
+      translateKey(community.introKey),
+    ];
+
   const communityName = translateKey(community.nameKey);
 
   const copyShareUrl = async () => {
@@ -100,10 +125,16 @@ export default function CommunityDetailPage({
   };
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
+    <div
+      className="min-h-screen"
+      style={{ background: "var(--background)" }}
+    >
       <Navbar />
+
       <main className="px-4 pb-16 pt-28">
         <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(280px,1fr)] lg:gap-8">
+
+          {/* Community heading */}
           <h1
             lang={communityStory?.heading ? "en" : locale}
             className="text-3xl font-black leading-tight text-[#1A1A2E] sm:text-4xl lg:col-start-1 lg:row-start-1"
@@ -111,17 +142,19 @@ export default function CommunityDetailPage({
             {heading}
           </h1>
 
+          {/* Community cover image */}
           <div className="relative aspect-video overflow-hidden rounded-3xl border border-gray-200 bg-white lg:col-start-1 lg:row-start-2">
-  <Image
-    src={community.imageSrc}
-    alt={communityName}
-    fill
-    priority
-    sizes="(max-width: 1024px) 100vw, 70vw"
-    className="object-cover"
-  />
-</div>
+            <Image
+              src={community.imageSrc}
+              alt={communityName}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 70vw"
+              className="object-cover"
+            />
+          </div>
 
+          {/* Main actions */}
           <aside className="card flex flex-col justify-center gap-3 p-6 lg:col-start-2 lg:row-start-2">
             <Link
               href={`/give-as/${community.slug}/donate`}
@@ -133,26 +166,39 @@ export default function CommunityDetailPage({
 
             <Popover
               onOpenChange={(open) => {
-                if (open) setShareUrl(window.location.href);
+                if (open) {
+                  setShareUrl(window.location.href);
+                }
               }}
             >
               <PopoverTrigger className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-gray-300 px-6 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50">
                 {copied ? (
                   <>
-                    <CheckCircle aria-hidden="true" className="size-4 text-green-500" />
+                    <CheckCircle
+                      aria-hidden="true"
+                      className="size-4 text-green-500"
+                    />
                     {t("campaignDetail.linkCopied")}
                   </>
                 ) : (
                   <>
-                    <Share2 aria-hidden="true" className="size-4" />
+                    <Share2
+                      aria-hidden="true"
+                      className="size-4"
+                    />
                     {t("campaignDetail.share")}
                   </>
                 )}
               </PopoverTrigger>
-              <PopoverContent align="center" className="w-64 p-3">
+
+              <PopoverContent
+                align="center"
+                className="w-64 p-3"
+              >
                 <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">
                   {t("campaignDetail.shareVia")}
                 </p>
+
                 <div className="grid grid-cols-2 gap-2">
                   {shareUrl &&
                     shareOptions.map((option) => (
@@ -164,10 +210,14 @@ export default function CommunityDetailPage({
                         className={`flex items-center justify-center rounded-lg px-3 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 ${option.color}`}
                       >
                         {translateKey(option.labelKey)}
-                        <ExternalLink aria-hidden="true" className="ml-1 size-3" />
+                        <ExternalLink
+                          aria-hidden="true"
+                          className="ml-1 size-3"
+                        />
                       </a>
                     ))}
                 </div>
+
                 <button
                   type="button"
                   onClick={copyShareUrl}
@@ -181,6 +231,7 @@ export default function CommunityDetailPage({
             </Popover>
           </aside>
 
+          {/* Community content tabs */}
           <Tabs
             defaultValue="Our Cause"
             className="w-full lg:col-start-1 lg:row-start-3"
@@ -191,26 +242,30 @@ export default function CommunityDetailPage({
             >
               <TabsTrigger
                 value="Our Cause"
-                className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:text-[#1A1A2E] data-active:bg-transparent sm:text-sm"
+                className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:bg-transparent data-active:text-[#1A1A2E] sm:text-sm"
               >
                 {t("campaignDetail.ourCause")}
               </TabsTrigger>
+
+              {/* Only show the video tab when this community has a video. */}
               {communityVideo && (
-  <TabsTrigger
-    value="video"
-    className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:text-[#1A1A2E] data-active:bg-transparent sm:text-sm"
-  >
-    {t("campaignDetail.watchAVideo")}
-  </TabsTrigger>
-)}
+                <TabsTrigger
+                  value="video"
+                  className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:bg-transparent data-active:text-[#1A1A2E] sm:text-sm"
+                >
+                  {t("campaignDetail.watchAVideo")}
+                </TabsTrigger>
+              )}
+
               <TabsTrigger
                 value="transparency"
-                className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:text-[#1A1A2E] data-active:bg-transparent sm:text-sm"
+                className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:bg-transparent data-active:text-[#1A1A2E] sm:text-sm"
               >
                 {t("campaignDetail.transparency")}
               </TabsTrigger>
             </TabsList>
 
+            {/* Our Cause */}
             <TabsContent
               value="Our Cause"
               lang={communityStory ? "en" : locale}
@@ -218,9 +273,14 @@ export default function CommunityDetailPage({
             >
               {paragraphs.map((paragraph, index) => {
                 const isBold =
-                  paragraph.startsWith("**") && paragraph.endsWith("**");
+                  paragraph.startsWith("**") &&
+                  paragraph.endsWith("**");
+
                 const isEmphasized =
-                  !isBold && paragraph.startsWith("*") && paragraph.endsWith("*");
+                  !isBold &&
+                  paragraph.startsWith("*") &&
+                  paragraph.endsWith("*");
+
                 const text = paragraph.replace(/^\*+|\*+$/g, "");
 
                 return (
@@ -240,40 +300,58 @@ export default function CommunityDetailPage({
               })}
             </TabsContent>
 
+            {/* Community-specific video: exactly one iframe maximum. */}
             {communityVideo && (
-            <TabsContent value="video" className="pt-6">
-              <div className="max-w-3xl rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-                <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
-                  <iframe
-                    src={`https://www.youtube.com/embed/${communityVideo.id}?rel=0`}
-                    title={`${communityName} - JoyFund`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    loading="lazy"
-                    className="absolute inset-0 size-full"
-                  />
+              <TabsContent
+                value="video"
+                className="pt-6"
+              >
+                <div className="max-w-3xl rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+                  <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
+                    <iframe
+                      key={`${community.slug}-${communityVideo.id}`}
+                      src={`https://www.youtube.com/embed/${communityVideo.id}?rel=0`}
+                      title={`${communityName} - JoyFund`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      className="absolute inset-0 size-full"
+                    />
+                  </div>
                 </div>
-              </div>
-            </TabsContent>
-          )}
+              </TabsContent>
+            )}
 
-            <TabsContent value="transparency" className="pt-6">
+            {/* Financial transparency */}
+            <TabsContent
+              value="transparency"
+              className="pt-6"
+            >
               <div className="card p-6">
                 <div className="flex items-start gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <ShieldCheck aria-hidden="true" className="size-5" />
+                    <ShieldCheck
+                      aria-hidden="true"
+                      className="size-5"
+                    />
                   </span>
+
                   <div>
                     <h2 className="text-lg font-bold text-[#1A1A2E]">
                       {t("campaignDetail.financialTransparency")}
                     </h2>
+
                     {isLoading ? (
                       <Loader2
                         aria-label={t("general.loading")}
                         className="mt-4 size-5 animate-spin text-primary"
                       />
                     ) : isError ? (
-                      <p role="alert" className="mt-4 text-sm text-red-600">
+                      <p
+                        role="alert"
+                        className="mt-4 text-sm text-red-600"
+                      >
                         {t("giveAs.detail.loadError")}
                       </p>
                     ) : (
@@ -283,25 +361,34 @@ export default function CommunityDetailPage({
                             <p className="text-sm text-gray-500">
                               {t("giveAs.detail.raised")}
                             </p>
+
                             <p className="mt-1 text-2xl font-black text-[#1A1A2E]">
-                              {formatXAF(Number(data?.total_raised || 0))}
+                              {formatXAF(
+                                Number(data?.total_raised || 0),
+                              )}
                             </p>
                           </div>
+
                           <div>
                             <p className="text-sm text-gray-500">
                               {t("giveAs.detail.contributions")}
                             </p>
+
                             <p className="mt-1 text-2xl font-black text-[#1A1A2E]">
                               {data?.donation_count || 0}
                             </p>
                           </div>
                         </div>
+
                         <Link
                           href="/trust-and-transparency"
                           className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                         >
                           {t("footer.trust")}
-                          <ArrowRight aria-hidden="true" size={16} />
+                          <ArrowRight
+                            aria-hidden="true"
+                            size={16}
+                          />
                         </Link>
                       </>
                     )}
@@ -311,10 +398,12 @@ export default function CommunityDetailPage({
             </TabsContent>
           </Tabs>
 
+          {/* Recent contributions */}
           <section className="card p-6 lg:col-start-2 lg:row-start-3">
             <h2 className="text-lg font-bold text-[#1A1A2E]">
               {t("giveAs.detail.recent")}
             </h2>
+
             {isLoading ? (
               <div className="flex items-center gap-2 py-8 text-sm text-gray-500">
                 <Loader2
@@ -324,7 +413,10 @@ export default function CommunityDetailPage({
                 {t("general.loading")}
               </div>
             ) : isError ? (
-              <p role="alert" className="py-6 text-sm text-red-600">
+              <p
+                role="alert"
+                className="py-6 text-sm text-red-600"
+              >
                 {t("giveAs.detail.loadError")}
               </p>
             ) : data?.recent_donations.length ? (
@@ -342,12 +434,17 @@ export default function CommunityDetailPage({
                     >
                       <div className="flex min-w-0 items-start gap-3">
                         <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-500">
-                          <Heart aria-hidden="true" className="size-4" />
+                          <Heart
+                            aria-hidden="true"
+                            className="size-4"
+                          />
                         </span>
+
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-gray-800">
                             {donation.donor_name}
                           </p>
+
                           {donorDetail && (
                             <p className="truncate text-xs text-gray-500">
                               {community.slug === "diaspora"
@@ -357,6 +454,7 @@ export default function CommunityDetailPage({
                           )}
                         </div>
                       </div>
+
                       <span className="shrink-0 text-sm font-bold text-primary">
                         {formatXAF(Number(donation.net_amount))}
                       </span>
