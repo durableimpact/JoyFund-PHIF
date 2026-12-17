@@ -9,7 +9,7 @@ type CommunityVideo = {
 
 export const giveAsVideos = {
   diaspora: {
-    id: "I2-7zIsDLKM",
+    id: "-i90pEKJUaQ",
   },
   alumni: {
     id: "CDqlUvSCqHQ",
