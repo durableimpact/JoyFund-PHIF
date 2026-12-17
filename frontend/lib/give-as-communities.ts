@@ -50,14 +50,14 @@
     imageSrc: "/images/give-as/church.jpeg",
   },
   {
-    slug: "other",
-    nameKey: "giveAs.community.other.name",
-    descriptionKey: "giveAs.community.other.description",
-    headingKey: "giveAs.community.other.heading",
-    introKey: "giveAs.community.other.intro",
-    requiresGroupName: true,
-    iconSrc: "/icons/give-as/other.png",
-    imageSrc: "/images/give-as/family.jpeg",
-  },
+  slug: "family",
+  nameKey: "giveAs.community.family.name",
+  descriptionKey: "giveAs.community.family.description",
+  headingKey: "giveAs.community.family.heading",
+  introKey: "giveAs.community.family.intro",
+  requiresGroupName: true,
+  iconSrc: "/icons/give-as/family.png",
+  imageSrc: "/images/give-as/family.jpeg",
+},
 ] as const;
 

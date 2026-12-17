@@ -11,12 +11,23 @@ class CampaignTransaction(models.Model):
         HOSPITAL_SETTLED = 'HOSPITAL_SETTLED', 'Hospital Settled'
         SURPLUS_REFUND = 'SURPLUS_REFUND', 'Surplus Refund'
         VOUCHER_EXPIRED_RETURN = 'VOUCHER_EXPIRED_RETURN', 'Voucher Expired Return'
+        FUNDING_SHORTFALL = "FUNDING_SHORTFALL", "Funding Shortfall"
         
     
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
     campaign = models.ForeignKey(
-        Campaign, on_delete=models.CASCADE, related_name='transactions')
-    transaction_type = models.CharField(max_length=50,choices=TransactionType.choices)
+        Campaign,
+        on_delete=models.CASCADE,
+        related_name="transactions",
+        null=True,
+        blank=True,
+    )
+
+    transaction_type = models.CharField(
+        max_length=50,
+        choices=TransactionType.choices,
+    )
     voucher_funding = models.ForeignKey(
         VoucherFunding, on_delete=models.SET_NULL, null=True, blank=True, related_name='campaign_transactions')
     amount = models.DecimalField(max_digits=12, decimal_places=2)
