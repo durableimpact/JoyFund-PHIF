@@ -15,7 +15,7 @@ class Donation(models.Model):
         ("alumni", "Alumni Community"),
         ("muslim", "Muslim Community"),
         ("christian", "Christian Community"),
-        ("other", "Other Community"),
+        ("family", "Family & Community"),
     ]
 
     STATUS_CHOICES = [
