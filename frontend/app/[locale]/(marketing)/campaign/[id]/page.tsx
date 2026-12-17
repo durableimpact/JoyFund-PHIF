@@ -739,7 +739,6 @@ export default function CampaignDetailPage() {
   const voucherFundings = campaign.voucher_fundings || [];
   const transactions = campaign.transactions || [];
   const isShareADrink = id === SHARE_A_DRINK_CAMPAIGN_ID;
- const isShareADrink = id === SHARE_A_DRINK_CAMPAIGN_ID;
 
 const organizerName = isShareADrink
   ? "JoyFund"

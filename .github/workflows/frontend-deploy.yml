@@ -21,6 +21,7 @@ jobs:
           SSHPASS: ${{ secrets.PASSWORD }}
         run: |
           sshpass -e ssh -o StrictHostKeyChecking=no ${{ secrets.USER }}@${{ secrets.HOST }} << 'ENDSSH'
+          set -euo pipefail
             # Navigate to the project root
             cd /root/projects/JoyFund/frontend
 
