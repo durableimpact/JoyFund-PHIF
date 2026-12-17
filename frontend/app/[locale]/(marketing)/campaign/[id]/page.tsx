@@ -53,7 +53,7 @@ import {
   SHARE_A_DRINK_CAMPAIGN_ID,
   shareADrinkCampaignVideo,
   shareADrinkCauseContent,
-} from "@/lib/share-a-drink";from "@/lib/share-a-drink";
+} from "@/lib/share-a-drink";
 
 const VISIBLE_DONORS = 8;
 
@@ -739,18 +739,28 @@ export default function CampaignDetailPage() {
   const voucherFundings = campaign.voucher_fundings || [];
   const transactions = campaign.transactions || [];
   const isShareADrink = id === SHARE_A_DRINK_CAMPAIGN_ID;
-  const organizerName = isShareADrink
-    ? "JoyFund"
-    : campaign.organizer_name ||
-      campaign.donor_name ||
-      t("campaignDetail.campaignOrganizer");
-  const organizerInitial = organizerName.charAt(0).toUpperCase();
+ const isShareADrink = id === SHARE_A_DRINK_CAMPAIGN_ID;
 
-  const campaignTitle = campaign.title || t("general.campaign");
-  const campaignDesc =
-    campaign.description?.slice(0, 160) ||
-    t("campaignDetail.metaDescriptionFallback", { title: campaignTitle });
+const organizerName = isShareADrink
+  ? "JoyFund"
+  : campaign.organizer_name ||
+    campaign.donor_name ||
+    t("campaignDetail.campaignOrganizer");
 
+const organizerInitial = organizerName.charAt(0).toUpperCase();
+
+const campaignTitle = campaign.title || t("general.campaign");
+
+const shareADrinkContent =
+  shareADrinkCauseContent[locale === "fr" ? "fr" : "en"];
+
+const campaignDescription = isShareADrink
+  ? [...shareADrinkContent.paragraphs, shareADrinkContent.closing].join(" ")
+  : campaign.description;
+
+const campaignDesc =
+  campaignDescription?.slice(0, 160) ||
+  t("campaignDetail.metaDescriptionFallback", { title: campaignTitle });
   return (
     <div className="min-h-screen bg-white">
       <Helmet>
