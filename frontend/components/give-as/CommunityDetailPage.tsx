@@ -27,6 +27,7 @@ import { useCurrentLocale, useI18n } from "@/locales/client";
 import { giveAsCommunities } from "@/lib/give-as-communities";
 import { giveAsStories } from "@/lib/give-as-stories";
 import { shareADrinkVideos } from "@/lib/share-a-drink";
+import { giveAsVideos } from "@/lib/give-as-videos";
 import Image from "next/image";
 
 const shareOptions = [
@@ -69,6 +70,9 @@ export default function CommunityDetailPage({
   const community = giveAsCommunities.find(
     (item) => item.slug === communitySlug,
   );
+  const communityVideo = community
+  ? giveAsVideos[community.slug]
+  : undefined;
   const communityStory = community ? giveAsStories[community.slug] : undefined;
   const { data, isLoading, isError } = useQuery({
     queryKey: ["community-donations", communitySlug],
@@ -191,12 +195,14 @@ export default function CommunityDetailPage({
               >
                 {t("campaignDetail.ourCause")}
               </TabsTrigger>
-              <TabsTrigger
-                value="video"
-                className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:text-[#1A1A2E] data-active:bg-transparent sm:text-sm"
-              >
-                {t("campaignDetail.watchAVideo")}
-              </TabsTrigger>
+              {communityVideo && (
+  <TabsTrigger
+    value="video"
+    className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:text-[#1A1A2E] data-active:bg-transparent sm:text-sm"
+  >
+    {t("campaignDetail.watchAVideo")}
+  </TabsTrigger>
+)}
               <TabsTrigger
                 value="transparency"
                 className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:text-[#1A1A2E] data-active:bg-transparent sm:text-sm"
@@ -234,44 +240,22 @@ export default function CommunityDetailPage({
               })}
             </TabsContent>
 
-            <TabsContent value="video" className="grid gap-6 pt-6 sm:grid-cols-2">
-              {shareADrinkVideos.map((video) => (
-                <div
-                  key={video.title}
-                  className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
-                >
-                  <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
-                    {video.type === "youtube" ? (
-                      <iframe
-                        src={`https://www.youtube.com/embed/${video.id}?rel=0`}
-                        title={video.title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                        loading="lazy"
-                        className="absolute inset-0 size-full"
-                      />
-                    ) : (
-                      <video
-                        controls
-                        preload="none"
-                        aria-label={video.title}
-                        className="absolute inset-0 size-full"
-                      >
-                        <source src={video.src} type="video/mp4" />
-                      </video>
-                    )}
-                  </div>
-                  <div className="pt-4">
-                    <h2 className="font-bold text-[#1A1A2E]">{video.title}</h2>
-                    {"description" in video && (
-                      <p className="mt-2 text-sm leading-relaxed text-gray-500">
-                        {video.description}
-                      </p>
-                    )}
-                  </div>
+            {communityVideo && (
+            <TabsContent value="video" className="pt-6">
+              <div className="max-w-3xl rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${communityVideo.id}?rel=0`}
+                    title={`${communityName} - JoyFund`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    loading="lazy"
+                    className="absolute inset-0 size-full"
+                  />
                 </div>
-              ))}
+              </div>
             </TabsContent>
+          )}
 
             <TabsContent value="transparency" className="pt-6">
               <div className="card p-6">
