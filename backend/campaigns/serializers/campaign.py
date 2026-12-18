@@ -25,6 +25,7 @@ class CampaignListSerializer(serializers.ModelSerializer):
     )
     certificate_generated = serializers.SerializerMethodField()
     certificate_url = serializers.SerializerMethodField()
+    initial_donation_required = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Campaign
@@ -40,6 +41,7 @@ class CampaignListSerializer(serializers.ModelSerializer):
             "total_number_of_successfull_donations",
             "certificate_generated",
             "certificate_url",
+            "initial_donation_required",
             "supports_specific_person",
         ]
 
@@ -85,6 +87,11 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
     voucher_fundings = VoucherFundingDetailSerializer(many=True, read_only=True)
     certificate_generated = serializers.SerializerMethodField()
     certificate_url = serializers.SerializerMethodField()
+    initial_donation_required = serializers.BooleanField(read_only=True)
+    initial_donation_minimum = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
+    publication_state = serializers.CharField(read_only=True)
+    initial_donation_status = serializers.SerializerMethodField()
+    initial_donation_retry_allowed = serializers.SerializerMethodField()
 
     class Meta:
         model = Campaign
@@ -111,6 +118,11 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
             "events",
             "transactions",
             "voucher_fundings",
+            "initial_donation_required",
+            "initial_donation_minimum",
+            "publication_state",
+            "initial_donation_status",
+            "initial_donation_retry_allowed",
             "supports_specific_person",
         ]
 
@@ -122,6 +134,27 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
             return request.user.donor.id == obj.donor_id
         except Exception:
             return False
+
+    def get_initial_donation_status(self, obj):
+        if not obj.initial_donation_gate or not self._is_owner(obj):
+            return None
+        if not obj.initial_donation_required:
+            return "SUCCESS"
+        if obj.recent_pending_initial_donations().exists():
+            return "PENDING"
+        latest = (
+            obj.donations.filter(donor_id=obj.donor_id).order_by("-created_at")
+            .values_list("status", flat=True).first()
+        )
+        # Only the verified-payment timestamp is proof of success.
+        return "FAILED" if latest == "FAILED" else "NOT_STARTED"
+
+    def get_initial_donation_retry_allowed(self, obj):
+        return (
+            obj.initial_donation_required
+            and self._is_owner(obj)
+            and not obj.recent_pending_initial_donations().exists()
+        )
 
     def get_certificate_generated(self, obj):
         return self._is_owner(obj) and obj.certificate_generated
@@ -217,6 +250,28 @@ class CampaignCreateUpdateSerializer(serializers.ModelSerializer):
         ]
 
     def validate(self, attrs):
+        campaign = self.instance
+        if campaign is not None and campaign.initial_donation_gate:
+            if attrs.get("supports_specific_person", campaign.supports_specific_person) != campaign.supports_specific_person:
+                raise serializers.ValidationError({
+                    "supports_specific_person": "This choice cannot be changed after creating the campaign."
+                })
+            if campaign.publication_state in {"awaiting_payment", "awaiting_review", "rejected"}:
+                if (
+                    attrs.get("is_public")
+                    or attrs.get("is_active")
+                    or attrs.get("status") not in (None, campaign.status)
+                ):
+                    raise serializers.ValidationError({
+                        "status": "The initial donation and any required review must be completed first."
+                    })
+                if (
+                    attrs.get("goal_amount", campaign.goal_amount) != campaign.goal_amount
+                    and (not campaign.initial_donation_required or campaign.recent_pending_initial_donations().exists())
+                ):
+                    raise serializers.ValidationError({
+                        "goal_amount": "The goal cannot be changed while the initial payment is pending or confirmed."
+                    })
         if attrs.get("supports_specific_person"):
             beneficiary_name = attrs.get("beneficiary_name", "")
             beneficiary_contact = attrs.get("beneficiary_contact", "")

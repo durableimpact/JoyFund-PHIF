@@ -2,6 +2,7 @@ from .campaign import CampaignViewSet, CampaignAvailableBalanceListView
 from .donation import (
     CommunityDonationCreateAPIView,
     CommunityDonationSummaryAPIView,
+    IndividualDonationReceiptAPIView,
     DonationViewSet,
     NestedDonationViewSet,
     DonationCreateViewSet,
@@ -19,6 +20,7 @@ __all__ = [
     "DonationCreateViewSet",
     "CommunityDonationCreateAPIView",
     "CommunityDonationSummaryAPIView",
+    "IndividualDonationReceiptAPIView",
     "CampaignAvailableBalanceListView",
     "CampaignReviewViewSet",
     "RecurringDonationClaimAPIView",

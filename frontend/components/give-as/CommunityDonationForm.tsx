@@ -7,7 +7,7 @@ import Link from "next/link";
 import { ArrowLeft, Heart, Loader2 } from "lucide-react";
 import { getCountries } from "react-phone-number-input";
 import { toast } from "sonner";
-import { donateToCommunity } from "@/actions/campaigns";
+import { donateToCommunity, getIndividualDonationReceipt } from "@/actions/campaigns";
 import {
   DEFAULT_PLATFORM_FEE_PERCENTAGE,
   getCurrentFeePolicy,
@@ -37,6 +37,10 @@ function getPaymentStatus() {
   return new URLSearchParams(window.location.search).get("status");
 }
 
+function getReceipt() {
+  return new URLSearchParams(window.location.search).get("receipt");
+}
+
 export default function CommunityDonationForm({
   communitySlug,
 }: {
@@ -45,6 +49,9 @@ export default function CommunityDonationForm({
   const t = useI18n();
   const locale = useCurrentLocale();
   const community = giveAsCommunities.find((item) => item.slug === communitySlug);
+  const individual = communitySlug === "individual";
+  const channel = individual ? "individual" : community?.slug;
+  const individualPath = "/" + locale + "/donate";
   const { data: session } = useSession();
   const [donorName, setDonorName] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -60,6 +67,15 @@ export default function CommunityDonationForm({
     getPaymentStatus,
     () => null,
   );
+  const receipt = useSyncExternalStore(subscribeToSearchChanges, getReceipt, () => null);
+  const receiptQuery = useQuery({
+    queryKey: ["individual-donation-receipt", receipt],
+    queryFn: () => getIndividualDonationReceipt(receipt ?? ""),
+    enabled: individual && !!receipt,
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.data === "pending" && query.state.dataUpdateCount < 30 ? 3000 : false,
+  });
   const { data: feePolicy } = useQuery({
     queryKey: ["fee-policy-current"],
     queryFn: getCurrentFeePolicy,
@@ -87,12 +103,12 @@ export default function CommunityDonationForm({
 
   const paymentMutation = useMutation({
     mutationFn: (payload: CommunityDonationCreatePayload) => {
-      if (!community) {
+      if (!channel) {
         throw new Error(t("giveAs.donate.errorPayment"));
       }
       return donateToCommunity(
         payload,
-        isDonor ? (session as any)?.accessToken : undefined,
+        isDonor ? session?.accessToken : undefined,
       );
     },
     onSuccess: (response: Awaited<ReturnType<typeof donateToCommunity>>) => {
@@ -111,16 +127,15 @@ export default function CommunityDonationForm({
   const afterAggregator = amount - paymentAggregatorFee;
   const operationsFee = Math.round((afterAggregator * feePercentage) / 100);
   const netContribution = Math.max(afterAggregator - operationsFee, 0);
-  if (!community) return null;
-  //const Icon = community.icon;
+  if (!channel) return null;
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!country) {
+    if (!individual && !country) {
       toast.error(t("giveAs.donate.errorCountry"));
       return;
     }
-    if (community.requiresGroupName && !groupName.trim()) {
+    if (community?.requiresGroupName && !groupName.trim()) {
       toast.error(t("giveAs.donate.errorGroupName"));
       return;
     }
@@ -134,11 +149,11 @@ export default function CommunityDonationForm({
     }
 
     const origin = window.location.origin;
-    const returnPath = `/${locale}/give-as/${community.slug}/donate`;
+    const returnPath = individual ? individualPath : "/" + locale + "/give-as/" + channel + "/donate";
+    const returnUrl = origin + returnPath;
     const payload: CommunityDonationCreatePayload = {
-      community: community.slug,
-      country_of_residence: country,
-      group_name: groupName.trim(),
+      community: channel,
+      ...(!individual && { country_of_residence: country, group_name: groupName.trim() }),
       donor_name: isAnonymous ? "Anonymous" : donorName.trim(),
       amount,
       message: message.trim(),
@@ -146,12 +161,50 @@ export default function CommunityDonationForm({
       payment_method: paymentMethod,
       phone_number:
         paymentMethod === "BANK" ? "" : phoneNumber.replace(/\s/g, ""),
-      success_url: `${origin}${returnPath}?status=success`,
-      failure_url: `${origin}${returnPath}?status=failed`,
+      success_url: individual ? returnUrl : returnUrl + "?status=success",
+      failure_url: individual ? returnUrl : returnUrl + "?status=failed",
     };
 
     paymentMutation.mutate(payload);
   };
+
+  if (individual && receipt) {
+    const confirmation = receiptQuery.data;
+    const canRestart = confirmation === "success" || confirmation === "failed";
+    return (
+      <div className="min-h-screen" style={{ background: "var(--background)" }}>
+        <Navbar />
+        <main className="mx-auto max-w-2xl px-4 pb-16 pt-28">
+          <section className="card space-y-4 p-6">
+            <h1 className="text-xl font-black text-[#1A1A2E]">{t("individualDonate.title")}</h1>
+            <p role="status">
+              {confirmation === "success"
+                ? t("giveAs.donate.paymentSuccess")
+                : confirmation === "failed"
+                  ? t("giveAs.donate.paymentFailed")
+                  : receiptQuery.isError
+                    ? t("individualDonate.receiptUnavailable")
+                    : t("individualDonate.receiptPending")}
+            </p>
+            {canRestart ? (
+              <a href={individualPath} className="btn-primary inline-flex">
+                {t("individualDonate.donateAgain")}
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="btn-outline"
+                disabled={receiptQuery.isFetching}
+                onClick={() => void receiptQuery.refetch()}
+              >
+                {t("individualDonate.checkStatus")}
+              </button>
+            )}
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen" style={{ background: "var(--background)" }}>
@@ -159,33 +212,35 @@ export default function CommunityDonationForm({
       <main className="px-4 pb-16 pt-28">
         <div className="mx-auto max-w-2xl">
           <Link
-            href={`/give-as/${community.slug}`}
+            href={individual ? "/" + locale : "/" + locale + "/give-as/" + channel}
             className="mb-6 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800"
           >
             <ArrowLeft aria-hidden="true" size={16} />
             {t("donate.back")}
           </Link>
 
-          <div className="card mb-5 flex items-center gap-3 border-l-4 border-primary p-4">
-            <span className="flex size-10 shrink-0 items-center justify-center">
-              <Image
-                src={community.iconSrc}
-                alt=""
-                aria-hidden="true"
-                width={32}
-                height={32}
-                className="size-8 object-contain"
-              />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-gray-500">{t("giveAs.donate.community")}</p>
-              <p className="truncate text-sm font-bold text-[#1A1A2E]">
-                {communityName}
-              </p>
+          {community && (
+            <div className="card mb-5 flex items-center gap-3 border-l-4 border-primary p-4">
+              <span className="flex size-10 shrink-0 items-center justify-center">
+                <Image
+                  src={community.iconSrc}
+                  alt=""
+                  aria-hidden="true"
+                  width={32}
+                  height={32}
+                  className="size-8 object-contain"
+                />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs text-gray-500">{t("giveAs.donate.community")}</p>
+                <p className="truncate text-sm font-bold text-[#1A1A2E]">
+                  {communityName}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
 
-          {paymentStatus && (
+          {!individual && paymentStatus && (
             <div
               role="status"
               className={`mb-5 rounded-xl border p-4 text-sm ${
@@ -202,7 +257,7 @@ export default function CommunityDonationForm({
 
           <form onSubmit={onSubmit} className="card space-y-5 p-6">
             <h1 className="text-xl font-black text-[#1A1A2E]">
-              {t("giveAs.donate.title")}
+              {t(individual ? "individualDonate.title" : "giveAs.donate.title")}
             </h1>
 
             <div>
@@ -227,49 +282,51 @@ export default function CommunityDonationForm({
               </label>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="residence-country"
-                  className="mb-1 block text-xs font-semibold text-gray-500"
-                >
-                  {t("giveAs.donate.country")}
-                </label>
-                <select
-                  id="residence-country"
-                  required
-                  className="input-field"
-                  value={country}
-                  onChange={(event) => setCountry(event.target.value)}
-                >
-                  <option value="">{t("giveAs.donate.countryPlaceholder")}</option>
-                  {countries.map((option) => (
-                    <option key={option.code} value={option.code}>
-                      {option.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {community.requiresGroupName && (
+            {community && (
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
-                    htmlFor="group-name"
+                    htmlFor="residence-country"
                     className="mb-1 block text-xs font-semibold text-gray-500"
                   >
-                    {t("giveAs.donate.groupName")}
+                    {t("giveAs.donate.country")}
                   </label>
-                  <input
-                    id="group-name"
-                    className="input-field"
-                    value={groupName}
-                    onChange={(event) => setGroupName(event.target.value)}
-                    placeholder={t("giveAs.donate.groupNamePlaceholder")}
-                    maxLength={150}
+                  <select
+                    id="residence-country"
                     required
-                  />
+                    className="input-field"
+                    value={country}
+                    onChange={(event) => setCountry(event.target.value)}
+                  >
+                    <option value="">{t("giveAs.donate.countryPlaceholder")}</option>
+                    {countries.map((option) => (
+                      <option key={option.code} value={option.code}>
+                        {option.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              )}
-            </div>
+                {community.requiresGroupName && (
+                  <div>
+                    <label
+                      htmlFor="group-name"
+                      className="mb-1 block text-xs font-semibold text-gray-500"
+                    >
+                      {t("giveAs.donate.groupName")}
+                    </label>
+                    <input
+                      id="group-name"
+                      className="input-field"
+                      value={groupName}
+                      onChange={(event) => setGroupName(event.target.value)}
+                      placeholder={t("giveAs.donate.groupNamePlaceholder")}
+                      maxLength={150}
+                      required
+                    />
+                  </div>
+                )}
+              </div>
+            )}
 
             <div>
               <label className="mb-2 block text-xs font-semibold text-gray-500">

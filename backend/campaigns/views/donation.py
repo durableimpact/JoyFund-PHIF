@@ -1,8 +1,10 @@
 from datetime import timedelta
 from decimal import Decimal
 import logging
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from django.conf import settings
+from django.core import signing
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Q, Sum, Count, F
@@ -383,6 +385,8 @@ class DonationViewSet(
         return Donation.objects.select_related(
             'campaign',
             'donor__user',
+        ).exclude(community=Donation.INDIVIDUAL_CHANNEL).exclude(
+            campaign__initial_donation_gate=True, campaign__is_public=False
         ).order_by('-created_at')
 
     # ------------------------------------------------------------------
@@ -573,6 +577,11 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
             is_anonymous = validated_data.get('is_anonymous', False)
             recurring_frequency = validated_data.get("recurring_frequency")
 
+            if campaign.initial_donation_gate and not campaign.is_public and (
+                not donor or donor.id != campaign.donor_id
+            ):
+                return Response({"error": "Campaign not found"}, status=status.HTTP_404_NOT_FOUND)
+
             if recurring_frequency:
                 if str(campaign.id) != SHARE_A_DRINK_CAMPAIGN_ID:
                     return Response(
@@ -625,6 +634,29 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
             resume_token = None
             recurring_plan = None
             with transaction.atomic():
+                if campaign.initial_donation_gate:
+                    campaign = Campaign.objects.select_for_update().get(pk=campaign.pk)
+                    is_owner = donor is not None and donor.id == campaign.donor_id
+                    if not campaign.is_public and not is_owner:
+                        return Response({"error": "Campaign not found"}, status=status.HTTP_404_NOT_FOUND)
+                    if campaign.initial_donation_required:
+                        if campaign.status != Campaign.CampaignStatus.DRAFT:
+                            return Response({"error": "Campaign is not accepting donations."}, status=status.HTTP_409_CONFLICT)
+                        minimum = campaign.initial_donation_minimum
+                        if amount < minimum:
+                            return Response(
+                                {"error": f"The initial donation must be at least {minimum} XAF.",
+                                 "code": "initial_donation_minimum", "minimum": str(minimum)},
+                                status=status.HTTP_400_BAD_REQUEST,
+                            )
+                        if campaign.recent_pending_initial_donations().exists():
+                            return Response(
+                                {"error": "An initial donation is already pending confirmation.",
+                                 "code": "initial_donation_pending"},
+                                status=status.HTTP_409_CONFLICT,
+                            )
+                    elif not campaign.is_active:
+                        return Response({"error": "Campaign is not accepting donations."}, status=status.HTTP_409_CONFLICT)
                 # app_amount is a placeholder until CamPay verifies settlement.
                 payment = Payment.objects.create(
                     payment_method=payment_method,
@@ -729,6 +761,21 @@ class DonationCreateViewSet(viewsets.GenericViewSet):
             return Response({'error': 'An unexpected error occurred'}, status=status.HTTP_400_BAD_REQUEST)
 
 
+INDIVIDUAL_RECEIPT_SALT = "joyfund.individual-donation-receipt"
+INDIVIDUAL_RECEIPT_MAX_AGE = timedelta(days=7)
+
+
+def _with_individual_receipt(url, receipt):
+    parts = urlsplit(url)
+    query = [
+        (key, value)
+        for key, value in parse_qsl(parts.query, keep_blank_values=True)
+        if key not in {"receipt", "status"}
+    ]
+    query.append(("receipt", receipt))
+    return parts._replace(query=urlencode(query)).geturl()
+
+
 class CommunityDonationCreateAPIView(APIView):
     permission_classes = [AllowAny]
 
@@ -824,18 +871,22 @@ class CommunityDonationCreateAPIView(APIView):
                 payment=payment,
             )
 
-        community_label = dict(Donation.COMMUNITY_CHOICES)[
-            validated_data["community"]
-        ]
-        description = f"Donate {amount} XAF to JoyFund through {community_label}"
+        channel_label = dict(Donation.POOLED_DONATION_CHOICES)[donation.community]
+        description = f"Donate {amount} XAF to JoyFund through {channel_label}"
+        success_url = validated_data["success_url"]
+        failure_url = validated_data["failure_url"]
+        if donation.community == Donation.INDIVIDUAL_CHANNEL:
+            receipt = signing.dumps(str(donation.id), salt=INDIVIDUAL_RECEIPT_SALT)
+            success_url = _with_individual_receipt(success_url, receipt)
+            failure_url = _with_individual_receipt(failure_url, receipt)
 
         try:
             payment_url = _start_campay_payment(
                 donation=donation,
                 amount=amount,
                 description=description,
-                success_url=validated_data["success_url"],
-                failure_url=validated_data["failure_url"],
+                success_url=success_url,
+                failure_url=failure_url,
                 donor=donor,
                 donor_name=donor_name,
                 normalized_phone=normalized_phone,
@@ -862,6 +913,35 @@ class CommunityDonationCreateAPIView(APIView):
         return Response(
             {"payment_link": payment_url},
             status=status.HTTP_201_CREATED,
+        )
+
+
+class IndividualDonationReceiptAPIView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        receipt = request.data.get("receipt")
+        if not isinstance(receipt, str) or len(receipt) > 512:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        try:
+            donation_id = signing.loads(
+                receipt,
+                salt=INDIVIDUAL_RECEIPT_SALT,
+                max_age=INDIVIDUAL_RECEIPT_MAX_AGE,
+            )
+        except signing.BadSignature:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        payment_status = Donation.objects.filter(
+            pk=donation_id,
+            community=Donation.INDIVIDUAL_CHANNEL,
+        ).values_list("status", flat=True).first()
+        if payment_status is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        return Response(
+            {"status": payment_status.lower()},
+            headers={"Cache-Control": "no-store"},
         )
 
 

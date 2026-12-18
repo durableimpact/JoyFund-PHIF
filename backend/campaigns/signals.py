@@ -82,11 +82,12 @@ def handle_donation_success(sender, instance: Donation, created, **kwargs):
     if instance.status != 'SUCCESS':
         return
     
-    # Auto-publish campaign on first successful donation
+    # Preserve auto-publication for legacy campaigns only. Gated campaigns
+    # activate only in the verified payment and beneficiary approval flow.
     campaign = instance.campaign
     if campaign is None:
         return
-    if not campaign.is_public:
+    if not campaign.initial_donation_gate and not campaign.is_public:
         Campaign.objects.filter(pk=campaign.pk).update(is_public=True)
         campaign.is_public = True
 

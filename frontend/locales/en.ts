@@ -1,4 +1,10 @@
 export default {
+  "nav.donate": "Donate",
+  "individualDonate.title": "Make an individual donation",
+  "individualDonate.receiptPending": "We’re waiting for payment confirmation. Please don’t pay again while this donation is pending.",
+  "individualDonate.receiptUnavailable": "We couldn’t verify this payment yet. Please check again before making another donation.",
+  "individualDonate.checkStatus": "Check payment status",
+  "individualDonate.donateAgain": "Make another donation",
   // Navbar
   'nav.home': 'Home',
   'nav.impact': 'Impact',
@@ -923,6 +929,17 @@ export default {
   'donor.support.subtitle': 'Get help with your JoyFund campaigns and account',
 
   // Donor - Campaign Create
+  'donor.campaigns.create.livePreview': "Live preview",
+  'donor.campaigns.create.previewStoryPlaceholder': "Your story will appear here as you write it.",
+  'donor.campaigns.create.initialPaymentBeforePublication': "Your campaign stays private until we confirm your initial donation. Campaigns for a specific beneficiary also need the existing review.",
+  'donor.campaigns.create.paymentStatusUnavailable': "We couldn’t check your campaign status. Try checking again before making another payment.",
+  'donor.campaigns.create.recheckPayment': "Check payment status",
+  'donor.campaigns.create.awaitingPaymentConfirmation': "Waiting for payment confirmation",
+  'donor.campaigns.create.paymentConfirmationDetail': "Your payment may take a moment to confirm. Please do not make a second payment while we check.",
+  'donor.campaigns.create.initialPaymentConfirmed': "Initial donation confirmed",
+  'donor.campaigns.create.notYetPublic': "Your campaign is private and isn’t ready to share publicly.",
+  'donor.campaigns.create.beneficiaryReviewRejected': 'Your donation is confirmed, but the beneficiary review was not approved.',
+  'donor.campaigns.create.awaitingBeneficiaryReview': "Your campaign will stay private until the beneficiary review is complete.",
   'donor.campaigns.create.step.eventType': 'Event',
   'donor.campaigns.create.step.details': 'Details',
   'donor.campaigns.create.step.goal': 'Goal',

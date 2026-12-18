@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { Plus, Loader2, ArrowLeft, ChevronRight } from "lucide-react";
+import { Loader2, ArrowLeft, ChevronRight } from "lucide-react";
 import { getMyCampaigns } from "@/actions/campaigns";
 import { formatXAF } from "@/lib/utils";
 import { useI18n } from "@/locales/client";
@@ -12,7 +12,7 @@ export default function CampaignsPage() {
   const router = useRouter();
   const t = useI18n();
   const { data: session, status } = useSession();
-  const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
+  const token = session?.accessToken || session?.user?.accessToken;
 
   const [campaigns, setCampaigns] = useState<CampaignList[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -60,7 +60,7 @@ export default function CampaignsPage() {
     );
   }
 
-  const activeCount = campaigns.filter((c: any) => c.status === "ACTIVE").length;
+  const activeCount = campaigns.filter((c) => c.status === "ACTIVE").length;
   const totalRaised = campaigns.reduce((sum, c) => sum + Number(c.total_net_raised ?? 0), 0);
 
   return (
@@ -138,7 +138,7 @@ export default function CampaignsPage() {
               <div className="col-span-2 text-right">{t("dashboard.donor.tableRaised")}</div>
             </div>
 
-            {campaigns.map((campaign: any) => {
+            {campaigns.map((campaign) => {
               const progress = campaign.progress_percentage || 0;
               const raised = Number(campaign.total_net_raised ?? 0);
               const goal = Number(campaign.goal_amount ?? campaign.goal ?? 0);
@@ -147,7 +147,9 @@ export default function CampaignsPage() {
               return (
                 <Link
                   key={campaign.id}
-                  href={`/dashboard/donor/campaigns/${campaign.id}`}
+                  href={campaign.initial_donation_required
+                    ? `/dashboard/donor/campaigns/create?campaign=${encodeURIComponent(campaign.id)}`
+                    : `/dashboard/donor/campaigns/${campaign.id}`}
                   className="group grid grid-cols-12 gap-4 py-5 border-b border-gray-100 items-center hover:bg-gray-50/60 transition-colors -mx-1 px-1"
                 >
                   {/* Campaign title + event type */}
@@ -155,7 +157,9 @@ export default function CampaignsPage() {
                     <p className="text-sm font-semibold text-[#1A1A2E] truncate group-hover:text-gray-600 transition-colors">
                       {campaign.title}
                     </p>
-                    {campaign.event_type && (
+                    {campaign.initial_donation_required ? (
+                      <p className="text-xs font-semibold text-primary">{t("donor.campaigns.create.makeInitialDonation")}</p>
+                    ) : campaign.event_type && (
                       <p className="text-xs text-gray-400 mt-0.5">{campaign.event_type}</p>
                     )}
                   </div>

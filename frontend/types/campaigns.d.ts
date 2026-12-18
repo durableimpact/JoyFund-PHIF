@@ -16,6 +16,10 @@ declare type CampaignStatus =
   | "CANCELLED";
 
 declare interface CampaignList {
+  initial_donation_required?: boolean;
+  status?: CampaignStatus;
+  event_type?: CampaignEventType;
+  goal_amount?: number;
   id: string;
   slug: string;
   title: string;
@@ -31,6 +35,11 @@ declare interface CampaignList {
 }
 
 declare interface Campaign {
+  initial_donation_required?: boolean;
+  initial_donation_status?: "NOT_STARTED" | "PENDING" | "FAILED" | "SUCCESS";
+  initial_donation_retry_allowed?: boolean;
+  initial_donation_minimum?: string | number;
+  publication_state?: "legacy" | "awaiting_payment" | "awaiting_review" | "rejected" | "published" | "private";
   id: string;
   donor_id: string;
   title: string;
@@ -57,6 +66,11 @@ declare interface Campaign {
 }
 
 declare interface CampaignDetail {
+  initial_donation_required?: boolean;
+  initial_donation_status?: "NOT_STARTED" | "PENDING" | "FAILED" | "SUCCESS";
+  initial_donation_retry_allowed?: boolean;
+  initial_donation_minimum?: string | number;
+  publication_state?: "legacy" | "awaiting_payment" | "awaiting_review" | "rejected" | "published" | "private";
   id: string;
   donor: {
     id: string;
@@ -295,8 +309,8 @@ declare interface DonationCreatePayload {
 }
 
 declare interface CommunityDonationCreatePayload {
-  community: "diaspora" | "corporate" | "alumni" | "muslim" | "christian" | "family";
-  country_of_residence: string;
+  community: "diaspora" | "corporate" | "alumni" | "muslim" | "christian" | "family" | "individual";
+  country_of_residence?: string;
   group_name?: string;
   donor_name?: string;
   amount: number;

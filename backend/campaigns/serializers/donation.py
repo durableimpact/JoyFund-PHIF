@@ -116,8 +116,10 @@ class DonationCreateSerializer(serializers.ModelSerializer):
 
 
 class CommunityDonationCreateSerializer(serializers.Serializer):
-    community = serializers.ChoiceField(choices=Donation.COMMUNITY_CHOICES)
-    country_of_residence = serializers.CharField(min_length=2, max_length=2)
+    community = serializers.ChoiceField(choices=Donation.POOLED_DONATION_CHOICES)
+    country_of_residence = serializers.CharField(
+        min_length=2, max_length=2, required=False, allow_blank=True, default=""
+    )
     group_name = serializers.CharField(
         max_length=150, required=False, allow_blank=True, default=""
     )
@@ -154,6 +156,19 @@ class CommunityDonationCreateSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
+        if attrs["community"] == Donation.INDIVIDUAL_CHANNEL:
+            if attrs["amount"] < Decimal("25.00"):
+                raise serializers.ValidationError(
+                    {"amount": "The minimum donation is 25 XAF."}
+                )
+            # These details belong to Give As, not to individual donations.
+            attrs["country_of_residence"] = ""
+            attrs["group_name"] = ""
+            return attrs
+        if not attrs["country_of_residence"]:
+            raise serializers.ValidationError(
+                {"country_of_residence": "A country of residence is required."}
+            )
         if attrs["community"] != "diaspora" and not attrs["group_name"].strip():
             raise serializers.ValidationError(
                 {"group_name": "A group name is required for this community."}

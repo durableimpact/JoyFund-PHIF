@@ -9,6 +9,8 @@ from .payment import Payment
 
 
 class Donation(models.Model):
+    INDIVIDUAL_CHANNEL = "individual"
+
     COMMUNITY_CHOICES = [
         ("diaspora", "Diaspora Community"),
         ("corporate", "Corporate Group"),
@@ -17,6 +19,8 @@ class Donation(models.Model):
         ("christian", "Christian Community"),
         ("family", "Family & Community"),
     ]
+
+    POOLED_DONATION_CHOICES = COMMUNITY_CHOICES + [(INDIVIDUAL_CHANNEL, "Individual donation")]
 
     STATUS_CHOICES = [
         ("PENDING", "Pending"),
@@ -41,7 +45,7 @@ class Donation(models.Model):
     )
     community = models.CharField(
         max_length=16,
-        choices=COMMUNITY_CHOICES,
+        choices=POOLED_DONATION_CHOICES,
         null=True,
         blank=True,
     )

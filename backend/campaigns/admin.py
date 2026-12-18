@@ -56,7 +56,9 @@ def mark_as_private(modeladmin, request, queryset):
 
 @admin.action(description="Mark selected campaigns as public")
 def mark_as_public(modeladmin, request, queryset):
-    queryset.update(is_public=True)
+    from django.db.models import Q
+
+    queryset.filter(Q(initial_donation_gate=False) | Q(is_active=True)).update(is_public=True)
 
 
 @admin.register(Campaign)

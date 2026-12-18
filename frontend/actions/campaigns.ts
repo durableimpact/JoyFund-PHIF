@@ -242,6 +242,14 @@ export const donateToCommunity = async (
   }
 };
 
+export const getIndividualDonationReceipt = async (receipt: string) => {
+  const { data } = await api.post<{ status: "pending" | "success" | "failed" }>(
+    "/api/campaigns/individual-donations/receipt/",
+    { receipt },
+  );
+  return data.status;
+};
+
 export const getCommunityDonationSummary = async (community: string) => {
   try {
     const { data } = await api.get<CommunityDonationSummary>(

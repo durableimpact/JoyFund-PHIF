@@ -213,6 +213,10 @@ def process_payment_task(self, webhook_data: dict):
 
             payment.save()
             donation.save()
+            if verified["status"] == "SUCCESSFUL":
+                from campaigns.publication import record_verified_initial_donation
+
+                record_verified_initial_donation(donation, verified["amount"])
             from campaigns.recurrence import process_recurring_payment_result
 
             process_recurring_payment_result(
