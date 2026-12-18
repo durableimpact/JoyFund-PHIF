@@ -15,12 +15,15 @@ export const giveAsVideos = {
     id: "CDqlUvSCqHQ",
   },
   corporate: {
-    id: "Rafim8QAWDw",
+    id: "PSxZndYqBd0",
   },
   family: {
     id: "IpEsZmv3hek",
   },
   muslim: {
     id: "6GDxAonmHpI",
+  },
+  christian: {
+    id: "y4fxHkWo6Y8",
   },
 } satisfies Partial<Record<CommunitySlug, CommunityVideo>>;

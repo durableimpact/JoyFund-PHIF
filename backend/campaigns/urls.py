@@ -9,6 +9,7 @@ from campaigns.views import (
     DonationCreateViewSet,
     CommunityDonationCreateAPIView,
     CommunityDonationSummaryAPIView,
+    IndividualDonationReceiptAPIView,
     CampaignAvailableBalanceListView,
     CampaignReviewViewSet,
     RecurringDonationCancelAPIView,
@@ -69,6 +70,11 @@ urlpatterns = (
             "community-donations/",
             CommunityDonationCreateAPIView.as_view(),
             name="community-donation-create",
+        ),
+        path(
+            "individual-donations/receipt/",
+            IndividualDonationReceiptAPIView.as_view(),
+            name="individual-donation-receipt",
         ),
         path(
             "community-donations/<str:community>/summary/",

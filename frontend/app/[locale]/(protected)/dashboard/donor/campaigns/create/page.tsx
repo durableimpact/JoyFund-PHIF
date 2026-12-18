@@ -2,15 +2,14 @@
 import { startTransition, useState, useEffect, Suspense, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Check, ArrowLeft, ArrowRight, Share2, Heart, GraduationCap, Star, Briefcase, Gift, Calendar, Loader2, ImagePlus, X, Phone, Users } from 'lucide-react';
+import { InputPhone } from '@/components/ui/input-phone';
 import Image from 'next/image';
 import { formatXAF } from '@/lib/utils';
-import { InputPhone } from '@/components/ui/input-phone';
-import { createCampaign, donateToCampaign } from '@/actions/campaigns';
+import { createCampaign, donateToCampaign, getCampaign } from '@/actions/campaigns';
 import { getErrorMessage } from '@/lib/errors';
-import { useForm } from 'react-hook-form';
-import { useI18n } from '@/locales/client';
+import { useCurrentLocale, useI18n } from '@/locales/client';
 
 // Exact choices from Campaign.EventType model
 const EVENT_TYPES = [
@@ -25,9 +24,10 @@ const COLORS = ['#1DB1DB', '#1D38DB', '#471DDB', '#1CDBC9', '#1D75DB'];
 
 function CreateCampaignContent() {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const eventTypeT = (id: string) => ({
@@ -58,7 +58,7 @@ function CreateCampaignContent() {
   const [coverColor, setCoverColor] = useState(COLORS[0]);
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null);
-  const [publishedCampaign, setPublishedCampaign] = useState<any>(null);
+
 
   // Beneficiary intake state
   const [supportsSpecificPerson, setSupportsSpecificPerson] = useState(false);
@@ -67,11 +67,37 @@ function CreateCampaignContent() {
   const [beneficiarySituation, setBeneficiarySituation] = useState('');
   
   // Donation state
-  const [donationAmount, setDonationAmount] = useState(() => Math.round(120000 * 0.1));
+  const [donationAmount, setDonationAmount] = useState<number | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('MTN');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [donationMessage, setDonationMessage] = useState('');
-  const [campaignCreatedForDonation, setCampaignCreatedForDonation] = useState<any>(null);
+  const [createdDraft, setCreatedDraft] = useState<Campaign | null>(null);
+  const campaignId = searchParams.get('campaign') || createdDraft?.id;
+  const token = session?.accessToken || session?.user?.accessToken;
+  const campaignQuery = useQuery({
+    queryKey: ['initial-donation-campaign', session?.user?.id, campaignId],
+    enabled: Boolean(token && campaignId),
+    queryFn: async () => {
+      const campaign = await getCampaign(campaignId!, token);
+      if (!campaign || campaign.donor.user.id !== session?.user?.id || !campaign.publication_state || campaign.publication_state === 'legacy') {
+        throw new Error('Campaign unavailable');
+      }
+      return campaign;
+    },
+    refetchInterval: (query) => query.state.data?.initial_donation_status === 'PENDING' &&
+      !query.state.data?.initial_donation_retry_allowed ? 5000 : false,
+  });
+  const campaignCreatedForDonation = campaignQuery.data ?? createdDraft;
+  const paymentConfirmed = ['published', 'private', 'awaiting_review', 'rejected'].includes(campaignQuery.data?.publication_state ?? '');
+  const publishedCampaign = paymentConfirmed ? campaignQuery.data : undefined;
+  const visibleStep = campaignId ? (paymentConfirmed ? 6 : 5) : step;
+  const minimumDonation = Number(campaignCreatedForDonation?.initial_donation_minimum) ||
+    Math.max(25, Math.ceil(goalAmount * 0.1));
+  const selectedDonation = donationAmount ?? minimumDonation;
+  const coverPreview = coverImagePreview || campaignCreatedForDonation?.cover_image;
+  const initialStatus = campaignCreatedForDonation?.initial_donation_status;
+  const waitingForPayment = initialStatus === 'PENDING' &&
+    !campaignCreatedForDonation?.initial_donation_retry_allowed;
 
   const eventLabel = eventTypeT(eventType) || t('donor.campaigns.create.celebration');
   const userName = session?.user?.name || t('donor.campaigns.create.donorFallback');
@@ -81,7 +107,7 @@ function CreateCampaignContent() {
 
   const updateGoalAmount = (amount: number) => {
     setGoalAmount(amount);
-    setDonationAmount(Math.round(amount * 0.1));
+    setDonationAmount(null);
   };
 
   // Mutation for creating campaign (used at step 5 before donation)
@@ -90,7 +116,6 @@ function CreateCampaignContent() {
     isPending: isCreatingCampaign,
   } = useMutation({
     mutationFn: async () => {
-      const token = (session as any)?.accessToken || (session?.user as any)?.accessToken;
       if (!token) throw new Error('No access token');
 
       const formData = new FormData();
@@ -100,8 +125,6 @@ function CreateCampaignContent() {
       formData.append('goal_amount', goalAmount.toString());
       formData.append('end_date', new Date(endDate).toISOString());
       formData.append('is_public', isPublic.toString());
-      formData.append('status', 'ACTIVE');
-      formData.append('is_active', 'true');
       formData.append('supports_specific_person', supportsSpecificPerson.toString());
       if (supportsSpecificPerson) {
         formData.append('beneficiary_name', beneficiaryName);
@@ -117,9 +140,11 @@ function CreateCampaignContent() {
       return await createCampaign(token, formData);
     },
     onSuccess: (data) => {
-      setCampaignCreatedForDonation(data);
+      if (!data) return;
+      setCreatedDraft(data);
+      router.replace(`/${locale}/dashboard/donor/campaigns/create?campaign=${encodeURIComponent(data.id)}`);
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       alert(getErrorMessage(error, t('donor.campaigns.create.createFailed')));
     },
   });
@@ -131,49 +156,30 @@ function CreateCampaignContent() {
         throw new Error('Campaign not created yet');
       }
       
+      if (!token) throw new Error('No access token');
+      const returnPath = `${window.location.origin}/${locale}/dashboard/donor/campaigns/create?campaign=${encodeURIComponent(campaignCreatedForDonation.id)}`;
       const payload = {
         donor_name: userName,
-        amount: donationAmount,
+        amount: selectedDonation,
         message: donationMessage || undefined,
         is_anonymous: false,
         payment_method: paymentMethod,
         phone_number: phoneNumber.replace(/\s/g, ''),
-        success_url: `${window.location.origin}/dashboard/donor/campaigns/create?donate_success=1&campaign=${campaignCreatedForDonation.id}`,
-        failure_url: `${window.location.origin}/dashboard/donor/campaigns/create?donate_failed=1`,
+        success_url: `${returnPath}&payment=submitted`,
+        failure_url: `${returnPath}&payment=failed`,
       };
-      
-      return await donateToCampaign(campaignCreatedForDonation.id, payload);
+      return await donateToCampaign(campaignCreatedForDonation.id, payload, token);
     },
     onSuccess: (response) => {
       if (response?.payment_link) {
-        // Store campaign info in localStorage before redirecting
-        localStorage.setItem('campaign_donation_info', JSON.stringify({
-          campaignId: campaignCreatedForDonation.id,
-          campaignData: campaignCreatedForDonation
-        }));
-        // Redirect to payment
-        window.location.href = response.payment_link;
+        window.location.assign(response.payment_link);
+      } else {
+        alert(t('donate.paymentLinkUnavailable'));
       }
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      void campaignQuery.refetch();
       alert(getErrorMessage(error, t('donor.campaigns.create.paymentInitFailed')));
-    },
-  });
-
-  // Mutation for final campaign publication (after payment)
-  const publishCampaignMutation = useMutation({
-    mutationFn: async () => {
-      if (!campaignCreatedForDonation?.id) {
-        throw new Error('Campaign not found');
-      }
-      // The campaign is already published when created
-      // This is just to trigger success screen
-      setPublishedCampaign(campaignCreatedForDonation);
-      return campaignCreatedForDonation;
-    },
-    onSuccess: (data) => {
-      setPublishedCampaign(data);
-      setStep(6);
     },
   });
 
@@ -202,45 +208,6 @@ function CreateCampaignContent() {
     } catch {}
   }, [searchParams, session?.user, endDate]);
 
-  // Handle payment success - show success screen
-  useEffect(() => {
-    if (searchParams?.get('donate_success') !== '1') return;
-    try {
-      const raw = localStorage.getItem('campaign_donation_info');
-      if (!raw) {
-        // Campaign already in state
-        if (campaignCreatedForDonation) {
-          startTransition(() => {
-            setPublishedCampaign(campaignCreatedForDonation);
-            setStep(6);
-          });
-        }
-        return;
-      }
-      const data = JSON.parse(raw);
-      startTransition(() => {
-        setPublishedCampaign(data.campaignData);
-        setStep(6);
-      });
-      localStorage.removeItem('campaign_donation_info');
-    } catch (err) {
-      console.error('Error handling payment success:', err);
-      if (campaignCreatedForDonation) {
-        startTransition(() => {
-          setPublishedCampaign(campaignCreatedForDonation);
-          setStep(6);
-        });
-      }
-    }
-  }, [searchParams, campaignCreatedForDonation]);
-
-  // Auto-create campaign when entering step 5 (donation step)
-  useEffect(() => {
-    if (step === 5 && !campaignCreatedForDonation && !isCreatingCampaign) {
-      createCampaignForDonation();
-    }
-  }, [step, campaignCreatedForDonation, isCreatingCampaign, createCampaignForDonation]);
-
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -261,7 +228,7 @@ function CreateCampaignContent() {
     }
   };
 
-  const handlePublish = () => {
+  const handleBeginInitialDonation = () => {
     if (!session?.user) {
       try { localStorage.setItem('pending_campaign_step', JSON.stringify({ eventType, title, description, goalAmount, endDate, isPublic, coverColor, supportsSpecificPerson, beneficiaryName, beneficiaryContact, beneficiarySituation })); } catch {}
       router.push(`/login?redirect=/dashboard/donor/campaigns/create?draft=1`);
@@ -275,7 +242,7 @@ function CreateCampaignContent() {
       alert(t('donor.campaigns.create.fillBeneficiaryRequired'));
       return;
     }
-    setStep(5);
+    createCampaignForDonation();
   };
 
   const steps = [
@@ -289,8 +256,8 @@ function CreateCampaignContent() {
   return (
     <div className="h-full" style={{ background: 'var(--background)' }}>
       <div className="pt-24 pb-16 px-4">
-        <div className="container mx-auto">
-          {step < 5 && (
+        <div className="mx-auto max-w-6xl">
+          {visibleStep < 5 && (
             <div className="flex items-center gap-4 mb-8">
               <button
                 onClick={() => router.back()}
@@ -301,19 +268,21 @@ function CreateCampaignContent() {
               <div className="flex items-center justify-center gap-2 flex-1 mr-10">
                 {steps.map((s, i) => (
                   <div key={s} className="flex items-center gap-2">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i + 1 <= step ? 'text-white' : 'bg-gray-200 text-gray-400'}`}
-                      style={i + 1 <= step ? { background: 'var(--primary)' } : {}}>
-                      {i + 1 < step ? <Check size={14} /> : i + 1}
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i + 1 <= visibleStep ? 'text-white' : 'bg-gray-200 text-gray-400'}`}
+                      style={i + 1 <= visibleStep ? { background: 'var(--primary)' } : {}}>
+                      {i + 1 < visibleStep ? <Check size={14} /> : i + 1}
                     </div>
-                    {i < steps.length - 1 && <div className="w-8 h-0.5" style={{ background: i + 1 < step ? 'var(--primary)' : '#e5e7eb' }} />}
+                    {i < steps.length - 1 && <div className="w-8 h-0.5" style={{ background: i + 1 < visibleStep ? 'var(--primary)' : '#e5e7eb' }} />}
                   </div>
                 ))}
               </div>
             </div>
           )}
 
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)]">
+          <div className="min-w-0">
           {/* Step 1 — Event Type */}
-          {step === 1 && (
+          {visibleStep === 1 && (
             <div className="card p-6">
               <h2 className="font-bold text-xl text-[#1A1A2E] mb-1">{t('donor.campaigns.create.whatCelebrating')}</h2>
               <p className="text-gray-500 text-sm mb-6">{t('donor.campaigns.create.chooseMilestone')}</p>
@@ -349,7 +318,7 @@ function CreateCampaignContent() {
           )}
 
           {/* Step 2 — Details */}
-          {step === 2 && (
+          {visibleStep === 2 && (
             <div className="card p-6 space-y-4">
               <h2 className="font-bold text-xl text-[#1A1A2E] mb-1">{t('donor.campaigns.create.campaignDetails')}</h2>
               
@@ -487,7 +456,7 @@ function CreateCampaignContent() {
           )}
 
           {/* Step 3 — Goal */}
-          {step === 3 && (
+          {visibleStep === 3 && (
             <div className="card p-6 space-y-5">
               <h2 className="font-bold text-xl text-[#1A1A2E] mb-1">{t('donor.campaigns.create.setGoal')}</h2>
               <div>
@@ -530,45 +499,18 @@ function CreateCampaignContent() {
           )}
 
           {/* Step 4 — Preview */}
-          {step === 4 && !publishedCampaign && (
+          {visibleStep === 4 && !publishedCampaign && (
             <div className="card p-6">
               <h2 className="font-bold text-xl text-[#1A1A2E] mb-4">{t('donor.campaigns.create.preview')}</h2>
-              <div className="rounded-2xl overflow-hidden border border-gray-200 mb-5">
-                {coverImagePreview ? (
-                  <div className="relative h-40 bg-gray-100">
-                    <Image src={coverImagePreview} alt={title} fill className="object-cover" />
-                  </div>
-                ) : (
-                  <div className="h-8" style={{ background: coverColor }} />
-                )}
-                <div className="p-4">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm" style={{ background: coverColor }}>
-                      {userInitials}
-                    </div>
-                    <div>
-                      <p className="font-bold text-sm text-[#1A1A2E]">{title}</p>
-                      <p className="text-xs text-gray-500">{eventLabel} · {t('campaign.goal', { amount: formatXAF(goalAmount) })}</p>
-                    </div>
-                  </div>
-                  <p className="text-xs text-gray-600 line-clamp-3">{description}</p>
-                  <p className="text-xs text-gray-400 mt-2">
-                    {t('donor.campaigns.create.ends')}{' '}
-                    {new Date(endDate).toLocaleDateString('en-US', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </p>
-                </div>
-              </div>
+              <p className="mb-5 text-sm text-gray-600">{t('donor.campaigns.create.initialPaymentBeforePublication')}</p>
               <div className="flex gap-3">
                 <button className="btn-outline flex-1 flex items-center justify-center gap-2" onClick={() => setStep(3)}>
                   <ArrowLeft size={16} /> {t('general.edit')}
                 </button>
                 <button
                   className="btn-primary flex-1 flex items-center justify-center gap-2"
-                  onClick={handlePublish}
+                  onClick={handleBeginInitialDonation}
+                  disabled={isCreatingCampaign}
                 >
                   {t('donor.campaigns.create.continueToDonate')}
                   <ArrowRight size={16} />
@@ -578,19 +520,31 @@ function CreateCampaignContent() {
           )}
 
           {/* Step 5 — Donate */}
-          {step === 5 && !publishedCampaign && (
+          {visibleStep === 5 && !publishedCampaign && (
             <div className="card p-6 space-y-5">
               {!campaignCreatedForDonation ? (
-                // Loading state - creating campaign
-                <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                  <Loader2 size={32} className="animate-spin" style={{ color: 'var(--primary)' }} />
-                  <h2 className="font-bold text-xl text-[#1A1A2E]">{t('donor.campaigns.create.creatingJoyFund')}</h2>
-                  <p className="text-gray-500 text-sm">{t('donor.campaigns.create.settingUpCampaign')}</p>
+                (campaignQuery.isError || (sessionStatus !== 'loading' && !token)) ? (
+                  <div role="alert" className="space-y-3">
+                    <p>{t('donor.campaigns.create.paymentStatusUnavailable')}</p>
+                    <button type="button" className="btn-secondary" onClick={() => campaignQuery.refetch()}>{t('donor.campaigns.create.recheckPayment')}</button>
+                  </div>
+                ) : (
+                  <div role="status" className="flex items-center justify-center gap-3 py-12">
+                    <Loader2 size={24} className="animate-spin" />
+                    {t('donor.campaigns.create.settingUpCampaign')}
+                  </div>
+                )
+              ) : waitingForPayment ? (
+                <div role="status" className="space-y-4">
+                  <h2 className="text-lg font-bold">{t('donor.campaigns.create.awaitingPaymentConfirmation')}</h2>
+                  <p className="text-sm text-gray-600">{t(campaignQuery.isError ? 'donor.campaigns.create.paymentStatusUnavailable' : 'donor.campaigns.create.paymentConfirmationDetail')}</p>
+                  <button type="button" className="btn-secondary" disabled={campaignQuery.isFetching} onClick={() => campaignQuery.refetch()}>{t('donor.campaigns.create.recheckPayment')}</button>
                 </div>
               ) : (
                 // Donation form
                 <>
                   <h2 className="font-bold text-xl text-[#1A1A2E] mb-1">{t('donor.campaigns.create.makeInitialDonation')}</h2>
+                  {initialStatus === 'FAILED' && <p role="alert" className="text-sm text-red-700">{t('donate.paymentFailedRetry')}</p>}
                   <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
                     <p className="text-sm text-blue-900">
                       <strong>{t('donor.campaigns.create.initialDonationHintStrong')}</strong>{' '}{t('donor.campaigns.create.initialDonationHintRest')}
@@ -599,26 +553,20 @@ function CreateCampaignContent() {
                   
                   <div>
                     <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('donor.campaigns.create.donationAmount')}</label>
-                    <div className="text-xs text-gray-400 mb-2">{t('donor.campaigns.create.minimumAmount', { amount: formatXAF(Math.round(goalAmount * 0.1)) })}</div>
+                    <div className="text-xs text-gray-400 mb-2">{t('donor.campaigns.create.minimumAmount', { amount: formatXAF(minimumDonation) })}</div>
                     <input 
                       className="input-field font-mono text-lg" 
                       type="number" 
-                      min={Math.round(goalAmount * 0.1)} 
-                      step={1000}
-                      placeholder={formatXAF(donationAmount)} 
-                      value={donationAmount} 
-                      onChange={(e) => {
-                        const val = Number(e.target.value);
-                        const minAmount = Math.round(goalAmount * 0.1);
-                        if (val >= minAmount) {
-                          setDonationAmount(val);
-                        }
-                      }} 
+                      min={minimumDonation}
+                      step={1}
+                      placeholder={formatXAF(selectedDonation)}
+                      value={selectedDonation}
+                      onChange={(e) => setDonationAmount(e.target.value === '' ? 0 : Number(e.target.value))}
                     />
                     <p className="text-xs text-emerald-600 font-medium mt-1">
-                      {Math.round(donationAmount / 60000) === 1
-                        ? t('donor.campaigns.create.donationDeliveryFunded', { count: Math.round(donationAmount / 60000 * 10) / 10 })
-                        : t('donor.campaigns.create.donationDeliveriesFunded', { count: Math.round(donationAmount / 60000 * 10) / 10 })}
+                      {Math.round(selectedDonation / 60000) === 1
+                        ? t('donor.campaigns.create.donationDeliveryFunded', { count: Math.round(selectedDonation / 60000 * 10) / 10 })
+                        : t('donor.campaigns.create.donationDeliveriesFunded', { count: Math.round(selectedDonation / 60000 * 10) / 10 })}
                     </p>
                   </div>
 
@@ -671,13 +619,13 @@ function CreateCampaignContent() {
                   </div>
 
                   <div className="flex gap-3">
-                    <button className="btn-outline flex-1 flex items-center justify-center gap-2" onClick={() => setStep(4)}>
+                    <button className="btn-outline flex-1 flex items-center justify-center gap-2" onClick={() => router.push(`/${locale}/dashboard/donor/campaigns`)}>
                       <ArrowLeft size={16} /> {t('general.back')}
                     </button>
                     <button
                       className="btn-primary flex-1 flex items-center justify-center gap-2"
                       onClick={() => donateMutation.mutate()}
-                      disabled={donateMutation.isPending || (paymentMethod !== 'BANK' && !phoneNumber) || !donationAmount}
+                      disabled={donateMutation.isPending || (paymentMethod !== 'BANK' && !phoneNumber) || selectedDonation < minimumDonation || !token || campaignQuery.isError}
                     >
                       {donateMutation.isPending ? (
                         <>
@@ -686,7 +634,7 @@ function CreateCampaignContent() {
                         </>
                       ) : (
                         <>
-                          {t('donor.campaigns.create.donateAmount', { amount: formatXAF(donationAmount) })}
+                          {t('donor.campaigns.create.donateAmount', { amount: formatXAF(selectedDonation) })}
                           <ArrowRight size={16} />
                         </>
                       )}
@@ -698,7 +646,7 @@ function CreateCampaignContent() {
           )}
 
           {/* Step 6 — Success */}
-          {step === 6 && publishedCampaign && (
+          {visibleStep === 6 && publishedCampaign && (
             <div className="card p-6 text-center">
               <div
                 className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-white"
@@ -706,8 +654,8 @@ function CreateCampaignContent() {
               >
                 <Check size={28} />
               </div>
-              <h2 className="text-2xl font-black text-[#1A1A2E] mb-2">{t('donor.campaigns.create.joyFundIsLive')}</h2>
-              <p className="text-gray-500 text-sm mb-5">{t('donor.campaigns.create.shareToCollect')}</p>
+              <h2 className="text-2xl font-black text-[#1A1A2E] mb-2">{t(publishedCampaign.is_public ? 'donor.campaigns.create.joyFundIsLive' : 'donor.campaigns.create.initialPaymentConfirmed')}</h2>
+              <p className="text-gray-500 text-sm mb-5">{t(publishedCampaign.is_public ? 'donor.campaigns.create.shareToCollect' : publishedCampaign.publication_state === 'awaiting_review' ? 'donor.campaigns.create.awaitingBeneficiaryReview' : publishedCampaign.publication_state === 'rejected' ? 'donor.campaigns.create.beneficiaryReviewRejected' : 'donor.campaigns.create.notYetPublic')}</p>
               <div className="bg-gray-50 rounded-2xl p-4 mb-5 text-left space-y-1 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-500">{t('donor.campaigns.create.titleLabel')}</span>
@@ -723,17 +671,17 @@ function CreateCampaignContent() {
                 </div>
               </div>
               <div className="flex flex-col gap-3">
-                <button
+                {publishedCampaign.is_public && <button
                   className="btn-primary w-full flex items-center justify-center gap-2"
-                  onClick={() => {
-                    navigator.clipboard.writeText(
-                      `https://joy-fund.com/campaign/${publishedCampaign.id}`
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(
+                      `${window.location.origin}/${locale}/campaign/${publishedCampaign.id}`
                     );
                     alert(t('donor.campaigns.create.linkCopied'));
                   }}
                 >
                   <Share2 size={16} /> {t('donor.campaigns.create.copyCampaignLink')}
-                </button>
+                </button>}
                 <button
                   className="btn-secondary w-full"
                   onClick={() =>
@@ -747,6 +695,30 @@ function CreateCampaignContent() {
               </div>
             </div>
           )}
+          </div>
+          <aside className="min-w-0 lg:sticky lg:top-24" aria-labelledby="campaign-preview-heading">
+            <div className="card space-y-4 p-5">
+              <h2 id="campaign-preview-heading" className="text-base font-bold text-[#1A1A2E]">{t('donor.campaigns.create.livePreview')}</h2>
+              {coverPreview ? (
+                <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-100">
+                  <Image unoptimized src={coverPreview} alt={t('donor.campaigns.create.campaignCoverAlt')} fill className="object-cover" />
+                </div>
+              ) : <div className="h-12 rounded-xl" style={{ background: coverColor }} />}
+              <div className="flex items-center gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: coverColor }}>{userInitials}</div>
+                <div className="min-w-0">
+                  <p className="break-words text-lg font-bold text-[#1A1A2E]">{campaignCreatedForDonation?.title || effectiveTitle}</p>
+                  <p className="text-xs text-gray-500">{eventTypeT(campaignCreatedForDonation?.event_type || eventType)}</p>
+                </div>
+              </div>
+              <p className="whitespace-pre-wrap break-words text-sm text-gray-700">{campaignCreatedForDonation?.description || description || t('donor.campaigns.create.previewStoryPlaceholder')}</p>
+              <dl className="grid grid-cols-2 gap-3 border-t pt-3 text-sm">
+                <div><dt className="text-gray-500">{t('donor.campaigns.create.goalLabel')}</dt><dd className="font-semibold">{formatXAF(Number(campaignCreatedForDonation?.goal_amount ?? goalAmount))}</dd></div>
+                <div><dt className="text-gray-500">{t('donor.campaigns.create.ends')}</dt><dd className="font-semibold">{new Date(campaignCreatedForDonation?.end_date || endDate).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</dd></div>
+              </dl>
+            </div>
+          </aside>
+          </div>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import hashlib
 
 from accounts.models import Role
 from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum, Value
 from django.db.models.functions import Coalesce, TruncDate, TruncWeek, TruncMonth
 from django.utils import timezone
@@ -131,9 +132,13 @@ class CampaignViewSet(CacheInvalidationMixin, viewsets.ModelViewSet):
 
     @swagger_auto_schema(tags=_TAG)
     def retrieve(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            # The owner polls for verified payment state; do not serve a cached receipt.
+            return Response(self.get_serializer(self.get_object()).data)
         return super().retrieve(request, *args, **kwargs)
 
     @swagger_auto_schema(tags=_TAG)
+    @transaction.atomic
     def update(self, request, *args, **kwargs):
         return super().update(request, *args, **kwargs)
 
@@ -170,15 +175,24 @@ class CampaignViewSet(CacheInvalidationMixin, viewsets.ModelViewSet):
         if self.action in ["update", "partial_update", "destroy"]:
             try:
                 donor = self.request.user.donor
-                return (
+                queryset = (
                     Campaign.objects.select_related("donor__user")
                     .filter(donor=donor)
                     .order_by("-created_at")
                 )
+                if self.action in ["update", "partial_update"]:
+                    return queryset.select_for_update(of=("self",))
+                return queryset
             except Exception:
                 return Campaign.objects.none()
 
-        return Campaign.objects.select_related("donor__user").all()
+        queryset = Campaign.objects.select_related("donor__user").all()
+        if self.action in ["list", "retrieve", "track_view"]:
+            visible = Q(initial_donation_gate=False) | Q(is_public=True, is_active=True)
+            if self.action != "list" and self.request.user.is_authenticated:
+                visible |= Q(donor__user_id=self.request.user.pk)
+            queryset = queryset.filter(visible)
+        return queryset
 
     @swagger_auto_schema(
         tags=_TAG,
@@ -196,10 +210,18 @@ class CampaignViewSet(CacheInvalidationMixin, viewsets.ModelViewSet):
             )
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        campaign = serializer.save(donor=donor)
+        campaign = serializer.save(
+            donor=donor,
+            initial_donation_gate=True,
+            publish_after_initial_donation=serializer.validated_data.get("is_public", False),
+            is_public=False,
+            is_active=False,
+            status=Campaign.CampaignStatus.DRAFT,
+        )
         self._invalidate_cache()
         return Response(
-            CampaignDetailSerializer(campaign).data, status=status.HTTP_201_CREATED
+            CampaignDetailSerializer(campaign, context=self.get_serializer_context()).data,
+            status=status.HTTP_201_CREATED
         )
 
     LEADERBOARD_ORDERING_MAP = {

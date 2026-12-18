@@ -25,6 +25,9 @@ export const proxy: NextProxy = async (request, event) => {
   }
 
   const { pathname } = request.nextUrl;
+  // Individual checkout is public, including for visitors with a stale session.
+  if (/^\/(?:en\/|fr\/)?donate\/?$/.test(pathname)) return i18nResponse;
+
   const session = await auth();
 
   const getLocaleFromPath = (path: string): string => {

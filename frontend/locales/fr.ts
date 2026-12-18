@@ -1,4 +1,10 @@
 export default {
+  "nav.donate": "Faire un don",
+  "individualDonate.title": "Faire un don individuel",
+  "individualDonate.receiptPending": "Nous attendons la confirmation du paiement. Ne payez pas une deuxième fois tant que ce don est en attente.",
+  "individualDonate.receiptUnavailable": "Nous n’avons pas encore pu vérifier ce paiement. Vérifiez son statut avant de faire un autre don.",
+  "individualDonate.checkStatus": "Vérifier le paiement",
+  "individualDonate.donateAgain": "Faire un autre don",
   // Navbar
   'nav.home': 'Accueil',
   'nav.impact': 'Impact',
@@ -923,6 +929,17 @@ export default {
   'donor.support.subtitle': 'Obtenez de l\'aide pour vos campagnes JoyFund et votre compte',
 
   // Donor - Campaign Create
+  'donor.campaigns.create.livePreview': "Aperçu en direct",
+  'donor.campaigns.create.previewStoryPlaceholder': "Votre histoire s’affichera ici au fur et à mesure.",
+  'donor.campaigns.create.initialPaymentBeforePublication': "Votre campagne reste privée jusqu’à la confirmation de votre premier don. Une campagne pour un bénéficiaire précis doit également être examinée.",
+  'donor.campaigns.create.paymentStatusUnavailable': "Impossible de vérifier le statut de votre campagne. Réessayez avant de faire un autre paiement.",
+  'donor.campaigns.create.recheckPayment': "Vérifier le statut du paiement",
+  'donor.campaigns.create.awaitingPaymentConfirmation': "En attente de confirmation du paiement",
+  'donor.campaigns.create.paymentConfirmationDetail': "La confirmation peut prendre un moment. Ne faites pas de deuxième paiement pendant la vérification.",
+  'donor.campaigns.create.initialPaymentConfirmed': "Premier don confirmé",
+  'donor.campaigns.create.notYetPublic': "Votre campagne est privée et ne peut pas encore être partagée publiquement.",
+  'donor.campaigns.create.beneficiaryReviewRejected': 'Votre don est confirmé, mais le dossier du bénéficiaire n’a pas été approuvé.',
+  'donor.campaigns.create.awaitingBeneficiaryReview': "Votre campagne restera privée jusqu’à la fin de l’examen du dossier du bénéficiaire.",
   'donor.campaigns.create.step.eventType': 'Événement',
   'donor.campaigns.create.step.details': 'Détails',
   'donor.campaigns.create.step.goal': 'Objectif',

@@ -1,7 +1,9 @@
 from django.db import models
 import uuid
 from utils.models import BaseEvent
-from decimal import Decimal
+from datetime import timedelta
+from decimal import Decimal, ROUND_CEILING
+from django.utils import timezone
 from accounts.models import Donor
 from django.utils.text import slugify
 
@@ -42,6 +44,10 @@ class Campaign(models.Model):
     start_date = models.DateTimeField(auto_now_add=True)
     end_date = models.DateTimeField()
     is_public = models.BooleanField(default=False)
+    # Legacy records keep their existing lifecycle.
+    initial_donation_gate = models.BooleanField(default=False, editable=False)
+    initial_donation_paid_at = models.DateTimeField(null=True, blank=True, editable=False)
+    publish_after_initial_donation = models.BooleanField(default=False, editable=False)
 
     status = models.CharField(
         max_length=20,
@@ -133,7 +139,51 @@ class Campaign(models.Model):
                 condition=models.Q(total_disbursed__gte=0),
                 name='total_disbursed_non_negative'
             ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(initial_donation_gate=False)
+                    | (
+                        models.Q(initial_donation_paid_at__isnull=False)
+                        & (
+                            models.Q(supports_specific_person=False)
+                            | models.Q(verification_status__isnull=False, verification_status="VERIFIED")
+                        )
+                    )
+                    | (models.Q(is_public=False, is_active=False) & ~models.Q(status="ACTIVE"))
+                ),
+                name="joyfund_publication_requires_initial_donation",
+            ),
         ]
+
+    @property
+    def initial_donation_required(self):
+        return self.initial_donation_gate and self.initial_donation_paid_at is None
+
+    @property
+    def initial_donation_minimum(self):
+        return max(Decimal("25"), (self.goal_amount * Decimal("0.10")).quantize(
+            Decimal("1"), rounding=ROUND_CEILING
+        ))
+
+    @property
+    def publication_state(self):
+        if not self.initial_donation_gate:
+            return "legacy"
+        if self.initial_donation_required:
+            return "awaiting_payment"
+        if self.supports_specific_person:
+            if self.verification_status == self.VerificationStatus.NOT_VERIFIED:
+                return "rejected"
+            if self.verification_status != self.VerificationStatus.VERIFIED:
+                return "awaiting_review"
+        return "published" if self.is_public else "private"
+
+    def recent_pending_initial_donations(self):
+        return self.donations.filter(
+            donor_id=self.donor_id,
+            status="PENDING",
+            created_at__gte=timezone.now() - timedelta(minutes=30),
+        )
 
     @property
     def total_net_raised(self):

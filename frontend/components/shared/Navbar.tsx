@@ -59,6 +59,8 @@ export default function Navbar({
     { label: t("nav.aboutVision"), href: "/about#our-vision" },
   ];
 
+  const individualDonateHref = "/" + locale + "/donate";
+
   const isActiveLink = (href: string) => {
     const target = href.split("#")[0];
     return activePath === target;
@@ -263,10 +265,26 @@ export default function Navbar({
           </a>
 
           <LocaleSwitcher dark={useDark} />
+          {activePath === "/" && (
+            <Link
+              href={individualDonateHref}
+              className="hidden xl:inline-flex items-center rounded-full bg-[#0B7B63] px-4 py-2 text-sm font-semibold whitespace-nowrap text-white hover:bg-[#09634f] focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {t("nav.donate")}
+            </Link>
+          )}
         </div>
 
         {/* Mobile hamburger */}
         <div className="flex xl:hidden items-center gap-2">
+          {activePath === "/" && (
+            <Link
+              href={individualDonateHref}
+              className="inline-flex items-center rounded-full bg-[#0B7B63] px-3 py-2 text-xs font-semibold whitespace-nowrap text-white hover:bg-[#09634f] focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {t("nav.donate")}
+            </Link>
+          )}
           <LocaleSwitcher dark={useDark} />
 
           <button

@@ -3,6 +3,7 @@ import logging
 from accounts.models import Role, SocialWorker
 from core.cache import cache_response, invalidate_group
 from django.db import transaction
+from django.db.models import Q
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import status, viewsets
@@ -11,6 +12,7 @@ from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 
 from campaigns.models import Campaign
+from campaigns.publication import activate_paid_campaign
 from campaigns.serializers import CampaignStaffSerializer
 from logs.services import LogService
 
@@ -67,7 +69,7 @@ class CampaignReviewViewSet(viewsets.GenericViewSet):
             qs = self.get_queryset().filter(
                 supports_specific_person=True,
                 verification_status=Campaign.VerificationStatus.PENDING,
-            )
+            ).filter(Q(initial_donation_gate=False) | Q(initial_donation_paid_at__isnull=False))
 
             mine = request.query_params.get("mine")
             unassigned = request.query_params.get("unassigned")
@@ -118,6 +120,12 @@ class CampaignReviewViewSet(viewsets.GenericViewSet):
     def assign_reviewer(self, request, pk=None):
         try:
             campaign = self.get_object()
+
+            if campaign.initial_donation_required:
+                return Response(
+                    {"detail": "The initial donation must be confirmed before review."},
+                    status=status.HTTP_409_CONFLICT,
+                )
 
             if campaign.verification_status != Campaign.VerificationStatus.PENDING:
                 return Response(
@@ -210,6 +218,12 @@ class CampaignReviewViewSet(viewsets.GenericViewSet):
         try:
             campaign = self.get_object()
 
+            if campaign.initial_donation_required:
+                return Response(
+                    {"detail": "The initial donation must be confirmed before review."},
+                    status=status.HTTP_409_CONFLICT,
+                )
+
             if campaign.verification_status != Campaign.VerificationStatus.PENDING:
                 return Response(
                     {"detail": "This campaign is not pending verification."},
@@ -236,6 +250,7 @@ class CampaignReviewViewSet(viewsets.GenericViewSet):
                 campaign.linked_beneficiary = beneficiary
                 campaign.verification_status = Campaign.VerificationStatus.VERIFIED
                 campaign.save(update_fields=["linked_beneficiary", "verification_status"])
+                activate_paid_campaign(campaign)
 
                 campaign.events.create(
                     status=Campaign.VerificationStatus.VERIFIED,
@@ -298,6 +313,12 @@ class CampaignReviewViewSet(viewsets.GenericViewSet):
     def reject_verification(self, request, pk=None):
         try:
             campaign = self.get_object()
+
+            if campaign.initial_donation_required:
+                return Response(
+                    {"detail": "The initial donation must be confirmed before review."},
+                    status=status.HTTP_409_CONFLICT,
+                )
 
             if campaign.verification_status != Campaign.VerificationStatus.PENDING:
                 return Response(

@@ -144,14 +144,22 @@ export default function CommunityDetailPage({
 
           {/* Community cover image */}
           <div className="relative aspect-video overflow-hidden rounded-3xl border border-gray-200 bg-white lg:col-start-1 lg:row-start-2">
-            <Image
-              src={community.imageSrc}
-              alt={communityName}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 70vw"
-              className="object-cover"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcSet={`${community.cover.small.src} ${community.cover.small.width}w, ${community.cover.large.src} ${community.cover.large.width}w`}
+                sizes="(min-width: 1152px) 840px, (min-width: 1024px) calc(100vw - 344px), calc(100vw - 32px)"
+              />
+              <Image
+                src={community.cover.large}
+                alt={communityName}
+                fill
+                unoptimized
+                loading="eager"
+                fetchPriority="high"
+                className="object-cover"
+              />
+            </picture>
           </div>
 
           {/* Main actions */}
