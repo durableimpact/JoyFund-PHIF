@@ -44,10 +44,10 @@ export default function CommunityCard({
         <div className="flex items-center gap-[4cqw]">
           <div className="size-[31cqw] shrink-0 overflow-hidden rounded-full bg-[#e6fbe8]">
             <Image
-              src={community.iconSrc}
+              src={community.icon}
+              unoptimized
               alt=""
-              width={320}
-              height={320}
+              loading="eager"
               aria-hidden="true"
               className="
                 h-full w-full object-contain

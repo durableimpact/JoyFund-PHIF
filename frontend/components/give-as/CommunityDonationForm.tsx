@@ -223,7 +223,8 @@ export default function CommunityDonationForm({
             <div className="card mb-5 flex items-center gap-3 border-l-4 border-primary p-4">
               <span className="flex size-10 shrink-0 items-center justify-center">
                 <Image
-                  src={community.iconSrc}
+                  src={community.icon}
+                  unoptimized
                   alt=""
                   aria-hidden="true"
                   width={32}
