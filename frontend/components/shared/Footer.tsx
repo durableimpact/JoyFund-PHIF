@@ -10,9 +10,9 @@ export default function Footer() {
   const t = useI18n();
 
   return (
-    <footer className="bg-[#1A1A2E] text-white py-12 px-4 mt-auto">
+    <footer className="jf-site-footer bg-[#1A1A2E] text-white py-12 px-4 mt-auto">
       <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-4 gap-8 mb-8">
+        <div className="jf-footer-cols grid md:grid-cols-4 gap-8 mb-8">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-xl overflow-hidden bg-white/10">

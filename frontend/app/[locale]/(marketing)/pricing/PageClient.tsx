@@ -41,7 +41,7 @@ export default function PricingPage() {
   const [customAmount, setCustomAmount] = useState<string>('');
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--background)' }}>
+    <div className="jf-info-page min-h-screen" style={{ background: 'var(--background)' }}>
       <Navbar />
 
       <main className="max-w-3xl mx-auto px-4 pt-32 pb-24">
@@ -60,7 +60,7 @@ export default function PricingPage() {
 
         {/* ── Fee breakdown ── */}
         <section className="mb-16">
-          <div className="grid grid-cols-3 gap-0 text-center border-y border-gray-200">
+          <div className="jf-fee-grid grid grid-cols-3 gap-0 text-center border-y border-gray-200">
             <div className="py-8 px-4">
               <p className="text-3xl font-black text-[#1A1A2E] mb-1">{campayFeePct}%</p>
               <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">{t('pricing.campayFee')}</p>

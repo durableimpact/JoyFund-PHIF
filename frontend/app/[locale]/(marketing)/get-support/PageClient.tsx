@@ -84,12 +84,12 @@ export default function GetSupportPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="jf-editorial min-h-screen bg-white">
       <Navbar />
 
       {/* ---------- HERO ---------- */}
       <section
-        className="relative overflow-hidden pt-28 md:pt-36"
+        className="jf-editorial-hero jf-support-hero relative overflow-hidden pt-28 md:pt-36"
         style={{ background: "#1EA2A0" }}
       >
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-end">

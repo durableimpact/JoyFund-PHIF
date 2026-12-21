@@ -98,13 +98,13 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-justify">
+    <div className="jf-editorial min-h-screen bg-white">
       {/* ════════════════════════════════════════════════════════════════
           HERO - redesigned to match the reference layout:
           full-bleed photo, dark-left gradient, left-aligned copy block,
           curved white base, small "Durable Impact initiative" tag.
           ════════════════════════════════════════════════════════════════ */}
-      <section className="relative h-[620px] sm:h-[680px] lg:h-[720px] flex flex-col overflow-hidden text-left">
+      <section className="jf-editorial-hero jf-about-hero relative h-[620px] sm:h-[680px] lg:h-[720px] flex flex-col overflow-hidden text-left">
         <Image
           src="/assets/images/about-us-joyfund-image.jpeg"
           alt="JoyFund team - local giving organised for maternal and newborn health"
@@ -132,7 +132,7 @@ export default function AboutPage() {
 
         <Navbar transparent />
 
-        <div className="relative z-10 flex-1 flex items-center px-6 sm:px-12 lg:px-20 pb-16">
+        <div className="jf-about-hero-content relative z-10 flex-1 flex items-center px-6 sm:px-12 lg:px-20 pb-16">
           <Reveal>
             <div className="max-w-xl">
               <p
@@ -202,7 +202,7 @@ export default function AboutPage() {
           01 - OUR STORY
           ════════════════════════════════════════════════════════════════ */}
       <section id="our-story" className="py-20 px-4">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <Reveal>
             <div className="text-center mb-12">
               <p

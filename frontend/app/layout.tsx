@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import { cookies } from "next/headers";
 import "./globals.css";
+import "./prototype.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { cn } from "@/lib/utils";
 import { SessionProvider } from "next-auth/react";

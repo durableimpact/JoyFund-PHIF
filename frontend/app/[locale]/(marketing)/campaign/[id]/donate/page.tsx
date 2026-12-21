@@ -287,7 +287,7 @@ function DonatePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen" style={{ background: "var(--background)" }}>
+      <div className="jf-donation-page min-h-screen" style={{ background: "var(--background)" }}>
         <Navbar />
         <div className="pt-32">
           <DetailPageSkeleton />
@@ -317,7 +317,7 @@ function DonatePage() {
   const color = "#1DB1DB";
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
+    <div className="jf-donation-page min-h-screen" style={{ background: "var(--background)" }}>
       <Helmet>
         <title>{`${t("donate.pageTitle", { title: campaignTitle })} | JoyFund`}</title>
         <meta name="description" content={campaignDesc} />

@@ -77,16 +77,16 @@ export default function HowItWorksPage() {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="jf-editorial min-h-screen bg-white">
       <Navbar />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-linear-to-br from-[#1D38DB] to-[#1DB1DB] text-white">
+      <section className="jf-editorial-hero jf-tutorial-hero relative overflow-hidden bg-linear-to-br from-[#1D38DB] to-[#1DB1DB] text-white">
         <div className="pointer-events-none absolute -right-28 -top-28 h-105 w-105 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -right-10 top-5 h-65 w-65 rounded-full border border-white/20" />
 
-        <div className="relative z-10 mx-auto max-w-6xl px-6 pt-32 pb-20 sm:px-8 space-y-5">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
+        <div className="jf-tutorial-grid relative z-10 mx-auto max-w-6xl px-6 pt-32 pb-20 sm:px-8">
+          <div className="flex items-center">
             <div>
               <div className="mb-6 flex items-center gap-3 text-xs uppercase tracking-widest text-white/70">
                 <span className="inline-block h-px w-7 bg-white/50" />

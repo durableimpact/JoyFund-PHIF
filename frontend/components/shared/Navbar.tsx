@@ -73,7 +73,7 @@ export default function Navbar({
   }, []);
 
   const isLoggedIn = status === "authenticated" && !isSigningOut;
-  const useDark = (transparent || pathname === "/") && !scrolled && !mobileOpen;
+  const useDark = transparent && !scrolled && !mobileOpen;
   const userRole = session?.role || session?.user?.role || "";
   const dashboardHref = roleDashboardMap[userRole] || "/dashboard";
 
@@ -99,13 +99,13 @@ export default function Navbar({
 
   return (
     <nav
-      className={`${
+      className={`jf-site-nav ${
         useDark
           ? "absolute top-0 left-0"
-          : "fixed top-0 left-0 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm"
+          : "jf-nav-solid fixed top-0 left-0 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm"
       } w-full z-50 px-6 md:px-12 py-4 transition-all duration-300`}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div className="jf-nav-inner max-w-7xl mx-auto flex items-center justify-between gap-4">
         {/* Logo */}
         <button
           onClick={handleLogoClick}
@@ -128,7 +128,7 @@ export default function Navbar({
         </button>
 
         {/* Desktop links */}
-        <div className="hidden xl:flex flex-1 justify-center items-center gap-5 min-w-0">
+        <div className="jf-nav-links hidden xl:flex flex-1 justify-center items-center gap-5 min-w-0">
           {navLinks.map((link) =>
             link.href === "/about" ? (
               <div
@@ -140,6 +140,7 @@ export default function Navbar({
                 <div className="flex items-center gap-1.5">
                   <Link
                     href={`/${locale}/about`}
+                    aria-current={isActiveLink(link.href) ? "page" : undefined}
                     onClick={() => setAboutOpen(false)}
                     className={`text-sm font-medium whitespace-nowrap transition-colors ${
                       useDark ? "text-white/85 hover:text-white" : "text-gray-600 hover:text-[#3D77B9]"
@@ -151,6 +152,7 @@ export default function Navbar({
                   </Link>
                   <button
                     type="button"
+                    aria-label={t("nav.aboutDropdown")}
                     aria-haspopup="true"
                     aria-expanded={aboutOpen}
                     onClick={() => setAboutOpen((v) => !v)}
@@ -192,6 +194,7 @@ export default function Navbar({
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={isActiveLink(link.href) ? "page" : undefined}
                 className={`text-sm font-medium transition-colors whitespace-nowrap ${
                   useDark
                     ? "text-white/85 hover:text-white"
@@ -207,7 +210,7 @@ export default function Navbar({
         </div>
 
         {/* Desktop actions */}
-        <div className="hidden md:flex items-center gap-2 lg:gap-3 shrink-0">
+        <div className="jf-nav-actions hidden xl:flex items-center gap-2 lg:gap-3 shrink-0">
           {isLoggedIn ? (
             <>
               {userRole && (
@@ -254,12 +257,13 @@ export default function Navbar({
             href="https://wa.me/237681065173?text=Hi%2C%20I%20am%20from%20the%20joyfund%20app%2C%20I%20have%20an%20issue"
             target="_blank"
             rel="noopener noreferrer"
-            className="group hidden md:flex items-center bg-[#25D366] hover:bg-[#1fb855] text-white rounded-full transition-all shadow-md hover:shadow-lg overflow-hidden"
+            aria-label={t("nav.talkWithUs")}
+            className="group relative hidden md:flex items-center bg-[#25D366] hover:bg-[#1fb855] text-white rounded-full transition-all shadow-md hover:shadow-lg"
           >
             <span className="flex items-center justify-center w-10 h-10 md:w-9 md:h-9 lg:w-10 lg:h-10 shrink-0">
               <HugeiconsIcon icon={WhatsappIcon} size={18} />
             </span>
-            <span className="max-w-0 group-hover:max-w-[180px] overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out text-sm font-semibold pr-0 group-hover:pr-5">
+            <span className="pointer-events-none absolute right-0 top-full mt-2 rounded-lg bg-[#0B7B63] px-3 py-2 text-xs font-semibold whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
               {t("nav.talkWithUs")}
             </span>
           </a>
@@ -290,6 +294,7 @@ export default function Navbar({
           <button
             className={`xl:hidden ${useDark ? "text-white" : "text-[#1A1A2E]"}`}
             onClick={() => setMobileOpen(!mobileOpen)}
+            aria-expanded={mobileOpen}
             aria-label={mobileOpen ? t("nav.menuClose") : t("nav.menuOpen")}
           >
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -299,7 +304,7 @@ export default function Navbar({
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="xl:hidden absolute top-full left-0 w-full bg-white shadow-lg py-6 px-6 flex flex-col gap-4 border-t border-gray-100">
+        <div className="jf-nav-mobile xl:hidden absolute top-full left-0 w-full bg-white shadow-lg py-6 px-6 flex flex-col gap-4 border-t border-gray-100">
           {navLinks.map((link) =>
             link.href === "/about" ? (
               <div key={link.href}>
@@ -317,6 +322,8 @@ export default function Navbar({
                   </Link>
                   <button
                     type="button"
+                    aria-expanded={mobileAboutOpen}
+                    aria-label={t("nav.aboutDropdown")}
                     onClick={() => setMobileAboutOpen((v) => !v)}
                     className="p-1 text-gray-600"
                   >
