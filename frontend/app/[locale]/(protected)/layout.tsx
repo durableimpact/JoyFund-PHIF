@@ -13,7 +13,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="jf-workspace min-h-screen">
       {children}
     </div>
   );

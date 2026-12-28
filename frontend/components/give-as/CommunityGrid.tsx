@@ -5,10 +5,10 @@ import { giveAsCommunities } from "@/lib/give-as-communities";
 
 export default function CommunityGrid() {
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 lg:gap-6">
+    <ul className="jf-community-grid">
       {giveAsCommunities.map((community) => (
-        <CommunityCard key={community.slug} community={community} />
+        <li key={community.slug}><CommunityCard community={community} /></li>
       ))}
-    </div>
+    </ul>
   );
 }

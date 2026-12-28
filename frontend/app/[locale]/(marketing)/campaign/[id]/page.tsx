@@ -693,7 +693,7 @@ export default function CampaignDetailPage() {
   // Loading state
   if (isCampaignLoading) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="jf-campaign-detail min-h-screen bg-white">
         <Navbar />
         <div className="pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-gray-400">
@@ -761,7 +761,7 @@ const campaignDesc =
   campaignDescription?.slice(0, 160) ||
   t("campaignDetail.metaDescriptionFallback", { title: campaignTitle });
   return (
-    <div className="min-h-screen bg-white">
+    <div className="jf-campaign-detail min-h-screen bg-white">
       <Helmet>
         <title>{`${campaignTitle} | JoyFund`}</title>
         <meta name="description" content={campaignDesc} />
@@ -812,7 +812,7 @@ const campaignDesc =
       </Helmet>
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 pt-28 pb-12 md:pt-36 md:pb-20">
+      <main className="max-w-7xl mx-auto px-4 pt-28 pb-12 md:pt-36 md:pb-20">
         {/* ── Campaign Header ── */}
         <div className="mb-10 md:mb-14">
           <button
@@ -1083,7 +1083,7 @@ const campaignDesc =
           </div>
 
           {/* ── Right Column: Donation Sidebar ── */}
-          <div className="lg:sticky lg:top-24 self-start space-y-6">
+          <div className="jf-donation-sidebar lg:sticky lg:top-24 self-start space-y-6">
             {/* ── Donation Card ── */}
             <div className="bg-white border border-gray-200 rounded-3xl overflow-hidden">
               <div className="p-6 space-y-5">

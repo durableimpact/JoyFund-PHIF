@@ -172,7 +172,7 @@ export default function CommunityDonationForm({
     const confirmation = receiptQuery.data;
     const canRestart = confirmation === "success" || confirmation === "failed";
     return (
-      <div className="min-h-screen" style={{ background: "var(--background)" }}>
+      <div className="jf-donation-page min-h-screen" style={{ background: "var(--background)" }}>
         <Navbar />
         <main className="mx-auto max-w-2xl px-4 pb-16 pt-28">
           <section className="card space-y-4 p-6">
@@ -207,7 +207,7 @@ export default function CommunityDonationForm({
   }
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
+    <div className="jf-donation-page min-h-screen" style={{ background: "var(--background)" }}>
       <Navbar />
       <main className="px-4 pb-16 pt-28">
         <div className="mx-auto max-w-2xl">

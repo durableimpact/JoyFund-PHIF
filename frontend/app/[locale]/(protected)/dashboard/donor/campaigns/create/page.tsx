@@ -256,7 +256,7 @@ function CreateCampaignContent() {
   return (
     <div className="h-full" style={{ background: 'var(--background)' }}>
       <div className="pt-24 pb-16 px-4">
-        <div className="mx-auto max-w-6xl">
+        <div className="jf-create-form mx-auto max-w-6xl">
           {visibleStep < 5 && (
             <div className="flex items-center gap-4 mb-8">
               <button
@@ -279,7 +279,7 @@ function CreateCampaignContent() {
             </div>
           )}
 
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)]">
+          <div className="jf-create-grid grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)]">
           <div className="min-w-0">
           {/* Step 1 — Event Type */}
           {visibleStep === 1 && (

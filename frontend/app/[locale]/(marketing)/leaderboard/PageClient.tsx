@@ -93,12 +93,12 @@ export default function LeaderboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="jf-info-page min-h-screen bg-background">
       <Navbar />
 
       <main className="relative">
         {/* Hero */}
-        <div className="border-b border-[#E2E8F0] bg-white">
+        <div className="jf-info-hero border-b border-[#E2E8F0] bg-white">
           <div className="mx-auto max-w-5xl px-4 pt-32 pb-14 text-center">
             <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1DB1DB] to-[#0D8EBA] shadow-sm">
               <Trophy className="size-7 text-white" />

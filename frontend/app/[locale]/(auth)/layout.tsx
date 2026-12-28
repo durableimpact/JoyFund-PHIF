@@ -26,7 +26,7 @@ export default async function AuthLayout({
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="jf-auth flex flex-col min-h-screen">
       <Navbar />
       <main className="flex-1 py-10">
         {children}

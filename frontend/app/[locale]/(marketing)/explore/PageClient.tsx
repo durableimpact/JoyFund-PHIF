@@ -58,9 +58,9 @@ export default function ExplorePage() {
     <div className="min-h-screen" style={{ background: "var(--background)" }}>
       <Navbar />
       <div className="pt-24 pb-16 px-4">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="mb-8">
+          <div className="jf-listing-header mb-8">
             <h1 className="section-title text-3xl">{t("explore.title")}</h1>
             <p className="section-sub">
               {t("explore.subtitle")}
@@ -68,7 +68,7 @@ export default function ExplorePage() {
           </div>
 
           {/* Search & Filters */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-6">
+          <div className="jf-filter-panel flex flex-col sm:flex-row gap-3 mb-6">
             <div className="relative flex-1">
               <Search
                 size={16}
@@ -93,7 +93,7 @@ export default function ExplorePage() {
           </div>
 
           {/* Type pills */}
-          <div className="flex gap-2 overflow-x-auto pb-2 mb-8">
+          <div className="jf-filter-panel flex gap-2 overflow-x-auto pb-2 mb-8">
             {getEventLabels(t).map(({ value, label }) => (
               <button
                 key={value}

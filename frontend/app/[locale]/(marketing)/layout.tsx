@@ -1,3 +1,4 @@
+import "../../public-design.css";
 import Footer from "@/components/shared/Footer";
 
 export default function MarketingLayout({
@@ -6,8 +7,8 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col min-h-screen">
-      <main className="flex-1">{children}</main>
+    <div className="jf-public flex flex-col min-h-screen">
+      <div className="flex-1">{children}</div>
       <Footer />
     </div>
   );

@@ -27,7 +27,7 @@ export default function DonorPublicProfilePage() {
     : 'Anonymous Donor';
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="jf-info-page min-h-screen bg-gray-50 flex flex-col">
       <Helmet>
         <title>{summary ? `${donorName}'s Impact | JoyFund` : 'Donor Profile | JoyFund'}</title>
         <meta name="description" content={`View ${donorName}'s public impact and contributions on JoyFund.`} />

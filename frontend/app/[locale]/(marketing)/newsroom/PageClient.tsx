@@ -89,14 +89,14 @@ export default function NewsroomPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
+    <div className="jf-editorial min-h-screen bg-white overflow-x-hidden">
 
       <Navbar />
 
       {/* ══════════════════════════════════════════════════════════════
           HERO
           ══════════════════════════════════════════════════════════════ */}
-      <section className="relative z-0 pt-28 md:pt-36 overflow-hidden">
+      <section className="jf-editorial-hero jf-news-hero relative z-0 pt-28 md:pt-36 overflow-hidden">
         <div
           className="absolute inset-0 -z-10"
           style={{ background: "#1EA2A0" }}
@@ -121,7 +121,7 @@ export default function NewsroomPage() {
           }}
         />
 
-        <div className="relative z-20 max-w-4xl mx-auto px-6 pb-16 sm:pb-20 text-center">
+        <div className="jf-news-copy relative z-20 max-w-4xl mx-auto px-6 pb-16 sm:pb-20 text-center">
           <Reveal>
             <div className="flex items-center justify-center gap-3 text-xs uppercase tracking-widest text-white/80 mb-6">
               <span className="h-px w-7 bg-white/50" />

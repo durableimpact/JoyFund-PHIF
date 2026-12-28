@@ -126,7 +126,7 @@ export default function CommunityDetailPage({
 
   return (
     <div
-      className="min-h-screen"
+      className="jf-community-detail min-h-screen"
       style={{ background: "var(--background)" }}
     >
       <Navbar />
@@ -163,7 +163,7 @@ export default function CommunityDetailPage({
           </div>
 
           {/* Main actions */}
-          <aside className="card flex flex-col justify-center gap-3 p-6 lg:col-start-2 lg:row-start-2">
+          <aside className="jf-donation-sidebar card flex flex-col justify-center gap-3 p-6 lg:col-start-2 lg:row-start-2">
             <Link
               href={`/give-as/${community.slug}/donate`}
               className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 px-6"

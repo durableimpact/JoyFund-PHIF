@@ -7,12 +7,12 @@ import { useI18n } from '@/locales/client';
 export default function TrustAndTransparencyPage() {
   const t = useI18n();
   return (
-    <div className="min-h-screen" style={{ background: 'var(--background)' }}>
+    <div className="jf-info-page min-h-screen" style={{ background: 'var(--background)' }}>
       
       <Navbar />
       
       <div className="pt-24 pb-16 px-4">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           {/* Hero Section */}
           <div className="text-center mb-16">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 text-blue-600 mb-6">

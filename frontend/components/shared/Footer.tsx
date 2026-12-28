@@ -1,18 +1,19 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useI18n } from "@/locales/client";
+import { useI18n, useCurrentLocale } from "@/locales/client";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { WhatsappIcon } from "@hugeicons/core-free-icons";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const t = useI18n();
+  const locale = useCurrentLocale();
 
   return (
-    <footer className="bg-[#1A1A2E] text-white py-12 px-4 mt-auto">
+    <footer className="jf-site-footer bg-[#1A1A2E] text-white py-12 px-4 mt-auto">
       <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-4 gap-8 mb-8">
+        <div className="jf-footer-cols grid md:grid-cols-4 gap-8 mb-8">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-xl overflow-hidden bg-white/10">
@@ -58,7 +59,7 @@ export default function Footer() {
               ].map(([l, h]) => (
                 <Link
                   key={h}
-                  href={h}
+                  href={`/${locale}${h}`}
                   className="hover:text-white transition-colors"
                 >
                   {l}
@@ -75,7 +76,7 @@ export default function Footer() {
               ].map(([l, h]) => (
                 <Link
                   key={h}
-                  href={h}
+                  href={`/${locale}${h}`}
                   className="hover:text-white transition-colors"
                 >
                   {l}

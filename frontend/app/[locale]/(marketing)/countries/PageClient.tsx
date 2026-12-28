@@ -25,7 +25,7 @@ export default function SupportedCountriesPage() {
   ];
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--background)' }}>
+    <div className="jf-info-page min-h-screen" style={{ background: 'var(--background)' }}>
       <Navbar />
 
       <main className="max-w-3xl mx-auto px-4 pt-32 pb-24">

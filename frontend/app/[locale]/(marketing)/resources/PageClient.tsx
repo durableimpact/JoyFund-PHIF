@@ -190,7 +190,7 @@ export default function ResourcesPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
+    <div className="jf-editorial min-h-screen bg-white overflow-x-hidden">
       <Navbar />
 
       {/* ═══════════════════════════════════════════════════════════════
@@ -199,10 +199,10 @@ export default function ResourcesPage() {
           for mobile & tablet readability).
           ═══════════════════════════════════════════════════════════════ */}
       <section
-        className="relative z-0 pt-28 md:pt-36"
+        className="jf-editorial-hero jf-resource-hero relative z-0 pt-28 md:pt-36"
         style={{ background: "#1EA2A0" }}
       >
-        <div className="relative z-20 max-w-4xl mx-auto px-6 pb-16 sm:pb-20 text-center">
+        <div className="jf-resource-copy relative z-20 max-w-4xl mx-auto px-6 pb-16 sm:pb-20 text-center">
           <Reveal>
             <div className="flex items-center justify-center gap-3 text-xs uppercase tracking-widest text-white/80 mb-6">
               <span className="h-px w-7 bg-white/50" />
@@ -238,7 +238,7 @@ export default function ResourcesPage() {
 
         {/* Hero image - anchored right/bottom, laps down past the hero end,
             sized larger and zoomed in slightly */}
-        <div className="absolute right-0 -bottom-[14%] translate-x-[16%] w-full sm:w-4/5 md:w-[62%] lg:w-3/5 h-[60%] sm:h-[75%] md:h-[85%] lg:h-[112%] pointer-events-none z-0">
+        <div className="jf-resource-art absolute right-0 -bottom-[14%] translate-x-[16%] w-full sm:w-4/5 md:w-[62%] lg:w-3/5 h-[60%] sm:h-[75%] md:h-[85%] lg:h-[112%] pointer-events-none z-0">
           <Image
             src="/assets/images/resources-hero-img.png"
             alt=""

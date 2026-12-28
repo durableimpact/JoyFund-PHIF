@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:22.14.0-bullseye AS base
+FROM node:22.14.0-bookworm AS base
 
 # Install system dependencies needed for native modules (e.g. canvas)
 FROM base AS deps
@@ -11,7 +11,6 @@ RUN apt-get update && apt-get install -y \
     build-essential \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-RUN npm install -g npm@latest
 COPY package.json package-lock.json ./
 RUN npm install --force
 
@@ -33,7 +32,6 @@ ENV NEXT_PUBLIC_VAPID_PUBLIC_KEY=$NEXT_PUBLIC_VAPID_PUBLIC_KEY
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm install -g npm@11.1.0
 RUN npm run build
 
 # Production image

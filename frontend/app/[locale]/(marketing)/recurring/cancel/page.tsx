@@ -22,7 +22,7 @@ function CancelRecurringDonationContent() {
   });
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
+    <div className="jf-donation-page min-h-screen" style={{ background: "var(--background)" }}>
       <Navbar />
       <main className="px-4 pb-16 pt-28">
         <section className="card mx-auto max-w-xl space-y-4 p-6">
