@@ -21,8 +21,10 @@ const roleDashboardMap: Record<string, string> = {
 
 export default function Navbar({
   transparent = false,
+  alwaysShowDonate = false,
 }: {
   transparent?: boolean;
+  alwaysShowDonate?: boolean;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -59,7 +61,9 @@ export default function Navbar({
     { label: t("nav.aboutVision"), href: "/about#our-vision" },
   ];
 
-  const individualDonateHref = "/" + locale + "/donate";
+  const localHref = (href: string) => "/" + locale + (href === "/" ? "" : href);
+  const individualDonateHref = localHref("/donate");
+  const showDonate = alwaysShowDonate || activePath === "/";
 
   const isActiveLink = (href: string) => {
     const target = href.split("#")[0];
@@ -84,7 +88,7 @@ export default function Navbar({
     try {
       queryClient.clear();
       await signOut({ redirect: false });
-      router.replace("/");
+      router.replace(localHref("/"));
       router.refresh();
     } finally {
       setIsSigningOut(false);
@@ -93,12 +97,14 @@ export default function Navbar({
 
   const handleLogoClick = () => {
     if (typeof window !== "undefined") {
-      window.location.href = "/";
+      window.location.href = localHref("/");
     }
   };
 
   return (
     <nav
+      aria-label={locale === "fr" ? "Navigation principale" : "Main navigation"}
+      onKeyDown={(event) => { if (event.key === "Escape") { setAboutOpen(false); setMobileOpen(false); } }}
       className={`jf-site-nav ${
         useDark
           ? "absolute top-0 left-0"
@@ -180,7 +186,7 @@ export default function Navbar({
                     {aboutSections.map((section) => (
                       <Link
                         key={section.href}
-                        href={section.href}
+                        href={localHref(section.href)}
                         onClick={() => setAboutOpen(false)}
                         className="block px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-[#F3F9F9] hover:text-[#0B7B63] transition-colors"
                       >
@@ -193,7 +199,7 @@ export default function Navbar({
             ) : (
               <Link
                 key={link.href}
-                href={link.href}
+                href={localHref(link.href)}
                 aria-current={isActiveLink(link.href) ? "page" : undefined}
                 className={`text-sm font-medium transition-colors whitespace-nowrap ${
                   useDark
@@ -215,7 +221,7 @@ export default function Navbar({
             <>
               {userRole && (
                 <Link
-                  href={dashboardHref}
+                  href={localHref(dashboardHref)}
                   className="bg-[#3D77B9] hover:bg-[#1530c4] text-white text-xs lg:text-sm font-semibold px-3 lg:px-5 py-2 lg:py-2.5 rounded-full transition-all shadow-md hover:shadow-lg whitespace-nowrap"
                 >
                   {t("nav.dashboard")}
@@ -235,7 +241,7 @@ export default function Navbar({
           ) : (
             <>
               <Link
-                href="/login"
+                href={localHref("/login")}
                 className={`text-xs lg:text-sm font-medium transition-colors px-2 lg:px-3 py-2 ${
                   useDark
                     ? "text-white/85 hover:text-white"
@@ -245,7 +251,7 @@ export default function Navbar({
                 {t("nav.signIn")}
               </Link>
               <Link
-                href="/dashboard/donor/campaigns/create"
+                href={localHref("/dashboard/donor/campaigns/create")}
                 className="bg-[#3D77B9] hover:bg-[#1530c4] text-white text-xs lg:text-sm font-semibold px-3 lg:px-5 py-2 lg:py-2.5 rounded-full transition-all shadow-md hover:shadow-lg whitespace-nowrap"
               >
                 {t("nav.startCampaign")}
@@ -269,7 +275,7 @@ export default function Navbar({
           </a>
 
           <LocaleSwitcher dark={useDark} />
-          {activePath === "/" && (
+          {showDonate && (
             <Link
               href={individualDonateHref}
               className="hidden xl:inline-flex items-center rounded-full bg-[#0B7B63] px-4 py-2 text-sm font-semibold whitespace-nowrap text-white hover:bg-[#09634f] focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -281,7 +287,7 @@ export default function Navbar({
 
         {/* Mobile hamburger */}
         <div className="flex xl:hidden items-center gap-2">
-          {activePath === "/" && (
+          {showDonate && (
             <Link
               href={individualDonateHref}
               className="inline-flex items-center rounded-full bg-[#0B7B63] px-3 py-2 text-xs font-semibold whitespace-nowrap text-white hover:bg-[#09634f] focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -292,9 +298,10 @@ export default function Navbar({
           <LocaleSwitcher dark={useDark} />
 
           <button
-            className={`xl:hidden ${useDark ? "text-white" : "text-[#1A1A2E]"}`}
+            className={`jf-nav-toggle xl:hidden ${useDark ? "text-white" : "text-[#1A1A2E]"}`}
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-expanded={mobileOpen}
+            aria-controls={mobileOpen ? "jf-mobile-navigation" : undefined}
             aria-label={mobileOpen ? t("nav.menuClose") : t("nav.menuOpen")}
           >
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -304,7 +311,7 @@ export default function Navbar({
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="jf-nav-mobile xl:hidden absolute top-full left-0 w-full bg-white shadow-lg py-6 px-6 flex flex-col gap-4 border-t border-gray-100">
+        <div id="jf-mobile-navigation" className="jf-nav-mobile xl:hidden absolute top-full left-0 w-full bg-white shadow-lg py-6 px-6 flex flex-col gap-4 border-t border-gray-100">
           {navLinks.map((link) =>
             link.href === "/about" ? (
               <div key={link.href}>
@@ -341,7 +348,7 @@ export default function Navbar({
                     {aboutSections.map((section) => (
                       <Link
                         key={section.href}
-                        href={section.href}
+                        href={localHref(section.href)}
                         onClick={() => setMobileOpen(false)}
                         className="block text-sm text-gray-600 hover:text-[#0B7B63] py-1.5 transition-colors"
                       >
@@ -354,7 +361,7 @@ export default function Navbar({
             ) : (
               <Link
                 key={link.href}
-                href={link.href}
+                href={localHref(link.href)}
                 onClick={() => setMobileOpen(false)}
                 className={`font-medium transition-colors ${
                   isActiveLink(link.href)
@@ -371,7 +378,7 @@ export default function Navbar({
             {isLoggedIn ? (
               <>
                 <Link
-                  href={dashboardHref}
+                  href={localHref(dashboardHref)}
                   onClick={() => setMobileOpen(false)}
                   className="bg-[#1DB1DB] text-white font-semibold px-5 py-3 rounded-full text-center"
                 >
@@ -390,14 +397,14 @@ export default function Navbar({
             ) : (
               <>
                 <Link
-                  href="/login"
+                  href={localHref("/login")}
                   onClick={() => setMobileOpen(false)}
                   className="border border-gray-200 text-gray-700 font-semibold px-5 py-3 rounded-full text-center"
                 >
                   {t("nav.signIn")}
                 </Link>
                 <Link
-                  href="/register"
+                  href={localHref("/register")}
                   onClick={() => setMobileOpen(false)}
                   className="bg-[#1DB1DB] text-white font-semibold px-5 py-3 rounded-full text-center"
                 >

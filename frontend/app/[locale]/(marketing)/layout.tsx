@@ -1,3 +1,4 @@
+import "../../public-design.css";
 import Footer from "@/components/shared/Footer";
 
 export default function MarketingLayout({

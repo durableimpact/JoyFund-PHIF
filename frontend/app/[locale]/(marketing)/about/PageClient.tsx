@@ -1,1064 +1,230 @@
 "use client";
-import Link from "next/link";
-import Image from "next/image";
-import Navbar from "@/components/shared/Navbar";
-import Reveal from "@/components/shared/Reveal";
-import {
-  Heart,
-  ArrowRight,
-  HeartCrack,
-  CalendarX2,
-  Stethoscope,
-  Wallet,
-  Baby,
-  TrendingDown,
-  Users,
-  Layers,
-  Gem,
-} from "lucide-react";
-import { useI18n } from "@/locales/client";
-import type { LucideIcon } from "lucide-react";
 
-const TEAL = "#0B7B63";
-const TEAL_LIGHT = "#2DD9B5";
+import Image from "next/image";
+import { ArrowRight, Heart, HeartCrack, CalendarX2, Stethoscope, Wallet, Baby, TrendingDown, Users, Layers, Gem } from "lucide-react";
+import { useI18n, useCurrentLocale } from "@/locales/client";
+import type en from "@/locales/en";
+import { PublicPage, Container, Section, SectionHeading, SectionNav, EditorialImage, EditorialSplit, ActionLink, CallToAction } from "@/components/public-design/Layout";
+
+type AboutKey = Extract<keyof typeof en, `about.${string}`>;
 
 const partners = [
-  {
-    name: "Durable Impact",
-    img: "https://durableimpact.org/assets/durable-impact-logo-removebg-preview.jpg",
-  },
-  {
-    name: "Campay",
-    img: "https://campay.net/static/v2/custom_assets/images/images/logo.png",
-  },
-  {
-    name: "Partner Hospitals",
-    img: "/assets/images/partner-hosptital-removebg-preview.png",
-  },
+  { name: "Durable Impact", img: "https://durableimpact.org/assets/durable-impact-logo-removebg-preview.jpg" },
+  { name: "Campay", img: "https://campay.net/static/v2/custom_assets/images/images/logo.png" },
+  { name: "Partner Hospitals", img: "/assets/images/partner-hosptital-removebg-preview.png" },
 ];
 
 export default function AboutPage() {
   const t = useI18n();
-
-  const maternalStats: {
-    icon: LucideIcon;
-    value: string;
-    label: string;
-    source: string;
-  }[] = [
-    {
-      icon: HeartCrack,
-      value: t("about.stat1Value"),
-      label: t("about.stat1Label"),
-      source: t("about.statSourceRmncah"),
-    },
-    {
-      icon: CalendarX2,
-      value: t("about.stat2Value"),
-      label: t("about.stat2Label"),
-      source: t("about.statSourceRmncah"),
-    },
-    {
-      icon: Stethoscope,
-      value: t("about.stat3Value"),
-      label: t("about.stat3Label"),
-      source: t("about.statSourceRmncah"),
-    },
-    {
-      icon: Wallet,
-      value: t("about.stat4Value"),
-      label: t("about.stat4Label"),
-      source: t("about.statSourceNha"),
-    },
+  const locale = useCurrentLocale();
+  const paragraphs = (...keys: AboutKey[]) => keys.map((key) => <p key={key}>{t(key)}</p>);
+  const navigation = [
+    { id: "our-story", title: t("nav.aboutMenu1") },
+    { id: "why-joyfund-matters", title: t("nav.aboutMenu2") },
+    { id: "why-we-evolved", title: t("nav.aboutMenu3") },
+    { id: "our-philosophy", title: t("nav.aboutMenu4") },
+    { id: "our-approach", title: t("nav.aboutMenu5") },
+    { id: "who-we-are", title: t("nav.aboutMenu6") },
+    { id: "our-vision", title: t("nav.aboutVision") },
   ];
-  const newbornStats: { icon: LucideIcon; value: string; label: string }[] = [
-    {
-      icon: Baby,
-      value: t("about.stat5Value"),
-      label: t("about.stat5Label"),
-    },
-    {
-      icon: TrendingDown,
-      value: t("about.stat6Value"),
-      label: t("about.stat6Label"),
-    },
+  const maternalStats = [
+    { Icon: HeartCrack, value: t("about.stat1Value"), label: t("about.stat1Label"), source: t("about.statSourceRmncah") },
+    { Icon: CalendarX2, value: t("about.stat2Value"), label: t("about.stat2Label"), source: t("about.statSourceRmncah") },
+    { Icon: Stethoscope, value: t("about.stat3Value"), label: t("about.stat3Label"), source: t("about.statSourceRmncah") },
+    { Icon: Wallet, value: t("about.stat4Value"), label: t("about.stat4Label"), source: t("about.statSourceNha") },
   ];
-
+  const newbornStats = [
+    { Icon: Baby, value: t("about.stat5Value"), label: t("about.stat5Label") },
+    { Icon: TrendingDown, value: t("about.stat6Value"), label: t("about.stat6Label") },
+  ];
   const evolution = [
     { then: t("about.evolvedThen1"), now: t("about.evolvedNow1") },
     { then: t("about.evolvedThen2"), now: t("about.evolvedNow2") },
     { then: t("about.evolvedThen3"), now: t("about.evolvedNow3") },
     { then: t("about.evolvedThen4"), now: t("about.evolvedNow4") },
   ];
-
-  const shiftPrinciples: { icon: LucideIcon; title: string; desc: string }[] = [
-    { icon: Users, title: t("about.shift1Title"), desc: t("about.shift1Desc") },
-    { icon: Layers, title: t("about.shift2Title"), desc: t("about.shift2Desc") },
-    { icon: Gem, title: t("about.shift3Title"), desc: t("about.shift3Desc") },
+  const principles = [
+    { Icon: Users, title: t("about.shift1Title"), desc: t("about.shift1Desc") },
+    { Icon: Layers, title: t("about.shift2Title"), desc: t("about.shift2Desc") },
+    { Icon: Gem, title: t("about.shift3Title"), desc: t("about.shift3Desc") },
+  ];
+  const approaches = [
+    { title: t("about.approach1Title"), desc: t("about.approach1Desc") },
+    { title: t("about.approach2Title"), desc: t("about.approach2Desc") },
+    { title: t("about.approach3Title"), desc: t("about.approach3Desc") },
+    { title: t("about.approach4Title"), desc: t("about.approach4Desc") },
+    { title: t("about.approach5Title"), desc: t("about.approach5Desc") },
+    { title: t("about.approach6Title"), desc: t("about.approach6Desc") },
   ];
 
   return (
-    <div className="jf-editorial min-h-screen bg-white">
-      {/* ════════════════════════════════════════════════════════════════
-          HERO - redesigned to match the reference layout:
-          full-bleed photo, dark-left gradient, left-aligned copy block,
-          curved white base, small "Durable Impact initiative" tag.
-          ════════════════════════════════════════════════════════════════ */}
-      <section className="jf-editorial-hero jf-about-hero relative h-[620px] sm:h-[680px] lg:h-[720px] flex flex-col overflow-hidden text-left">
-        <Image
-          src="/assets/images/about-us-joyfund-image.jpeg"
-          alt="JoyFund team - local giving organised for maternal and newborn health"
-          fill
-          priority
-          className="object-cover"
-        />
-
-        {/* Left-to-right dark gradient so the copy block sits on a readable base */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(100deg, rgba(4,10,9,0.96) 0%, rgba(4,10,9,0.9) 22%, rgba(4,10,9,0.6) 42%, rgba(4,10,9,0.18) 62%, rgba(4,10,9,0) 78%)",
-          }}
-        />
-        {/* Subtle bottom vignette */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to top, rgba(4,10,9,0.55) 0%, rgba(4,10,9,0) 32%)",
-          }}
-        />
-
-        <Navbar transparent />
-
-        <div className="jf-about-hero-content relative z-10 flex-1 flex items-center px-6 sm:px-12 lg:px-20 pb-16">
-          <Reveal>
-            <div className="max-w-xl">
-              <p
-                className="text-xs font-black uppercase tracking-[0.28em] mb-3"
-                style={{ color: TEAL_LIGHT }}
-              >
-                {t("about.heroKicker")}
-              </p>
-              <div
-                className="w-10 h-[3px] rounded-full mb-6"
-                style={{ background: TEAL_LIGHT }}
-              />
-
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-black text-white leading-[1.05] mb-6 drop-shadow-md">
-                {t("about.heroTitleLine1")}
-                <br />
-                {t("about.heroTitleLine2")}
-              </h1>
-
-              <p className="text-white/85 text-sm sm:text-base leading-relaxed max-w-md mb-8">
-                {t("about.heroDesc")}
-              </p>
-
-              <div className="w-full max-w-sm h-px bg-white/25 mb-6" />
-
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 bg-white flex items-center justify-center">
-                  <Image
-                    src="https://durableimpact.org/assets/durable-impact-logo-removebg-preview.jpg"
-                    alt="Durable Impact"
-                    width={36}
-                    height={36}
-                    className="object-contain"
-                  />
-                </div>
-                <p className="text-white text-sm font-semibold leading-snug max-w-[220px]">
-                  {t("about.heroTagline")}
-                </p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-
-        {/* Curved white base + thin teal seam, matching the reference design */}
-        <div className="absolute bottom-0 left-0 w-full leading-[0] pointer-events-none">
-          <svg
-            viewBox="0 0 1440 120"
-            className="w-full h-[50px] sm:h-[80px]"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M0,55 C280,115 480,10 760,50 C1040,90 1220,25 1440,65 L1440,120 L0,120 Z"
-              fill="white"
-            />
-            <path
-              d="M0,55 C280,115 480,10 760,50 C1040,90 1220,25 1440,65"
-              fill="none"
-              stroke={TEAL}
-              strokeWidth="2.5"
-              opacity="0.55"
-            />
-          </svg>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════
-          01 - OUR STORY
-          ════════════════════════════════════════════════════════════════ */}
-      <section id="our-story" className="py-20 px-4">
-        <div className="max-w-5xl mx-auto">
-          <Reveal>
-            <div className="text-center mb-12">
-              <p
-                className="text-xs font-black uppercase tracking-[0.25em] mb-3"
-                style={{ color: TEAL }}
-              >
-                {t("about.storyKicker")}
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1A1A2E]">
-                {t("about.storyTitle")}
-              </h2>
-            </div>
-          </Reveal>
-
-          <div className="grid md:grid-cols-2 gap-10 items-start">
-            {/* Story photo - left */}
-            <Reveal>
-              <div className="rounded-3xl overflow-hidden relative h-80 sm:h-[480px]">
-                <Image
-                  src="/assets/images/about-us-our-story-pic.jpg"
-                  alt="JoyFund founder presenting the JoyFund initiative"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            </Reveal>
-
-            {/* Story text - right (first part, beside the image) */}
-            <div>
-              <Reveal>
-                <p className="font-bold text-[#1A1A2E] mb-4 leading-relaxed">
-                  {t("about.storyLead")}
-                </p>
-              </Reveal>
-              <Reveal delay={70}>
-                <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                  {t("about.storyP1")}
-                </p>
-              </Reveal>
-              <Reveal delay={70}>
-                <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                  {t("about.storyP2")}
-                </p>
-              </Reveal>
+    <PublicPage className="jf-about-page">
+      <section className="jf-about-intro jf-tone-warm">
+        <Container className="jf-about-intro-grid">
+          <div>
+            <p className="jf-eyebrow"><span className="jf-eyebrow-dot" />{t("about.heroKicker")}</p>
+            <h1>{t("about.heroTitleLine1")} <span>{t("about.heroTitleLine2")}</span></h1>
+            <p className="jf-lead">{t("about.heroDesc")}</p>
+            <div className="jf-byline">
+              <Image src="https://durableimpact.org/assets/durable-impact-logo-removebg-preview.jpg" alt="Durable Impact" width={40} height={40} />
+              <p>{t("about.heroTagline")}</p>
             </div>
           </div>
+          <EditorialImage src="/assets/images/about-us-joyfund-image.jpeg" alt="JoyFund team - local giving organised for maternal and newborn health" className="jf-about-hero-photo" priority />
+        </Container>
+      </section>
+      <SectionNav links={navigation} label={locale === "fr" ? "Sections À propos" : "About sections"} />
 
-          {/* Story text - continues full width below the image */}
-          <div className="max-w-3xl mx-auto mt-10">
-            <Reveal delay={70}>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.storyP3")}
-              </p>
-            </Reveal>
-            <Reveal delay={70}>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.storyP4")}
-              </p>
-            </Reveal>
+      <Section id="our-story">
+        <SectionHeading eyebrow={t("about.storyKicker")} title={t("about.storyTitle")} />
+        <EditorialSplit image={<EditorialImage src="/assets/images/about-us-our-story-pic.jpg" alt="JoyFund founder presenting the JoyFund initiative" />}>
+          <p className="jf-strong-lead">{t("about.storyLead")}</p>
+          {paragraphs("about.storyP1", "about.storyP2", "about.storyP3", "about.storyP4")}
+        </EditorialSplit>
+        <div className="jf-prose jf-reading">
+          <blockquote className="jf-pullquote"><p>{t("about.storyQuoteLead")}</p><strong>“{t("about.storyQuote")}”</strong></blockquote>
+          {paragraphs("about.storyP5", "about.storyP6", "about.storyP7", "about.storyP8")}
+        </div>
+      </Section>
 
-            <Reveal delay={90}>
-              <div className="my-8 py-8 px-6 sm:px-8 rounded-3xl" style={{ background: "#F2F8F8" }}>
-                <p className="text-gray-500 italic leading-relaxed mb-3">
-                  {t("about.storyQuoteLead")}
-                </p>
-                <p className="text-xl sm:text-2xl font-black leading-snug" style={{ color: TEAL }}>
-                  &ldquo;{t("about.storyQuote")}&rdquo;
-                </p>
-              </div>
-            </Reveal>
+      <Section id="why-joyfund-matters" tone="soft">
+        <div className="jf-why-matters-intro">
+          <div>
+            <SectionHeading eyebrow={t("about.mattersKicker")} title={t("about.mattersTitle")} description={t("about.mattersLead")} />
+            <p className="jf-lead">{t("about.mattersBody")}</p>
+          </div>
+          <Image src="/assets/images/about-why-joyfund-matters.png" width={1264} height={842} sizes="(max-width: 767px) 80vw, 40vw" alt="" />
+        </div>
+        <h3 className="jf-subheading">{t("about.mattersNumbersTitle")}</h3>
+        <dl className="jf-maternal-metrics">
+          {maternalStats.map(({ Icon, value, label, source }) => (
+            <div key={label}><dt><Icon size={26} aria-hidden />{label}</dt><dd>{value}</dd><dd className="jf-metric-source">{source}</dd></div>
+          ))}
+        </dl>
+        <div className="jf-newborn-band">
+          <h3>{t("about.newbornTitle")}</h3>
+          <dl>
+            {newbornStats.map(({ Icon, value, label }) => <div key={label}><dt><Icon size={25} aria-hidden />{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+        </div>
+        <div className="jf-prose jf-reading">
+          <p className="jf-strong-lead">{t("about.mattersClosingLead")}</p>
+          {paragraphs("about.mattersClosingText")}
+        </div>
+      </Section>
 
-            <Reveal delay={70}>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.storyP5")}
-              </p>
-            </Reveal>
-            <Reveal delay={70}>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.storyP6")}
-              </p>
-            </Reveal>
-            <Reveal delay={70}>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.storyP7")}
-              </p>
-            </Reveal>
-            <Reveal delay={70}>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                {t("about.storyP8")}
-              </p>
-            </Reveal>
+      <Section id="why-we-evolved">
+        <SectionHeading eyebrow={t("about.evolvedKicker")} title={t("about.evolvedTitle")} />
+        <EditorialSplit reverse image={<EditorialImage src="/assets/images/why-we-evolved-pic.jpg" alt="Your Joy Saves Lives - JoyFund community moment" />}>
+          {paragraphs("about.evolvedP1")}
+          <p className="jf-strong-lead">{t("about.evolvedP1End")}</p>
+          {paragraphs("about.evolvedP2")}
+          <blockquote className="jf-pullquote"><strong>{t("about.evolvedHighlight")}</strong></blockquote>
+        </EditorialSplit>
+        <div className="jf-prose jf-reading">
+          {paragraphs("about.evolvedP3", "about.evolvedP4", "about.evolvedP5")}
+          <p className="jf-strong-lead">{t("about.evolvedP5End")}</p>
+        </div>
+        <div id="how-joyfund-is-evolving" className="jf-evolution">
+          <h3 className="jf-subheading">{t("about.evolvedHead")}</h3>
+          <div className="jf-comparison">
+            <div><h4>{t("about.thenLabel")}</h4><ul>{evolution.map((item) => <li key={item.then}>{item.then}</li>)}</ul></div>
+            <div><h4>{t("about.nowLabel")}</h4><ul>{evolution.map((item) => <li key={item.now}>{item.now}</li>)}</ul></div>
+          </div>
+          <div className="jf-prose jf-reading">
+            <p className="jf-strong-lead">{t("about.evolvedPrinciple")}</p>
+            {paragraphs("about.evolvedClosing")}
+            <ActionLink href="/resources" variant="secondary">{t("about.evolvedReadMore")} <ArrowRight size={18} aria-hidden /></ActionLink>
           </div>
         </div>
-      </section>
+      </Section>
 
-      {/* ════════════════════════════════════════════════════════════════
-          02 - WHY JOYFUND MATTERS (the numbers)
-          ════════════════════════════════════════════════════════════════ */}
-      <section id="why-joyfund-matters" className="relative overflow-hidden py-20 px-4 bg-[#F3F9F9]">
-        {/* Decorative background image - right side */}
-        <div aria-hidden className="absolute right-0 top-2 sm:top-4 md:top-8 w-[92vw] sm:w-3/4 md:w-3/5 lg:w-2/3 max-w-3xl pointer-events-none translate-x-[16%]">
-          <Image
-            src="/assets/images/about-why-joyfund-matters.png"
-            alt=""
-            width={1264}
-            height={842}
-            sizes="(min-width: 1024px) 66vw, (min-width: 640px) 75vw, 92vw"
-            className="w-full h-auto"
-          />
+      <Section id="our-philosophy" tone="warm">
+        <SectionHeading eyebrow={t("about.philosophyKicker")} title={t("about.philosophyTitle")} />
+        <div className="jf-prose jf-reading jf-reading-start">
+          {paragraphs("about.philosophyP1", "about.philosophyP2", "about.philosophyP3")}
+          <blockquote className="jf-pullquote"><strong>{t("about.philosophyQuote")}</strong></blockquote>
+          {paragraphs("about.philosophyP4", "about.philosophyP5", "about.philosophyP6")}
+          <h3>{t("about.evidenceKicker")}</h3>
+          {paragraphs("about.evidenceP1", "about.evidenceP2")}
         </div>
-        <div className="relative max-w-5xl mx-auto">
-          <Reveal>
-            <div className="text-center mb-12">
-              <p
-                className="text-xs font-black uppercase tracking-[0.25em] mb-3"
-                style={{ color: TEAL }}
-              >
-                {t("about.mattersKicker")}
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1A1A2E] max-w-3xl mx-auto leading-snug">
-                {t("about.mattersTitle")}
-              </h2>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mt-5">
-                {t("about.mattersLead")}
-              </p>
-              <p className="text-gray-500 text-sm leading-relaxed max-w-2xl mx-auto mt-3">
-                {t("about.mattersBody")}
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <p className="text-center font-bold text-[#1A1A2E] mb-8">
-              {t("about.mattersNumbersTitle")}
-            </p>
-          </Reveal>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {maternalStats.map((s, i) => (
-              <Reveal key={s.label} delay={i * 80}>
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#0B7B63]/10 flex flex-col items-center text-center">
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ background: "rgba(11,123,99,0.10)" }}>
-                    <s.icon size={24} style={{ color: TEAL }} />
-                  </div>
-                  <div className="text-4xl font-black leading-none" style={{ color: TEAL }}>
-                    {s.value}
-                  </div>
-                  <div className="text-[0.82rem] font-semibold text-[#1A1A2E] mt-3 leading-snug">
-                    {s.label}
-                  </div>
-                  <div className="text-[0.65rem] text-gray-400 mt-3">{s.source}</div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          {/* Newborn consequences - teal band */}
-          <Reveal delay={60}>
-            <div className="mt-12 rounded-3xl px-6 py-12 sm:px-12 text-center" style={{ background: TEAL }}>
-              <h3 className="text-xs font-bold uppercase tracking-[0.25em] text-white/80 mb-8">
-                {t("about.newbornTitle")}
-              </h3>
-              <div className="grid sm:grid-cols-2 gap-5 max-w-2xl mx-auto">
-                {newbornStats.map((s, i) => (
-                  <Reveal key={s.label} delay={i * 90}>
-                    <div className="bg-white rounded-2xl p-6 flex items-center gap-5 text-left">
-                      <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(11,123,99,0.10)" }}>
-                        <s.icon size={24} style={{ color: TEAL }} />
-                      </div>
-                      <div>
-                        <div className="text-4xl font-black leading-none" style={{ color: TEAL }}>
-                          {s.value}
-                        </div>
-                        <div className="text-sm font-semibold text-[#1A1A2E] mt-2 leading-snug">
-                          {s.label}
-                        </div>
-                      </div>
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <div className="mt-14 text-center">
-              <p className="font-bold text-[#1A1A2E] text-lg leading-snug">
-                {t("about.mattersClosingLead")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mt-3">
-                {t("about.mattersClosingText")}
-              </p>
-            </div>
-          </Reveal>
+        <EditorialImage src="/assets/images/joyfund-philosophy.jpeg" alt="JoyFund Health Financing Model - local philanthropy within a shared health-financing ecosystem" className="jf-diagram" />
+        <div className="jf-prose jf-reading">
+          <blockquote className="jf-pullquote"><strong>“{t("about.evidenceQuestion")}”</strong><p>{t("about.evidenceP3")}</p></blockquote>
+          <h3>{t("about.shiftKicker")}</h3>
+          {paragraphs("about.shiftIntro")}
         </div>
-      </section>
+        <ul className="jf-feature-list jf-principles">
+          {principles.map(({ Icon, title, desc }) => <li key={title}><span className="jf-feature-icon"><Icon size={26} aria-hidden /></span><div><h4>{title}</h4><p>{desc}</p></div></li>)}
+        </ul>
+        <EditorialImage src="/assets/images/joyfund-philosophy-1.jpeg" alt="Three #ShiftThePower principles that shape JoyFund" className="jf-diagram" />
+        <div className="jf-prose jf-reading">
+          <blockquote className="jf-pullquote"><strong>{t("about.shiftClosing1")}<br />{t("about.shiftClosing2")}<br />{t("about.shiftClosing3")}</strong></blockquote>
+          {paragraphs("about.shiftTranslate")}
+          <h3>{t("about.financingKicker")}</h3>
+          {paragraphs("about.financingP1", "about.financingP2")}
+          <div className="jf-responsibility"><h3>{t("about.responsibilityTitle")}</h3>{paragraphs("about.responsibilityP1", "about.responsibilityP2")}</div>
+          <h3>{t("about.researchKicker")}</h3>
+          {paragraphs("about.researchP1")}
+          <p className="jf-strong-lead">{t("about.researchClosing")}</p>
+        </div>
+      </Section>
 
-      {/* ════════════════════════════════════════════════════════════════
-          03 - WHY WE EVOLVED
-          ════════════════════════════════════════════════════════════════ */}
-      <section id="why-we-evolved" className="py-20 px-4 bg-white">
-        <div className="max-w-5xl mx-auto">
-          <Reveal>
-            <div className="text-center mb-12">
-              <p
-                className="text-xs font-black uppercase tracking-[0.25em] mb-3"
-                style={{ color: TEAL }}
-              >
-                {t("about.evolvedKicker")}
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1A1A2E] max-w-2xl mx-auto leading-snug">
-                {t("about.evolvedTitle")}
-              </h2>
-            </div>
-          </Reveal>
+      <Section id="our-approach">
+        <SectionHeading eyebrow={t("about.approachKicker")} title={t("about.approachTitle")} description={t("about.approachLead")} />
+        <div className="jf-prose jf-reading jf-reading-start">
+          <h3>{t("about.approachIntroTitle")}</h3>
+          {paragraphs("about.approachIntroP1", "about.approachIntroP2", "about.approachIntroP3")}
+        </div>
+        <ol className="jf-process-grid jf-approaches">
+          {approaches.map(({ title, desc }, i) => <li key={title}><span className="jf-sequence-number" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><div><h3>{title}</h3><p>{desc}</p></div></li>)}
+        </ol>
+        <div className="jf-prose jf-reading">
+          <h3>{t("about.cycleTitle")}</h3>
+          {paragraphs("about.cycleIntro")}
+        </div>
+        <EditorialImage src="/assets/images/our-approach-pic.jpeg" alt="The JoyFund Cycle - from celebration to care and back to community" className="jf-diagram jf-cycle-image" />
+        <div className="jf-prose jf-reading">
+          <blockquote className="jf-pullquote"><strong>{t("about.cycleLogic")}</strong></blockquote>
+          <h3>{t("about.cycleDifferentTitle")}</h3>
+          {paragraphs("about.cycleDifferentP1", "about.cycleDifferentP2")}
+        </div>
+      </Section>
 
-          <div className="grid md:grid-cols-2 gap-10 items-start">
-            {/* Why we evolved photo - left */}
-            <Reveal>
-              <div className="rounded-3xl overflow-hidden relative h-80 sm:h-[480px]">
-                <Image
-                  src="/assets/images/why-we-evolved-pic.jpg"
-                  alt="Your Joy Saves Lives - JoyFund community moment"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            </Reveal>
-
-            {/* Why we evolved text - right (first part, beside the image) */}
-            <div>
-              <Reveal>
-                <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-3">
-                  {t("about.evolvedP1")}
-                </p>
-              </Reveal>
-              <Reveal delay={60}>
-                <p className="font-bold text-[#1A1A2E] mb-4">{t("about.evolvedP1End")}</p>
-              </Reveal>
-              <Reveal delay={60}>
-                <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-6">
-                  {t("about.evolvedP2")}
-                </p>
-              </Reveal>
-              <Reveal delay={70}>
-              <div
-                className="mb-8 rounded-r-3xl border-l-4 bg-[#F3F9F9] px-6 sm:px-8 py-6"
-                style={{ borderColor: TEAL }}
-              >
-                <p className="text-xl sm:text-2xl font-black text-[#1A1A2E] leading-snug">
-                  {t("about.evolvedHighlight")}
-                </p>
-              </div>
-            </Reveal>
-            </div>
-          </div>
-
-          {/* Why we evolved text - continues full width below the image */}
-          <div className="max-w-3xl mx-auto mt-10">
-
-            <Reveal delay={60}>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.evolvedP3")}
-              </p>
-            </Reveal>
-            <Reveal delay={60}>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-6">
-                {t("about.evolvedP4")}
-              </p>
-            </Reveal>
-
-            <Reveal delay={60}>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-3">
-                {t("about.evolvedP5")}
-              </p>
-            </Reveal>
-            <Reveal delay={60}>
-              <p className="font-bold text-[#1A1A2E]">{t("about.evolvedP5End")}</p>
-            </Reveal>
+      <Section id="who-we-are" tone="soft">
+        <SectionHeading eyebrow={t("about.whoKicker")} title={t("about.whoTitle")} />
+        <div className="jf-prose jf-reading jf-reading-start">
+          {paragraphs("about.whoP1", "about.whoP2", "about.whoP3")}
+          <div className="jf-built-by">
+            <div className="jf-byline"><Image src="https://durableimpact.org/assets/durable-impact-logo-removebg-preview.jpg" alt="Durable Impact" width={48} height={48} /><h3>{t("about.builtByTitle")}</h3></div>
+            {paragraphs("about.builtByP1", "about.builtByP2", "about.builtByP3")}
           </div>
         </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════
-           HOW JOYFUND IS EVOLVING (separate section)
-          ════════════════════════════════════════════════════════════════ */}
-      <section id="how-joyfund-is-evolving" className="py-20 px-4 bg-[#F9FAFB]">
-        <div className="max-w-4xl mx-auto">
-          {/* Then / Now */}
-          <Reveal>
-            <h3 className="text-xl sm:text-2xl font-black text-[#1A1A2E] text-center mb-8">
-              {t("about.evolvedHead")}
-            </h3>
-          </Reveal>
-          <Reveal delay={90}>
-            <div className="grid md:grid-cols-2 gap-0 rounded-3xl overflow-hidden shadow-sm border border-gray-100">
-              <div className="bg-[#F4F8FB] px-6 sm:px-8 py-8">
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-gray-400 mb-6">
-                  {t("about.thenLabel")}
-                </p>
-                <ul className="space-y-5">
-                  {evolution.map((e) => (
-                    <li key={e.then} className="flex items-start gap-3 text-gray-600 text-sm sm:text-base leading-snug">
-                      <span className="w-2 h-2 rounded-full mt-1.5 bg-gray-300 flex-shrink-0" />
-                      {e.then}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="px-6 sm:px-8 py-8" style={{ background: TEAL }}>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-white/80 mb-6">
-                  {t("about.nowLabel")}
-                </p>
-                <ul className="space-y-5">
-                  {evolution.map((e) => (
-                    <li key={e.now} className="flex items-start gap-3 text-white text-sm sm:text-base leading-snug font-medium">
-                      <span className="w-2 h-2 rounded-full mt-1.5 bg-white flex-shrink-0" />
-                      {e.now}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={100}>
-            <div className="mt-12 text-center">
-              <p className="text-lg sm:text-xl font-black text-[#1A1A2E] leading-snug">
-                {t("about.evolvedPrinciple")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mt-4">
-                {t("about.evolvedClosing")}
-              </p>
-              <Link
-                href="/resources"
-                className="inline-flex items-center gap-2 mt-8 font-bold text-sm hover:opacity-80 transition-all"
-                style={{ color: TEAL }}
-              >
-                {t("about.evolvedReadMore")} <ArrowRight size={16} />
-              </Link>
-            </div>
-          </Reveal>
+        <div id="our-vision" className="jf-vision">
+          <p className="jf-eyebrow">{t("about.visionLabel")}</p>
+          <h2>{t("about.visionTitle")}</h2>
+          <div className="jf-prose">{paragraphs("about.visionText")}<p className="jf-strong-lead">{t("about.visionAmbition")}</p></div>
         </div>
-      </section>
+      </Section>
 
-      {/* ════════════════════════════════════════════════════════════════
-          04 - OUR PHILOSOPHY - FROM RESEARCH TO PRACTICE
-          ════════════════════════════════════════════════════════════════ */}
-      <section id="our-philosophy" className="py-20 px-4" style={{ background: "#F3F9F9" }}>
-        <div className="max-w-4xl mx-auto">
-          <Reveal>
-            <div className="text-center mb-12">
-              <p
-                className="text-xs font-black uppercase tracking-[0.25em] mb-3"
-                style={{ color: TEAL }}
-              >
-                {t("about.philosophyKicker")}
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1A1A2E] max-w-3xl mx-auto leading-snug">
-                {t("about.philosophyTitle")}
-              </h2>
-            </div>
-          </Reveal>
+      <Section className="jf-partner-section">
+        <SectionHeading title={t("about.ourPartners")} />
+        <ul className="jf-partner-strip">
+          {partners.map((partner) => <li key={partner.name}><Image src={partner.img} alt={partner.name} width={128} height={64} /><span>{partner.name}</span></li>)}
+        </ul>
+      </Section>
 
-          <Reveal>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-              {t("about.philosophyP1")}
-            </p>
-          </Reveal>
-          <Reveal delay={70}>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-              {t("about.philosophyP2")}
-            </p>
-          </Reveal>
-          <Reveal delay={70}>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-              {t("about.philosophyP3")}
-            </p>
-          </Reveal>
-
-          <Reveal delay={90}>
-            <div className="my-10 rounded-r-3xl border-l-4 bg-white px-6 sm:px-8 py-6 shadow-sm" style={{ borderColor: TEAL }}>
-              <p className="text-xl sm:text-2xl font-black text-[#1A1A2E] leading-snug">
-                {t("about.philosophyQuote")}
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={70}>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-              {t("about.philosophyP4")}
-            </p>
-          </Reveal>
-          <Reveal delay={70}>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-              {t("about.philosophyP5")}
-            </p>
-          </Reveal>
-          <Reveal delay={70}>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-              {t("about.philosophyP6")}
-            </p>
-          </Reveal>
-
-          {/* --- From Evidence to a Question --- */}
-          <Reveal delay={80}>
-            <div className="mt-16 mb-8">
-              <p className="text-xs font-black uppercase tracking-[0.22em] mb-3" style={{ color: TEAL }}>
-                {t("about.evidenceKicker")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.evidenceP1")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.evidenceP2")}
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <div className="my-10 rounded-3xl overflow-hidden relative h-64 sm:h-80 bg-white shadow-sm">
-              <Image
-                src="/assets/images/joyfund-philosophy.jpeg"
-                alt="JoyFund Health Financing Model - local philanthropy within a shared health-financing ecosystem"
-                fill
-                className="object-contain p-2"
-              />
-            </div>
-          </Reveal>
-
-          <Reveal delay={70}>
-            <div className="text-center my-10 py-8 px-6 rounded-2xl bg-white shadow-sm">
-              <p className="text-xl sm:text-2xl font-black leading-snug" style={{ color: TEAL }}>
-                &ldquo;{t("about.evidenceQuestion")}&rdquo;
-              </p>
-              <p className="text-gray-500 text-sm mt-3">{t("about.evidenceP3")}</p>
-            </div>
-          </Reveal>
-
-          {/* --- Putting #ShiftThePower into Practice --- */}
-          <Reveal delay={80}>
-            <div className="mt-16 text-center mb-4">
-              <p className="text-xs font-black uppercase tracking-[0.22em] mb-3" style={{ color: TEAL }}>
-                {t("about.shiftKicker")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
-                {t("about.shiftIntro")}
-              </p>
-            </div>
-          </Reveal>
-
-          <div className="grid sm:grid-cols-3 gap-5 my-10">
-            {shiftPrinciples.map((p, i) => (
-              <Reveal key={p.title} delay={i * 90}>
-                <div className="bg-white rounded-2xl p-6 shadow-sm h-full">
-                  <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4" style={{ background: "rgba(11,123,99,0.10)" }}>
-                    <p.icon size={22} style={{ color: TEAL }} />
-                  </div>
-                  <h4 className="font-black text-[#1A1A2E] mb-2">{p.title}</h4>
-                  <p className="text-gray-600 text-sm leading-relaxed">{p.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal delay={80}>
-            <div className="my-10 rounded-3xl overflow-hidden relative h-64 sm:h-80 bg-white shadow-sm">
-              <Image
-                src="/assets/images/joyfund-philosophy-1.jpeg"
-                alt="Three #ShiftThePower principles that shape JoyFund"
-                fill
-                className="object-contain p-2"
-              />
-            </div>
-          </Reveal>
-
-          <Reveal delay={70}>
-            <div className="text-center space-y-1 my-10">
-              <p className="font-bold text-[#1A1A2E]">{t("about.shiftClosing1")}</p>
-              <p className="font-bold text-[#1A1A2E]">{t("about.shiftClosing2")}</p>
-              <p className="font-bold text-[#1A1A2E]">{t("about.shiftClosing3")}</p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={70}>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-              {t("about.shiftTranslate")}
-            </p>
-          </Reveal>
-
-          {/* --- Why Local Financing Matters Now --- */}
-          <Reveal delay={80}>
-            <div className="mt-16">
-              <p className="text-xs font-black uppercase tracking-[0.22em] mb-3" style={{ color: TEAL }}>
-                {t("about.financingKicker")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.financingP1")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                {t("about.financingP2")}
-              </p>
-            </div>
-          </Reveal>
-
-          {/* --- Shifting Power Does Not Mean Shifting Responsibility --- */}
-          <Reveal delay={80}>
-            <div className="mt-14 rounded-3xl px-6 sm:px-10 py-10" style={{ background: TEAL }}>
-              <h4 className="text-lg sm:text-xl font-black text-white mb-4 leading-snug">
-                {t("about.responsibilityTitle")}
-              </h4>
-              <p className="text-white/85 text-sm leading-relaxed mb-4">
-                {t("about.responsibilityP1")}
-              </p>
-              <p className="text-white/85 text-sm leading-relaxed">
-                {t("about.responsibilityP2")}
-              </p>
-            </div>
-          </Reveal>
-
-          {/* --- Research Gave the Question --- */}
-          <Reveal delay={80}>
-            <div className="mt-14 text-center">
-              <p className="text-xs font-black uppercase tracking-[0.22em] mb-3" style={{ color: TEAL }}>
-                {t("about.researchKicker")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mb-4">
-                {t("about.researchP1")}
-              </p>
-              <p className="font-bold text-[#1A1A2E] max-w-2xl mx-auto">
-                {t("about.researchClosing")}
-              </p>
-            </div>
-          </Reveal>
+      <Section tone="warm" className="jf-about-actions">
+        <div className="jf-about-action-grid">
+          <article><EditorialImage src="/assets/images/hero-img_-removebg-preview.png" alt="Community members supporting maternal and newborn care through JoyFund" /><div><h3>{t("about.discoverTitle1")} {t("about.discoverTitle2")}</h3><ActionLink href="/explore" variant="secondary">{t("about.discoverButton")} <ArrowRight size={17} aria-hidden /></ActionLink></div></article>
+          <article><EditorialImage src="https://images.unsplash.com/photo-1584515933487-779824d29309?w=1200&auto=format&fit=crop" alt="A celebration turned into support for a mother and newborn" /><div><h3>{t("about.createTitle1")} {t("about.createTitle2")}</h3><ActionLink href="/dashboard/donor/campaigns/create">{t("about.createButton")} <Heart size={17} aria-hidden /></ActionLink></div></article>
         </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════
-          05 - OUR APPROACH
-          ════════════════════════════════════════════════════════════════ */}
-      <section id="our-approach" className="py-20 px-4 bg-white">
-        <div className="max-w-5xl mx-auto">
-          <Reveal>
-            <div className="text-center mb-12">
-              <p
-                className="text-xs font-black uppercase tracking-[0.25em] mb-3"
-                style={{ color: TEAL }}
-              >
-                {t("about.approachKicker")}
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1A1A2E] max-w-3xl mx-auto leading-snug">
-                {t("about.approachTitle")}
-              </h2>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mt-5">
-                {t("about.approachLead")}
-              </p>
-            </div>
-          </Reveal>
-
-          {/* Intro from doc: From Local Giving to Continuity of Care */}
-          <Reveal delay={60}>
-            <div className="max-w-3xl mx-auto text-center mb-12">
-              <h3 className="text-xl sm:text-2xl font-black text-[#1A1A2E] mb-4">
-                {t("about.approachIntroTitle")}
-              </h3>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.approachIntroP1")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.approachIntroP2")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                {t("about.approachIntroP3")}
-              </p>
-            </div>
-          </Reveal>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { n: "01", title: t("about.approach1Title"), desc: t("about.approach1Desc") },
-              { n: "02", title: t("about.approach2Title"), desc: t("about.approach2Desc") },
-              { n: "03", title: t("about.approach3Title"), desc: t("about.approach3Desc") },
-              { n: "04", title: t("about.approach4Title"), desc: t("about.approach4Desc") },
-              { n: "05", title: t("about.approach5Title"), desc: t("about.approach5Desc") },
-              { n: "06", title: t("about.approach6Title"), desc: t("about.approach6Desc") },
-            ].map((item, i) => (
-              <Reveal key={item.n} delay={i * 80}>
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-                  <div
-                    className="w-9 h-9 rounded-full flex items-center justify-center mb-4 text-sm font-black"
-                    style={{ background: "rgba(11,123,99,0.12)", color: TEAL }}
-                  >
-                    {item.n}
-                  </div>
-                  <h3 className="font-black text-[#1A1A2E] mb-2">{item.title}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{item.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          {/* The JoyFund Cycle - five-stage infographic + supporting copy */}
-          <Reveal delay={80}>
-            <div className="mt-20 text-center">
-              <h3 className="text-xl sm:text-2xl font-black text-[#1A1A2E] mb-4">
-                {t("about.cycleTitle")}
-              </h3>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-3xl mx-auto mb-10">
-                {t("about.cycleIntro")}
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={90}>
-            <div className="rounded-3xl overflow-hidden relative w-full aspect-[3/2] sm:aspect-[16/10] bg-[#F9FAFB] shadow-sm">
-              <Image
-                src="/assets/images/our-approach-pic.jpeg"
-                alt="The JoyFund Cycle - from celebration to care and back to community"
-                fill
-                className="object-contain"
-              />
-            </div>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <div className="mt-10 text-center py-8 px-6 rounded-2xl bg-[#F3F9F9]">
-              <p className="text-lg sm:text-xl font-black leading-snug" style={{ color: TEAL }}>
-                {t("about.cycleLogic")}
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <div className="mt-12 max-w-3xl mx-auto">
-              <h4 className="text-lg sm:text-xl font-black text-[#1A1A2E] mb-4 text-center">
-                {t("about.cycleDifferentTitle")}
-              </h4>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.cycleDifferentP1")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                {t("about.cycleDifferentP2")}
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════
-          06 - WHO WE ARE + OUR VISION
-          ════════════════════════════════════════════════════════════════ */}
-      <section id="who-we-are" className="py-20 px-4" style={{ background: "#F3F9F9" }}>
-        <div className="max-w-4xl mx-auto">
-          <Reveal>
-            <div className="text-center mb-12">
-              <p
-                className="text-xs font-black uppercase tracking-[0.25em] mb-3"
-                style={{ color: TEAL }}
-              >
-                {t("about.whoKicker")}
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1A1A2E] leading-snug">
-                {t("about.whoTitle")}
-              </h2>
-            </div>
-          </Reveal>
-
-          <Reveal>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-              {t("about.whoP1")}
-            </p>
-          </Reveal>
-          <Reveal delay={70}>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-              {t("about.whoP2")}
-            </p>
-          </Reveal>
-          <Reveal delay={70}>
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-              {t("about.whoP3")}
-            </p>
-          </Reveal>
-
-          {/* Built by Durable Impact */}
-          <Reveal delay={90}>
-            <div className="mt-14 bg-white rounded-3xl p-8 sm:p-10 shadow-sm border border-[#0B7B63]/10">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-[#F3F9F9] flex items-center justify-center flex-shrink-0">
-                  <Image
-                    src="https://durableimpact.org/assets/durable-impact-logo-removebg-preview.jpg"
-                    alt="Durable Impact"
-                    width={36}
-                    height={36}
-                    className="object-contain"
-                  />
-                </div>
-                <h3 className="text-lg sm:text-xl font-black text-[#1A1A2E]">
-                  {t("about.builtByTitle")}
-                </h3>
-              </div>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.builtByP1")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-4">
-                {t("about.builtByP2")}
-              </p>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                {t("about.builtByP3")}
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={100}>
-            <div
-              id="our-vision"
-              className="mt-12 rounded-3xl px-6 py-12 sm:px-14 text-center"
-              style={{ background: "linear-gradient(135deg, #0B7B63, #0E9A7E)" }}
-            >
-              <p className="text-xs font-black uppercase tracking-[0.25em] text-white/80 mb-6">
-                {t("about.visionLabel")}
-              </p>
-              <h3 className="text-2xl sm:text-3xl font-black text-white mb-4 leading-snug">
-                {t("about.visionTitle")}
-              </h3>
-              <p className="text-white/90 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mb-6">
-                {t("about.visionText")}
-              </p>
-              <div className="w-16 h-px bg-white/30 mx-auto mb-6" />
-              <p className="text-white font-bold text-sm sm:text-base max-w-2xl mx-auto">
-                {t("about.visionAmbition")}
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════
-          PARTNERS / FEATURED IN
-          ════════════════════════════════════════════════════════════════ */}
-      <section className="py-16 px-4 bg-[#F9FAFB]">
-        <div className="max-w-5xl mx-auto text-center">
-          <Reveal>
-            <p className="text-xs font-bold uppercase tracking-widest mb-8 text-gray-400">
-              {t("about.ourPartners")}
-            </p>
-          </Reveal>
-          <Reveal delay={80}>
-            <div className="flex flex-wrap items-center justify-center gap-10">
-              {partners.map((p) => (
-                <div key={p.name} className="flex flex-col items-center gap-3">
-                  <Image
-                    src={p.img}
-                    alt={p.name}
-                    width={128}
-                    height={64}
-                    className="h-16 w-32 object-contain"
-                  />
-                  <span className="text-sm font-medium text-gray-600 text-center">
-                    {p.name}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════
-          DUAL CTA BANNERS - Discover / Create
-          ════════════════════════════════════════════════════════════════ */}
-      <section className="py-20 px-4">
-        <div className="max-w-5xl mx-auto grid sm:grid-cols-2 gap-6">
-          <Reveal>
-            <div className="relative rounded-3xl overflow-hidden h-48 sm:h-56 flex items-center">
-              <Image
-                src="/assets/images/hero-img_-removebg-preview.png"
-                alt="Community members supporting maternal and newborn care through JoyFund"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-black/40" />
-              <div className="relative z-10 px-8">
-                <h3 className="text-white text-xl sm:text-2xl font-black mb-4 leading-snug">
-                  {t("about.discoverTitle1")}
-                  <br />
-                  {t("about.discoverTitle2")}
-                </h3>
-                <Link
-                  href="/explore"
-                  className="inline-flex items-center gap-2 bg-white font-bold px-6 py-3 rounded-full text-sm"
-                  style={{ color: "var(--secondary)" }}
-                >
-                  {t("about.discoverButton")} <ArrowRight size={16} />
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <div className="relative rounded-3xl overflow-hidden h-48 sm:h-56 flex items-center">
-              <Image
-                src="https://images.unsplash.com/photo-1584515933487-779824d29309?w=1200&auto=format&fit=crop"
-                alt="A celebration turned into support for a mother and newborn"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-black/40" />
-              <div className="relative z-10 px-8">
-                <h3 className="text-white text-xl sm:text-2xl font-black mb-4 leading-snug">
-                  {t("about.createTitle1")}
-                  <br />
-                  {t("about.createTitle2")}
-                </h3>
-                <Link
-                  href="/dashboard/donor/campaigns/create"
-                  className="inline-flex items-center gap-2 bg-white font-bold px-6 py-3 rounded-full text-sm"
-                  style={{ color: "var(--secondary)" }}
-                >
-                  {t("about.createButton")} <Heart size={16} className="fill-current" />
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════
-          FINAL CTA
-          ════════════════════════════════════════════════════════════════ */}
-      <section
-        className="py-20 px-4"
-        style={{ background: "linear-gradient(135deg, #1D38DB, #1DB1DB)" }}
-      >
-        <div className="max-w-2xl mx-auto text-center">
-          <Reveal>
-            <h2 className="text-3xl font-black text-white mb-4">
-              {t("cta.title")}
-            </h2>
-          </Reveal>
-          <Reveal delay={110}>
-            <p className="text-white/80 mb-8">
-              {t("cta.subtitle")}
-            </p>
-          </Reveal>
-          <Reveal delay={220}>
-            <Link
-              href="/dashboard/donor/campaigns/create"
-              className="inline-flex items-center gap-2 bg-white font-bold px-8 py-4 rounded-full hover:opacity-90 transition-all"
-              style={{ color: "var(--secondary)" }}
-            >
-              {t("cta.button")} <Heart size={18} className="fill-current" />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-    </div>
+      </Section>
+      <Section className="jf-final-section">
+        <CallToAction title={t("cta.title")} description={t("cta.subtitle")}>
+          <ActionLink href="/dashboard/donor/campaigns/create" variant="light">{t("cta.button")} <Heart size={18} aria-hidden /></ActionLink>
+        </CallToAction>
+      </Section>
+    </PublicPage>
   );
 }
-

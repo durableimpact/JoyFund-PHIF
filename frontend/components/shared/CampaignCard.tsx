@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { Users } from 'lucide-react';
-import { useI18n } from '@/locales/client';
+import { useI18n, useCurrentLocale } from '@/locales/client';
 
 export default function CampaignCard({ campaign }: { campaign: CampaignList }) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const raisedXAF = Number(campaign.total_net_raised) || 0;
   const goalXAF = Number(campaign.goal) || 100000;
   const pct = campaign.progress_percentage || 0;
@@ -13,12 +14,13 @@ export default function CampaignCard({ campaign }: { campaign: CampaignList }) {
 
   return (
     <div className="jf-campaign-card group">
-      <Link href={`/campaign/${campaign.id}`} className="jf-campaign-link">
+      <Link href={`/${locale}/campaign/${campaign.id}`} className="jf-campaign-link">
         {/* Cover Image or Color Bar */}
         {coverImage ? (
           <div className="jf-campaign-cover">
             <img
               src={coverImage}
+              loading="lazy"
               alt={t('campaignCard.coverAlt')}
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
             />
@@ -65,7 +67,7 @@ export default function CampaignCard({ campaign }: { campaign: CampaignList }) {
             <span>{contributors} {t('campaignCard.contributors')}</span>
           </div>
           <Link
-            href={`/campaign/${campaign.id}/donate`}
+            href={`/${locale}/campaign/${campaign.id}/donate`}
             className="jf-give-link hover:opacity-90 transition-opacity"
           >
             {t('campaignCard.giveGift')}
