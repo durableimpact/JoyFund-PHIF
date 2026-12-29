@@ -498,6 +498,8 @@ function CreateCampaignContent() {
               ) : waitingForPayment ? (
                 <div role="status" className="space-y-4">
                   <h2 className="text-lg font-bold">{t('donor.campaigns.create.awaitingPaymentConfirmation')}</h2>
+                  <Checkout recoveryOnly key={campaignCreatedForDonation.id} campaign={campaignCreatedForDonation.id}
+                    owner={userName} refresh={() => void campaignQuery.refetch()} />
                   <p className="text-sm text-gray-600">{t(campaignQuery.isError ? 'donor.campaigns.create.paymentStatusUnavailable' : 'donor.campaigns.create.paymentConfirmationDetail')}</p>
                   <button type="button" className="btn-secondary" disabled={campaignQuery.isFetching} onClick={() => campaignQuery.refetch()}>{t('donor.campaigns.create.recheckPayment')}</button>
                 </div>

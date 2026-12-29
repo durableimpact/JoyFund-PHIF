@@ -1,135 +1,190 @@
-// UI models only. The fixture transport is restricted to isolated browser tests.
+// Only the server can authorize a payment method or confirm settlement.
 export type Frequency = "ONCE" | "WEEKLY" | "MONTHLY";
-type Provider = "CamPay" | "Stripe";
-type Method = "MTN" | "ORANGE" | "CARD";
+type Provider = "CAMPAY" | "STRIPE";
+type Method = "MOMO" | "CARD";
 type Option = {
-  method: Method;
   provider: Provider;
-  recurring: boolean;
-  prompt: boolean;
+  method: Method;
+  eligible: boolean;
+  minimum: number;
+  maximum: number;
 };
-type Gift = {
-  method: Method;
-  provider: Provider;
+export type Gift = {
   amount: number;
-  frequency: Frequency;
+  provider: Provider;
+  method: Method;
+  locale: string;
+  campaign_id?: string;
+  community?: string;
+  recurring_frequency?: Exclude<Frequency, "ONCE">;
+  donor_name: string;
+  message: string;
+  is_anonymous: boolean;
+  phone_number?: string;
+  country_of_residence?: string;
+  group_name?: string;
 };
-export type Quote = Gift & { fees?: number; net?: number };
+export type Quote = Pick<Gift, "amount" | "method" | "provider"> & {
+  fees?: number;
+  net?: number;
+};
 export type Attempt = {
   receipt?: string;
-  key?: string;
   provider?: Provider;
-  frequency?: Frequency;
+  amount?: number;
   link?: string;
-  prompt?: boolean;
   resume?: string;
   blocked?: boolean;
+  body?: string;
+  identity?: string;
+  legacy?: boolean;
 };
-type Scope = { campaign?: string; community?: string; initial: boolean };
 export function safeLink(a: Attempt) {
   if (!a.link || !a.receipt) return;
   try {
     const u = new URL(a.link);
     if (u.username || u.password || u.port || u.protocol !== "https:") return;
     if (
-      (a.provider === "Stripe" && u.hostname === "checkout.stripe.com") ||
-      (a.provider === "CamPay" &&
-        ["www.campay.net", "campay.net", "demo.campay.net"].includes(
-          u.hostname,
-        ))
+      a.provider === "STRIPE"
+        ? u.hostname === "checkout.stripe.com"
+        : a.provider === "CAMPAY" && /\.campay\.(net|com)$/.test(u.hostname)
     )
       return u.href;
   } catch {
     return;
   }
 }
-export function checkoutApi(scope: Scope, token?: string) {
-  async function fixture<T>(
-    operation: string,
-    data: unknown,
-    access = token,
-  ): Promise<T> {
-    if (
-      process.env.NEXT_PUBLIC_DJANGO_API_URL !== "http://localhost:8000" ||
-      location.hostname !== "127.0.0.1"
-    )
-      throw Error();
-    const response = await fetch("/__checkout_fixture__/" + operation, {
-      method: "POST",
-      cache: "no-store",
-      referrerPolicy: "no-referrer",
-      headers: {
-        "Content-Type": "application/json",
-        ...(access && { Authorization: "Bearer " + access }),
-      },
-      body: JSON.stringify({ scope, data }),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) throw Error();
-    return response.json();
+export class PaymentError extends Error {
+  constructor(public code: number) {
+    super("Payment unavailable");
   }
+}
+const root = process.env.NEXT_PUBLIC_DJANGO_API_URL || "http://localhost:8000";
+async function request<T>(
+  path: string,
+  body?: string,
+  token?: string,
+): Promise<T> {
+  const response = await fetch(root + "/api/" + path + "/", {
+    method: body ? "POST" : "GET",
+    cache: "no-store",
+    referrerPolicy: "no-referrer",
+    redirect: "error",
+    headers: {
+      ...(body && { "Content-Type": "application/json" }),
+      ...(token && { Authorization: "Bearer " + token }),
+    },
+    body,
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new PaymentError(response.status);
+  return response.json();
+}
+type Amount = { amount: number; currency: string };
+export function checkoutApi(token?: string, identity?: string) {
   return {
     async options() {
-      const data = await fixture<{
+      const data = await request<{
+        currency: string;
+        minimum: number;
         methods: Option[];
-        min: number;
-        max: number;
-      }>("options", {});
+      }>("payments/v1/capabilities");
+      if (data.currency !== "XAF") throw Error();
+      return data.methods.filter(
+        (x) =>
+          x.eligible === true &&
+          Number.isSafeInteger(x.minimum) &&
+          Number.isSafeInteger(x.maximum) &&
+          x.minimum >= 25 &&
+          x.maximum >= x.minimum &&
+          ((x.method === "MOMO" && x.provider === "CAMPAY") ||
+            (x.method === "CARD" && x.provider === "STRIPE")),
+      );
+    },
+    async quote(gift: Gift): Promise<Quote> {
+      const q = await request<
+        Amount & { fee: number | null; net: number | null }
+      >("payments/v1/quote", JSON.stringify(gift), token);
+      if (q.currency !== "XAF" || q.amount !== gift.amount) throw Error();
       return {
-        ...data,
-        methods: data.methods.filter(
-          (x) =>
-            ["MTN", "ORANGE", "CARD"].includes(x.method) &&
-            (x.provider === "CamPay" ||
-              (x.method === "CARD" && x.provider === "Stripe")),
-        ),
+        amount: q.amount,
+        method: gift.method,
+        provider: gift.provider,
+        fees: q.fee ?? undefined,
+        net: q.net ?? undefined,
       };
     },
-    async quote(gift: Gift) {
-      const q = await fixture<Quote>("quote", gift);
+    async start(a: Attempt): Promise<Attempt> {
       if (
-        q.amount !== gift.amount ||
-        q.provider !== gift.provider ||
-        q.method !== gift.method
+        !a.body ||
+        identity !== a.identity ||
+        Boolean(token) !== Boolean(identity)
       )
         throw Error();
-      return q;
-    },
-    async start(
-      gift: Gift & {
-        donor_name: string;
-        message: string;
-        is_anonymous: boolean;
-      },
-      key: string,
-      quote: Quote,
-    ) {
-      const a = await fixture<Attempt>("start", { gift, key, quote });
-      if (!a.receipt || a.provider !== gift.provider) throw Error();
+      const data = await request<{
+        receipt: string;
+        state: string;
+        payment_link?: string;
+        recurring_resume_token?: string;
+      }>("payments/v1/initiate", a.body, token);
+      if (typeof data.receipt !== "string" || !data.receipt) throw Error();
+      // Discard private form data as soon as the signed receipt is available.
       return {
-        receipt: a.receipt,
-        link: a.link,
-        resume: a.resume,
-        prompt: a.prompt,
+        receipt: data.receipt,
+        amount: a.amount,
+        provider: a.provider,
+        link: data.state === "PENDING" ? data.payment_link : undefined,
+        resume: data.recurring_resume_token,
       };
     },
-    async status({ key, receipt }: Attempt) {
-      if (!key && !receipt) throw Error();
-      const data = await fixture<{ status: string; retry?: boolean }>(
-        "status",
-        { key, receipt },
+    async status(a: Attempt) {
+      if (!a.receipt) throw Error();
+      const body = JSON.stringify({ receipt: a.receipt });
+      if (a.legacy) {
+        const { status } = await request<{ status: string }>(
+          "campaigns/individual-donations/receipt",
+          body,
+        );
+        return {
+          status:
+            status === "success"
+              ? "success"
+              : status === "failed"
+                ? "failed"
+                : "pending",
+          retry: status === "failed",
+          amount: undefined,
+          state: "legacy",
+        };
+      }
+      const data = await request<Amount & { state: string }>(
+        "payments/v1/receipt",
+        body,
       );
+      if (
+        data.currency !== "XAF" ||
+        !Number.isSafeInteger(data.amount) ||
+        data.amount < 25 ||
+        (a.amount !== undefined && data.amount !== a.amount)
+      )
+        throw Error();
       return {
         status:
-          data.status === "success"
+          data.state === "SUCCESSFUL"
             ? "success"
-            : data.status === "failed"
+            : data.state === "FAILED"
               ? "failed"
               : "pending",
-        retry: data.retry === true,
+        retry: data.state === "FAILED",
+        amount: data.amount,
+        state: data.state,
       };
     },
-    claim: (resume: string, access: string) =>
-      fixture("claim", { resume }, access),
+    claim: (resume_token: string, access: string) =>
+      request(
+        "campaigns/recurring-donations/claim",
+        JSON.stringify({ resume_token }),
+        access,
+      ),
   };
 }

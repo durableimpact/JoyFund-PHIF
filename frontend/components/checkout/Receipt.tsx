@@ -3,9 +3,15 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, Clock, ExternalLink } from "lucide-react";
 import { useCurrentLocale, useI18n } from "@/locales/client";
-import { safeLink, type Attempt, type checkoutApi } from "./payment";
+import {
+  PaymentError,
+  safeLink,
+  type Attempt,
+  type checkoutApi,
+} from "./payment";
 
 type Props = {
+  ready: boolean;
   attempt: Attempt;
   api: ReturnType<typeof checkoutApi>;
   save: (a: Attempt) => void;
@@ -14,6 +20,7 @@ type Props = {
   token?: string;
 };
 export default function Receipt({
+  ready,
   attempt,
   api,
   save,
@@ -29,25 +36,42 @@ export default function Receipt({
   const query = useQuery({
     queryKey: ["gift-status", id],
     queryFn: async () => {
-      const result = await api.status(attempt);
+      const active = attempt.body ? await api.start(attempt) : attempt;
+      if (active !== attempt) save(active);
+      const result = await api.status(active);
       if (result.status === "success" || result.status === "failed")
         refresh?.();
       return result;
     },
-    enabled: !attempt.blocked,
+    enabled: ready && !attempt.blocked,
     gcTime: 0,
     retry: false,
     refetchInterval: (q) =>
-      q.state.dataUpdateCount + q.state.errorUpdateCount < 30 &&
+      !(
+        q.state.error instanceof PaymentError &&
+        [404, 409, 410].includes(q.state.error.code)
+      ) &&
+      q.state.dataUpdateCount + q.state.errorUpdateCount < 15 &&
       (!q.state.data || q.state.data.status === "pending")
-        ? 4000
+        ? Math.min(
+            60000,
+            10000 *
+              2 **
+                Math.max(
+                  0,
+                  q.state.dataUpdateCount + q.state.errorUpdateCount - 1,
+                ),
+          )
         : false,
-    refetchOnWindowFocus: (q) => q.state.data?.status !== "success",
+    refetchOnWindowFocus: false,
   });
   const result = query.data;
   const success = result?.status === "success",
     failed = result?.status === "failed";
-  const url = safeLink(attempt);
+  const url =
+    !query.isError && result?.state === "PENDING"
+      ? safeLink(attempt)
+      : undefined;
   const back = encodeURIComponent(location.pathname);
   async function link() {
     if (!token || !attempt.resume) return;
@@ -91,11 +115,11 @@ export default function Receipt({
             {(query.isError || attempt.blocked) && (
               <p>{t("individualDonate.receiptUnavailable")}</p>
             )}
-            {attempt.prompt && (
+            {(query.isError || result?.state === "REVIEW") && (
               <p>
                 {tr(
-                  "Approve the request on your phone.",
-                  "Confirmez la demande sur votre téléphone.",
+                  "Contact JoyFund support before making another payment.",
+                  "Contactez le support JoyFund avant tout nouveau paiement.",
                 )}
               </p>
             )}
@@ -108,11 +132,25 @@ export default function Receipt({
           </>
         )}
       </div>
+      {result?.amount && (
+        <p className="font-bold">{result.amount.toLocaleString(locale)} XAF</p>
+      )}
       {!success && !failed && (
         <>
           {url && (
-            <a className="btn-primary" referrerPolicy="no-referrer" href={url}>
-              {tr("Continue with", "Continuer avec")} {attempt.provider}{" "}
+            <a
+              className="btn-primary"
+              referrerPolicy="no-referrer"
+              href={url}
+              onClick={() => {
+                sessionStorage.setItem(
+                  "joyfund:return",
+                  location.pathname + (refresh ? location.search : ""),
+                );
+              }}
+            >
+              {tr("Continue with", "Continuer avec")}{" "}
+              {attempt.provider === "STRIPE" ? "Stripe" : "CamPay"}{" "}
               <ExternalLink size={16} />
             </a>
           )}
@@ -140,7 +178,7 @@ export default function Receipt({
             >
               {claim === "error"
                 ? t("donate.recurring.retry")
-                : t("donate.recurring.finishSetup")}
+                : tr("Link recurring gift", "Associer le don récurrent")}
             </button>
           ) : (
             <div className="flex gap-4 underline">

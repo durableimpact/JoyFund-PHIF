@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      // Override the site default before a bearer receipt can be referred.
+      {
+        source: '/:locale(en|fr)/payment/receipt',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+      },
     ]
   },
   // Enhanced image configuration

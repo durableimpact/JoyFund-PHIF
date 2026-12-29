@@ -25,6 +25,7 @@ export const proxy: NextProxy = async (request, event) => {
   }
 
   const { pathname } = request.nextUrl;
+  if (/^\/(en|fr)\/payment\/receipt\/?$/.test(pathname)) return i18nResponse;
   // Individual checkout is public, including for visitors with a stale session.
   if (/^\/(?:en\/|fr\/)?donate\/?$/.test(pathname)) return i18nResponse;
 

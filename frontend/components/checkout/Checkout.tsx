@@ -13,12 +13,14 @@ import {
   type Frequency,
   type Quote,
 } from "./payment";
+import { PaymentError, type Gift } from "./payment";
 import Receipt from "./Receipt";
 
 type Props = {
   campaign?: string;
   community?: string;
   owner?: string;
+  recoveryOnly?: boolean;
   minimum?: number;
   refresh?: () => void;
 };
@@ -28,6 +30,7 @@ export default function Checkout({
   campaign,
   community,
   owner,
+  recoveryOnly,
   minimum = 25,
   refresh,
 }: Props) {
@@ -40,10 +43,10 @@ export default function Checkout({
   const token = donor?.accessToken || donor?.user?.accessToken;
   const group = giveAsCommunities.find((x) => x.slug === community);
   const drink = campaign === SHARE_A_DRINK_CAMPAIGN_ID && !owner;
-  const scope = { campaign, community, initial: !!owner };
+  const identity = token ? donor?.user?.id : undefined;
   const storage =
     "joyfund:checkout:" + (owner ? "owner:" : "") + (campaign || community);
-  const api = checkoutApi(scope, token);
+  const api = checkoutApi(token, identity);
   const [attempt, setAttempt] = useState<Attempt | null>();
   const [amount, setAmount] = useState(String(owner ? minimum : 10000));
   const [method, setMethod] = useState("");
@@ -63,16 +66,15 @@ export default function Checkout({
   const cap = useQuery({
     queryKey: ["checkout", storage, donor?.user?.id],
     queryFn: api.options,
-    enabled: attempt === null && status !== "loading",
+    enabled: !recoveryOnly && attempt === null && status !== "loading",
     retry: false,
+    refetchOnWindowFocus: false,
   });
   const methods =
-    cap.data?.methods.filter(
-      (x) => frequency === "ONCE" || (x.recurring && x.method !== "CARD"),
-    ) ?? [];
+    cap.data?.filter((x) => frequency === "ONCE" || x.method === "MOMO") ?? [];
   const selected = methods.find((x) => x.method === method) ?? methods[0];
-  const min = Math.max(minimum, cap.data?.min ?? 25),
-    max = cap.data?.max ?? 99999999;
+  const min = Math.max(minimum, selected?.minimum ?? 25),
+    max = selected?.maximum ?? 99999999;
   const value = Number(amount);
   const format = (v: number) => v.toLocaleString(locale) + " XAF";
   const displayName = anonymous
@@ -97,11 +99,7 @@ export default function Checkout({
         ? t("individualDonate.title")
         : t("donate.makeDonation");
   const label = (m: string) =>
-    m === "CARD"
-      ? tr("Card", "Carte")
-      : m === "MTN"
-        ? "MTN MoMo"
-        : "Orange Money";
+    m === "CARD" ? tr("Card", "Carte") : "MTN MoMo / Orange Money";
   const regions = new Intl.DisplayNames([locale], { type: "region" });
   const mobile = selected?.method !== "CARD";
   function move(n: number) {
@@ -111,7 +109,8 @@ export default function Checkout({
   }
   useEffect(() => {
     const url = new URL(location.href);
-    const receipt = url.searchParams.get("receipt");
+    const receipt =
+      community === "individual" ? url.searchParams.get("receipt") : null;
     if (receipt || url.searchParams.has("status")) {
       url.searchParams.delete("receipt");
       url.searchParams.delete("status");
@@ -121,21 +120,24 @@ export default function Checkout({
       try {
         const saved = JSON.parse(sessionStorage.getItem(storage) || "null");
         if (!saved && receipt)
-          sessionStorage.setItem(storage, JSON.stringify({ receipt }));
-        setAttempt(saved || (receipt ? { receipt } : null));
+          sessionStorage.setItem(
+            storage,
+            JSON.stringify({ receipt, legacy: true }),
+          );
+        setAttempt(saved || (receipt ? { receipt, legacy: true } : null));
       } catch {
         setAttempt({ blocked: true });
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [storage]);
+  }, [storage, community]);
   function save(a: Attempt | null) {
     if (a) sessionStorage.setItem(storage, JSON.stringify(a));
     else sessionStorage.removeItem(storage);
     setAttempt(a);
   }
   async function submit() {
-    if (lock.current || !selected || (owner && !token)) return;
+    if (recoveryOnly || lock.current || !selected || (owner && !token)) return;
     if (!/^\d+$/.test(amount) || value < min || value > max)
       return setError(min + " – " + format(max));
     if (step === 0) return move(1);
@@ -144,11 +146,21 @@ export default function Checkout({
     const digits = phone.replace(/[\s+-]/g, "").replace(/^237/, "");
     if (mobile && !/^6\d{8}$/.test(digits))
       return setError(t("donate.phoneRequired"));
-    const gift = {
+    const gift: Gift = {
       amount: value,
       method: selected.method,
       provider: selected.provider,
-      frequency,
+      locale,
+      ...(campaign ? { campaign_id: campaign } : { community }),
+      ...(frequency !== "ONCE" && { recurring_frequency: frequency }),
+      donor_name: displayName,
+      is_anonymous: anonymous,
+      message: message.trim(),
+      ...(mobile && { phone_number: digits }),
+      ...(group && {
+        country_of_residence: country,
+        group_name: groupName.trim(),
+      }),
     };
     lock.current = true;
     setBusy(true);
@@ -171,27 +183,25 @@ export default function Checkout({
         setAttempt(JSON.parse(prior));
         return;
       }
-      const key = crypto.randomUUID();
-      const draft = { key, provider: selected.provider, frequency };
+      const draft = {
+        identity,
+        provider: selected.provider,
+        amount: value,
+        body: JSON.stringify({ ...gift, idempotency_key: crypto.randomUUID() }),
+      };
       sessionStorage.setItem(storage, JSON.stringify(draft));
       pending = draft;
-      const result = await api.start(
-        {
-          ...gift,
-          donor_name: displayName,
-          is_anonymous: anonymous,
-          message: message.trim(),
-          ...(mobile && { phone_number: "+237" + digits }),
-          ...(group && {
-            country_of_residence: country,
-            group_name: groupName.trim(),
-          }),
-        },
-        key,
-        quote,
-      );
-      save({ ...draft, ...result });
-    } catch {
+      save(await api.start(draft));
+    } catch (e) {
+      if (
+        pending &&
+        e instanceof PaymentError &&
+        [400, 403, 404].includes(e.code)
+      ) {
+        sessionStorage.removeItem(storage);
+        pending = undefined;
+        move(0);
+      }
       if (pending) setAttempt(pending);
       else
         setError(
@@ -205,6 +215,7 @@ export default function Checkout({
       setBusy(false);
     }
   }
+  if (recoveryOnly && !attempt) return null;
   const current = attempt ? 3 : step;
   return (
     <section className="space-y-5 text-[#15372f] [overflow-wrap:anywhere] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#086659]">
@@ -229,6 +240,7 @@ export default function Checkout({
         <Receipt
           attempt={attempt}
           api={api}
+          ready={status !== "loading"}
           save={save}
           refresh={refresh}
           token={token}
@@ -283,9 +295,7 @@ export default function Checkout({
               {step === 0 && (
                 <>
                   <fieldset>
-                    <legend className="mb-2">
-                      {t("donate.amountLabel")}
-                    </legend>
+                    <legend className="mb-2">{t("donate.amountLabel")}</legend>
                     <div className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
                       {[5000, 10000, 25000, 50000, 100000]
                         .filter((n) => n >= min && n <= max)
@@ -317,10 +327,24 @@ export default function Checkout({
                       </span>
                     </label>
                     <p className="mt-1 text-xs text-gray-500">
-                      Minimum · {format(min)}
+                      {format(min)} – {format(max)}
                     </p>
+                    {campaign &&
+                      value >= 6000 &&
+                      value >= min &&
+                      value <= max && (
+                        <p className="text-sm text-gray-500">
+                          ≈{" "}
+                          {(value / 60000).toLocaleString(locale, {
+                            maximumFractionDigits: 2,
+                          })}{" "}
+                          {value === 60000
+                            ? t("donate.safeDeliveries")
+                            : t("donate.safeDeliveriesPlural")}
+                        </p>
+                      )}
                   </fieldset>
-                  {drink && cap.data?.methods.some((m) => m.recurring) && (
+                  {drink && cap.data?.some((m) => m.method === "MOMO") && (
                     <fieldset>
                       <legend className="mb-2">
                         {t("donate.recurring.frequency")}
@@ -461,6 +485,7 @@ export default function Checkout({
                     <textarea
                       className="input-field mt-1 w-full"
                       rows={2}
+                      maxLength={2000}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                     />
@@ -484,7 +509,10 @@ export default function Checkout({
                     <p className="text-sm">
                       {tr("Estimated fees", "Frais estimés")} ·{" "}
                       {quote.fees == null
-                        ? tr("Unavailable", "Indisponibles")
+                        ? tr(
+                            "Confirmed after settlement",
+                            "Confirmés après règlement",
+                          )
                         : format(quote.fees)}
                     </p>
                     {quote.net != null && (
@@ -496,16 +524,11 @@ export default function Checkout({
                   </div>
                   <p className="flex gap-2 text-sm">
                     <LockKeyhole size={18} className="shrink-0" />
-                    {selected.prompt
-                      ? tr(
-                          "Approve on your phone. Never enter your PIN on JoyFund.",
-                          "Confirmez sur votre téléphone. Ne saisissez jamais votre code PIN sur JoyFund.",
-                        )
-                      : tr(
-                          "Complete payment securely with ",
-                          "Finalisez le paiement sécurisé avec ",
-                        )}
-                    {!selected.prompt && selected.provider + "."}
+                    {tr(
+                      "Complete payment securely with ",
+                      "Finalisez le paiement sécurisé avec ",
+                    )}
+                    {mobile ? "CamPay." : "Stripe."}
                   </p>
                 </>
               )}
