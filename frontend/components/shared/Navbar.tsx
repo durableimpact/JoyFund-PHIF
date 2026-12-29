@@ -21,8 +21,10 @@ const roleDashboardMap: Record<string, string> = {
 
 export default function Navbar({
   transparent = false,
+  publicUI = false,
 }: {
   transparent?: boolean;
+  publicUI?: boolean;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -73,7 +75,7 @@ export default function Navbar({
   }, []);
 
   const isLoggedIn = status === "authenticated" && !isSigningOut;
-  const useDark = (transparent || pathname === "/") && !scrolled && !mobileOpen;
+  const useDark = !publicUI && (transparent || pathname === "/") && !scrolled && !mobileOpen;
   const userRole = session?.role || session?.user?.role || "";
   const dashboardHref = roleDashboardMap[userRole] || "/dashboard";
 
@@ -151,6 +153,7 @@ export default function Navbar({
                   </Link>
                   <button
                     type="button"
+                    aria-label={publicUI ? t("nav.about") : undefined}
                     aria-haspopup="true"
                     aria-expanded={aboutOpen}
                     onClick={() => setAboutOpen((v) => !v)}
@@ -264,8 +267,8 @@ export default function Navbar({
             </span>
           </a>
 
-          <LocaleSwitcher dark={useDark} />
-          {activePath === "/" && (
+          <LocaleSwitcher dark={useDark} className={publicUI ? "max-xl:hidden" : undefined} />
+          {(publicUI || activePath === "/") && (
             <Link
               href={individualDonateHref}
               className="hidden xl:inline-flex items-center rounded-full bg-[#0B7B63] px-4 py-2 text-sm font-semibold whitespace-nowrap text-white hover:bg-[#09634f] focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -277,7 +280,7 @@ export default function Navbar({
 
         {/* Mobile hamburger */}
         <div className="flex xl:hidden items-center gap-2">
-          {activePath === "/" && (
+          {(publicUI || activePath === "/") && (
             <Link
               href={individualDonateHref}
               className="inline-flex items-center rounded-full bg-[#0B7B63] px-3 py-2 text-xs font-semibold whitespace-nowrap text-white hover:bg-[#09634f] focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -290,6 +293,7 @@ export default function Navbar({
           <button
             className={`xl:hidden ${useDark ? "text-white" : "text-[#1A1A2E]"}`}
             onClick={() => setMobileOpen(!mobileOpen)}
+            aria-expanded={publicUI ? mobileOpen : undefined}
             aria-label={mobileOpen ? t("nav.menuClose") : t("nav.menuOpen")}
           >
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}

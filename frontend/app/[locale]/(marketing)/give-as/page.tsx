@@ -1,28 +1,49 @@
 "use client";
 
 import Navbar from "@/components/shared/Navbar";
-import CommunityGrid from "@/components/give-as/CommunityGrid";
+import "@/components/public-ui/public.css";
+import Image from "next/image";
+import Link from "next/link";
+import { giveAsCommunities } from "@/lib/give-as-communities";
 import { useI18n } from "@/locales/client";
 
 export default function GiveAsPage() {
   const t = useI18n();
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
-      <Navbar />
-      <main className="px-4 pb-16 pt-28">
-        <section className="mx-auto max-w-6xl">
-          <div className="mb-8 max-w-3xl">
-            <h1 className="text-3xl font-black text-[#1A1A2E] sm:text-4xl">
-              {t("giveAs.title")}
-            </h1>
-            <p className="mt-3 text-base leading-relaxed text-gray-600">
-              {t("giveAs.intro")}
-            </p>
-          </div>
-          <CommunityGrid />
-        </section>
-      </main>
+    <div className="jf directory">
+      <Navbar publicUI />
+      <section className="frame block-space">
+        <header>
+          <h1>{t("giveAs.title")}</h1>
+          <p>{t("giveAs.intro")}</p>
+        </header>
+        <div className="groups">
+          {giveAsCommunities.map((c) => (
+            <Link key={c.slug} href={`/give-as/${c.slug}`}>
+              <Image
+                src={c.cover.small}
+                alt=""
+                sizes="(max-width:600px) 100vw, (max-width:960px) 50vw, 380px"
+              />
+              <div>
+                <Image src={c.icon} width={62} height={62} alt="" />
+                <h2>{t(c.nameKey)}</h2>
+                <p>{t(c.descriptionKey)}</p>
+              </div>
+              <span>
+                {t("giveAs.giveNow")}{" "}
+                <Image
+                  src="/icons/give-as/arrow-right.svg"
+                  alt=""
+                  width={20}
+                  height={20}
+                />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
