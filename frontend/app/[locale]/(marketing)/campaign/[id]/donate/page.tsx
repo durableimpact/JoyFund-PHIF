@@ -21,6 +21,7 @@ import {
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { ChoiceGroup } from "@/components/public-ui/Giving";
 import { InputPhone } from "@/components/ui/input-phone";
 import { toast } from "sonner";
 import { DetailPageSkeleton } from "@/components/shared/PageSkeletons";
@@ -31,19 +32,16 @@ const PAYMENT_METHODS = [
   {
     id: "MTN",
     labelKey: "donate.paymentMtn",
-    color: "#FFC107",
     prefix: "67, 65, 68",
   },
   {
     id: "ORANGE",
     labelKey: "donate.paymentOrange",
-    color: "#FF5A00",
     prefix: "69, 65",
   },
   {
     id: "BANK",
     labelKey: "donate.paymentBank",
-    color: "#1DB1DB",
     prefix: "",
   },
 ];
@@ -314,7 +312,7 @@ function DonatePage() {
       </div>
     );
 
-  const color = "#1DB1DB";
+  const color = "var(--sea)";
 
   return (
     <div className="jf-public page-checkout min-h-screen" style={{ background: "var(--background)" }}>
@@ -362,7 +360,7 @@ function DonatePage() {
       )}
       <Navbar publicUI />
       <div className="pt-24 pb-16 px-4">
-        <div className="max-w-xl mx-auto">
+        <div className="max-w-2xl mx-auto">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-1 text-gray-500 text-sm mb-6 hover:text-gray-700"
@@ -373,7 +371,7 @@ function DonatePage() {
           {/* Campaign summary */}
           {campaign && (
             <div
-              className="card p-4 flex items-center gap-3 mb-5"
+              className="giving-summary card p-4 flex items-center gap-3 mb-5"
               style={{ borderLeft: `4px solid ${color}` }}
             >
               <div
@@ -383,7 +381,7 @@ function DonatePage() {
                 <Heart size={16} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-sm text-[#1A1A2E] truncate">
+                <p className="font-bold text-sm text-[#15372f]">
                   {campaign.title}
                 </p>
                 <p className="text-xs text-gray-500">
@@ -397,6 +395,7 @@ function DonatePage() {
           {/* Payment status message */}
           {showStatusMessage && paymentStatus && (
             <div
+              role="status"
               className={`card p-4 mb-5 border-l-4 flex items-start justify-between ${
                 paymentStatus === "success"
                   ? "bg-emerald-50 border-emerald-300"
@@ -444,7 +443,7 @@ function DonatePage() {
             recurringResumeToken &&
             !isDonor && (
               <div className="card mb-5 border-l-4 border-primary p-4">
-                <p className="font-bold text-sm text-[#1A1A2E]">
+                <p className="font-bold text-sm text-[#15372f]">
                   {t("donate.recurring.accountRequired")}
                 </p>
                 <p className="mt-1 text-xs text-gray-600">
@@ -469,7 +468,7 @@ function DonatePage() {
 
           {paymentStatus === "success" && recurringResumeToken && isDonor && (
             <div className="card mb-5 border-l-4 border-primary p-4">
-              <p className="font-bold text-sm text-[#1A1A2E]">
+              <p className="font-bold text-sm text-[#15372f]">
                 {isClaimingRecurring
                   ? t("donate.recurring.confirming")
                   : recurringClaimFailed
@@ -499,23 +498,24 @@ function DonatePage() {
             onSubmit={handleSubmit(onSubmit)}
             className="card p-6 space-y-5"
           >
-            <h1 className="text-xl font-black text-[#1A1A2E]">
+            <h1 className="text-xl font-black text-[#15372f]">
               {t("donate.makeDonation")}
             </h1>
 
             {/* Donor name */}
             <div>
-              <label className="text-xs font-semibold text-gray-500 mb-1 block">
+              <label htmlFor="giving-name" className="text-xs font-semibold text-gray-500 mb-1 block">
                 {t("donate.yourName")}
               </label>
               <input
+                id="giving-name"
                 {...register("donorName")}
                 className={`input-field ${errors.donorName ? "border-red-500" : ""}`}
                 placeholder={t("donate.namePlaceholder")}
                 disabled={isAnonymous}
               />
               {errors.donorName && (
-                <p className="text-red-500 text-[10px] mt-1">
+                <p className="text-red-700 text-sm mt-1">
                   {errors.donorName.message && translateKey(errors.donorName.message)}
                 </p>
               )}
@@ -529,51 +529,33 @@ function DonatePage() {
 
             {/* Amount */}
             <div>
-              <label className="text-xs font-semibold text-gray-500 mb-2 block">
-                {t("donate.amountLabel")}
-              </label>
-              <div className="grid grid-cols-3 gap-2 mb-3">
+              <ChoiceGroup label={t("donate.amountLabel")}>
                 {AMOUNTS.map((a) => (
                   <button
                     key={a}
+                    aria-pressed={!useCustom && amount === a}
                     type="button"
                     onClick={() => {
                       setValue("amount", a);
                       setUseCustom(false);
                     }}
-                    className={`py-2 rounded-xl text-sm font-bold border-2 transition-all ${!useCustom && amount === a ? "text-white" : "border-gray-200 text-gray-700 hover:border-gray-300"}`}
-                    style={
-                      !useCustom && amount === a
-                        ? {
-                            background: "var(--primary)",
-                            borderColor: "var(--primary)",
-                          }
-                        : {}
-                    }
                   >
                     {formatXAF(a)}
                   </button>
                 ))}
                 <button
                   type="button"
+                  aria-pressed={useCustom}
                   onClick={() => setUseCustom(true)}
-                  className={`py-2 rounded-xl text-sm font-bold border-2 transition-all ${useCustom ? "text-white" : "border-gray-200 text-gray-700"}`}
-                  style={
-                    useCustom
-                      ? {
-                          background: "var(--secondary)",
-                          borderColor: "var(--secondary)",
-                        }
-                      : {}
-                  }
                 >
                   {t("donate.custom")}
                 </button>
-              </div>
+              </ChoiceGroup>
               {useCustom && (
                 <input
                   className={`input-field ${errors.amount ? "border-red-500" : ""}`}
                   type="number"
+                  aria-label={t("donate.amountLabel")}
                   min={25}
                   step={25}
                   placeholder={t("donate.customPlaceholder")}
@@ -582,7 +564,7 @@ function DonatePage() {
                 />
               )}
               {errors.amount && (
-                <p className="text-red-500 text-[10px] mt-1">
+                <p className="text-red-700 text-sm mt-1">
                   {errors.amount.message && translateKey(errors.amount.message)}
                 </p>
               )}
@@ -665,7 +647,7 @@ function DonatePage() {
                 <legend className="mb-2 block text-xs font-semibold text-gray-500">
                   {t("donate.recurring.frequency")}
                 </legend>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="giving-choices">
                   {([
                     [null, t("donate.recurring.once")],
                     ["WEEKLY", t("donate.recurring.weekly")],
@@ -681,11 +663,6 @@ function DonatePage() {
                           setValue("paymentMethod", "MTN");
                         }
                       }}
-                      className={`rounded-xl border-2 px-2 py-3 text-sm font-semibold transition-colors ${
-                        recurringFrequency === frequency
-                          ? "border-primary bg-primary text-white"
-                          : "border-gray-200 text-gray-700 hover:border-gray-300"
-                      }`}
                     >
                       {label}
                     </button>
@@ -701,13 +678,14 @@ function DonatePage() {
 
             {/* Message */}
             <div>
-              <label className="text-xs font-semibold text-gray-500 mb-1 block">
+              <label htmlFor="giving-message" className="text-xs font-semibold text-gray-500 mb-1 block">
                 {t("donate.messageLabel")}{" "}
                 <span className="font-normal text-gray-400">
                   {t("donate.messageOptional")}
                 </span>
               </label>
               <textarea
+                id="giving-message"
                 {...register("message")}
                 className="input-field resize-none"
                 rows={2}
@@ -717,45 +695,33 @@ function DonatePage() {
 
             {/* Payment method */}
             <div>
-              <label className="text-xs font-semibold text-gray-500 mb-2 block">
-                {t("donate.paymentMethod")}
-              </label>
-              <div className="grid grid-cols-3 gap-3">
+              <ChoiceGroup label={t("donate.paymentMethod")}>
                 {PAYMENT_METHODS.map((pm) => (
                   <button
                     key={pm.id}
+                    aria-pressed={paymentMethod === pm.id}
                     type="button"
                     disabled={!!recurringFrequency && pm.id === "BANK"}
                     onClick={() =>
                       setValue("paymentMethod", pm.id as "MTN" | "ORANGE" | "BANK")
                     }
-                    className={`p-3 rounded-xl border-2 text-left transition-all disabled:cursor-not-allowed disabled:opacity-40 ${paymentMethod === pm.id ? "text-white" : "border-gray-200 bg-white"}`}
-                    style={
-                      paymentMethod === pm.id
-                        ? { background: pm.color, borderColor: pm.color }
-                        : {}
-                    }
                   >
-                    <div
-                      className={`font-bold text-sm ${paymentMethod === pm.id ? "text-white" : "text-gray-900"}`}
-                    >
+                    <div>
                       {translateKey(pm.labelKey)}
                     </div>
-                    <div
-                      className={`text-xs mt-0.5 ${paymentMethod === pm.id ? "text-white/80" : "text-gray-500"}`}
-                    >
+                    <div className="text-xs mt-1">
                       {pm.prefix && t("donate.paymentPrefixes", { prefix: pm.prefix })}
                     </div>
                   </button>
                 ))}
-              </div>
+              </ChoiceGroup>
               {recurringFrequency && (
                 <p className="mt-2 text-xs text-gray-500">
                   {t("donate.recurring.mobileMoneyOnly")}
                 </p>
               )}
               {errors.paymentMethod && (
-                <p className="text-red-500 text-[10px] mt-1">
+                <p className="text-red-700 text-sm mt-1">
                   {errors.paymentMethod.message && translateKey(errors.paymentMethod.message)}
                 </p>
               )}
@@ -764,7 +730,7 @@ function DonatePage() {
             {/* Phone number */}
             {paymentMethod !== "BANK" && (
             <div>
-              <label className="text-xs font-semibold text-gray-500 mb-1 block">
+              <label htmlFor="giving-phone" className="text-xs font-semibold text-gray-500 mb-1 block">
                 {t("donate.mobileMoneyNumber")}
               </label>
               <Controller
@@ -772,6 +738,7 @@ function DonatePage() {
                 control={control}
                 render={({ field }) => (
                   <InputPhone
+                    id="giving-phone"
                     {...field}
                     defaultCountry="CM"
                     placeholder={
@@ -784,7 +751,7 @@ function DonatePage() {
                 )}
               />
               {errors.phoneNumber && (
-                <p className="text-red-500 text-[10px] mt-1">
+                <p className="text-red-700 text-sm mt-1">
                   {errors.phoneNumber.message && translateKey(errors.phoneNumber.message)}
                 </p>
               )}
@@ -829,7 +796,7 @@ export default function DonatePageWrapper() {
     <Suspense
       fallback={
         <div className="jf-public page-checkout min-h-screen flex items-center justify-center">
-          <div className="w-8 h-8 border-2 border-[#1DB1DB] border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-[#086659] border-t-transparent rounded-full animate-spin" />
         </div>
       }
     >

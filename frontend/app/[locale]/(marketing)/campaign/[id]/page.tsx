@@ -2,7 +2,6 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import Link from "next/link";
 import {
   Share2,
   ArrowLeft,
@@ -31,7 +30,8 @@ import { getCampaign, listCampaignDonations } from "@/actions/campaigns";
 import { useCampaignViewTracker } from "@/hooks/useCampaignViewTracker";
 import { formatXAF, cn } from "@/lib/utils";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
+import { GivingLink } from "@/components/public-ui/Giving";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -93,12 +93,12 @@ function ShareADrinkCauseContent() {
         return (
           <p
             key={index}
-            className="text-[15px] leading-[1.85] text-gray-600 whitespace-pre-line"
+            className="text-base leading-[1.75] text-gray-600 whitespace-pre-line"
           >
             {parts[0]}
             {parts.length > 1 && (
               <>
-                <strong className="font-bold text-[#1A1A2E]">
+                <strong className="font-bold text-[#15372f]">
                   {content.donateButtonLabel}
                 </strong>
                 {parts.slice(1).join(content.donateButtonLabel)}
@@ -108,7 +108,7 @@ function ShareADrinkCauseContent() {
         );
       })}
 
-      <p className="pt-2 text-lg font-bold text-[#1A1A2E]">
+      <p className="pt-2 text-lg font-bold text-[#15372f]">
         {content.closing}
       </p>
     </div>
@@ -192,9 +192,9 @@ function DonorListDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[85vh] flex flex-col p-0 gap-0 overflow-hidden">
+      <DialogContent className="giving-dialog sm:max-w-lg max-h-[85vh] flex flex-col p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-gray-100">
-          <DialogTitle className="text-lg font-bold text-[#1A1A2E]">
+          <DialogTitle className="text-lg font-bold text-[#15372f]">
             {t("campaignDetail.allDonors")}
           </DialogTitle>
           <DialogDescription>
@@ -222,12 +222,12 @@ function DonorListDialog({
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-start gap-2">
-                    <p className="text-sm font-bold text-[#1A1A2E] truncate">
+                    <p className="text-sm font-bold text-[#15372f] truncate">
                       {donation.is_anonymous
                         ? t("campaignDetail.anonymous")
                         : donation.donor_name}
                     </p>
-                    <span className="text-sm font-bold text-[#1DB1DB] whitespace-nowrap">
+                    <span className="text-sm font-bold text-[#086659] break-words">
                       {formatXAF(donation.net_amount)}
                     </span>
                   </div>
@@ -264,7 +264,7 @@ function DonorListDialog({
           {hasNextPage && (
             <div ref={sentinelRef} className="py-4 flex justify-center">
               {isFetchingNextPage && (
-                <Loader2 className="w-5 h-5 text-[#1DB1DB] animate-spin" />
+                <Loader2 className="w-5 h-5 text-[#086659] animate-spin" />
               )}
             </div>
           )}
@@ -278,14 +278,12 @@ function DonorListDialog({
 
         {/* CTA Footer */}
         <div className="border-t border-gray-100 px-6 py-4 bg-gray-50/80">
-          <Link
+          <GivingLink
             href={`/campaign/${campaignId}/donate/`}
             onClick={() => onOpenChange(false)}
           >
-            <Button className="w-full h-12 text-base font-bold bg-[#1DB1DB] hover:bg-[#1a9fc5] text-white rounded-full shadow-lg shadow-[#1DB1DB]/20 transition-all active:scale-[0.98]">
-              {t("campaignDetail.donateNow")}
-            </Button>
-          </Link>
+            {t("campaignDetail.donateNow")}
+          </GivingLink>
         </div>
       </DialogContent>
     </Dialog>
@@ -312,7 +310,7 @@ function DonorList({
     <>
       <div className="bg-white border border-gray-200 rounded-3xl overflow-hidden">
         <div className="px-6 pt-5 pb-3 flex items-center justify-between">
-          <h3 className="font-bold text-[#1A1A2E] text-sm">{t("campaignDetail.recentDonors")}</h3>
+          <h3 className="font-bold text-[#15372f] text-sm">{t("campaignDetail.recentDonors")}</h3>
           <span className="text-xs text-gray-400 font-medium">
             {t("campaignDetail.total")}
           </span>
@@ -332,12 +330,12 @@ function DonorList({
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-start gap-2">
-                    <p className="text-sm font-bold text-[#1A1A2E] truncate">
+                    <p className="text-sm font-bold text-[#15372f] truncate">
                       {donation.is_anonymous
                         ? t("campaignDetail.anonymous")
                         : donation.donor_name}
                     </p>
-                    <span className="text-xs font-bold text-[#1DB1DB] whitespace-nowrap">
+                    <span className="text-xs font-bold text-[#086659] break-words">
                       {formatXAF(donation.net_amount)}
                     </span>
                   </div>
@@ -368,7 +366,7 @@ function DonorList({
 
           {totalDonors > VISIBLE_DONORS && (
             <button
-              className="w-full text-xs text-gray-500 font-semibold py-2.5 hover:text-[#1DB1DB] transition-colors flex items-center justify-center gap-1 rounded-xl hover:bg-gray-50"
+              className="w-full text-xs text-gray-500 font-semibold py-2.5 hover:text-[#086659] transition-colors flex items-center justify-center gap-1 rounded-xl hover:bg-gray-50"
               onClick={() => setDialogOpen(true)}
             >
               {t("campaignDetail.viewAll", { count: totalDonors })}
@@ -434,11 +432,11 @@ function TimelineRow({ item }: { item: TimelineItem }) {
       </div>
       <div className="flex-1 pb-5">
         <div className="flex justify-between items-start">
-          <p className="font-bold text-[#1A1A2E] text-sm">{item.label}</p>
+          <p className="font-bold text-[#15372f] text-sm">{item.label}</p>
           <span
             className={cn(
               "text-sm font-black ml-4 shrink-0",
-              item.type === "donation" ? "text-green-600" : "text-[#1A1A2E]",
+              item.type === "donation" ? "text-green-600" : "text-[#15372f]",
             )}
           >
             {item.type === "donation" ? "+" : "-"}
@@ -484,9 +482,9 @@ function TransparencyDialog({
   const t = useI18n();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[85vh] flex flex-col p-0 gap-0 overflow-hidden">
+      <DialogContent className="giving-dialog sm:max-w-3xl max-h-[85vh] flex flex-col p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-gray-100">
-          <DialogTitle className="text-lg font-bold text-[#1A1A2E]">
+          <DialogTitle className="text-lg font-bold text-[#15372f]">
             {t("campaignDetail.fullTrail")}
           </DialogTitle>
           <DialogDescription>
@@ -584,7 +582,7 @@ function TransparencyTimeline({
               className={cn(
                 "px-3 py-1.5 rounded-full text-xs font-bold transition-colors capitalize border",
                 filterType === type
-                  ? "bg-[#1DB1DB] text-white border-[#1DB1DB]"
+                  ? "bg-[#086659] text-white border-[#086659]"
                   : "bg-white text-gray-500 border-gray-200 hover:border-gray-300 hover:text-gray-700",
               )}
             >
@@ -606,7 +604,7 @@ function TransparencyTimeline({
 
       {remaining > 0 && (
         <button
-          className="w-full text-xs text-gray-500 font-semibold py-3 hover:text-[#1DB1DB] transition-colors flex items-center justify-center gap-1 rounded-xl hover:bg-gray-50 mt-2"
+          className="w-full text-xs text-gray-500 font-semibold py-3 hover:text-[#086659] transition-colors flex items-center justify-center gap-1 rounded-xl hover:bg-gray-50 mt-2"
           onClick={() => setDialogOpen(true)}
         >
           {t("campaignDetail.seeAll", {
@@ -695,9 +693,9 @@ export default function CampaignDetailPage() {
     return (
       <div className="jf-public page-campaign min-h-screen bg-white">
         <Navbar publicUI />
-        <div className="pt-32 flex items-center justify-center">
+        <div role="status" className="pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-gray-400">
-            <Loader2 className="w-8 h-8 text-[#1DB1DB] animate-spin" />
+            <Loader2 className="w-8 h-8 text-[#086659] animate-spin" />
             <p className="text-sm font-medium">{t("campaignDetail.loading")}</p>
           </div>
         </div>
@@ -722,11 +720,7 @@ export default function CampaignDetailPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex justify-center pb-8">
-            <Link href="/explore">
-              <Button className="bg-[#1DB1DB] hover:bg-[#1a9fc5] text-white rounded-full px-8">
-                {t("campaignDetail.backToExplore")}
-              </Button>
-            </Link>
+            <GivingLink href="/explore">{t("campaignDetail.backToExplore")}</GivingLink>
           </CardContent>
         </Card>
       </div>
@@ -812,12 +806,12 @@ const campaignDesc =
       </Helmet>
       <Navbar publicUI />
 
-      <main className="max-w-6xl mx-auto px-4 pt-28 pb-12 md:pt-36 md:pb-20">
+      <div className="giving-frame">
         {/* ── Campaign Header ── */}
-        <div className="mb-10 md:mb-14">
+        <div className="giving-lead">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-500 hover:text-[#1DB1DB] text-sm mb-6 transition-colors font-semibold group"
+            className="flex items-center gap-2 text-gray-500 hover:text-[#086659] text-sm mb-6 transition-colors font-semibold group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             {t("campaignDetail.backToExplore")}
@@ -825,7 +819,7 @@ const campaignDesc =
 
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-[#1DB1DB]/10 text-[#1DB1DB] border-none rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider">
+              <Badge className="bg-[#086659]/10 text-[#086659] border-none rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider">
                 {campaign.event_type || t("campaignDetail.socialImpact")}
               </Badge>
               {campaign.supports_specific_person && (
@@ -835,24 +829,24 @@ const campaignDesc =
                 </Badge>
               )}
             </div>
-            <h1 className="text-3xl md:text-[52px] font-black text-[#1A1A2E] leading-[1.1] tracking-tight max-w-4xl">
+            <h1 className="text-3xl md:text-[52px] font-black text-[#15372f] leading-[1.1] tracking-tight max-w-4xl">
               {campaign.title}
             </h1>
             {campaign.location && (
               <p className="flex items-center gap-2 text-gray-500 font-medium">
-                <MapPin className="w-4 h-4 text-[#1DB1DB]" />
+                <MapPin className="w-4 h-4 text-[#086659]" />
                 {campaign.location}
               </p>
             )}
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-[1fr_400px] gap-12 lg:gap-16">
+        <div className="giving-layout">
           {/* ── Left Column: Media & Story ── */}
-          <div className="min-w-0 space-y-12">
+          <div className="min-w-0 space-y-5">
             {/* Main Image */}
             {campaign.cover_image && (
-              <div className="relative w-full rounded-[2.5rem] overflow-hidden shadow-2xl shadow-gray-200/50">
+              <div className="relative w-full rounded-3xl overflow-hidden">
                 <img
                   src={campaign.cover_image}
                   alt={campaign.title}
@@ -861,6 +855,13 @@ const campaignDesc =
               </div>
             )}
 
+            {/* Keep the same donation destination within reach before long stories. */}
+            <div className="lg:hidden">
+              <GivingLink href={`/campaign/${campaign.id}/donate/`}>
+                {t("campaignDetail.donateNow")}
+              </GivingLink>
+            </div>
+
             <Tabs defaultValue="story" className="w-full">
               <TabsList
                 className="w-full justify-start gap-6 border-b border-gray-200 bg-transparent p-0 h-auto rounded-none"
@@ -868,7 +869,7 @@ const campaignDesc =
               >
                 <TabsTrigger
                   value="story"
-                  className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[#1DB1DB] data-active:text-[#1A1A2E] data-active:bg-transparent hover:text-[#1A1A2E] transition-colors"
+                  className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[#086659] data-active:text-[#15372f] data-active:bg-transparent hover:text-[#15372f] transition-colors"
                 >
                   {isShareADrink
                   ? t("campaignDetail.ourCause")
@@ -876,7 +877,7 @@ const campaignDesc =
                 </TabsTrigger>
                 <TabsTrigger
                   value="impact"
-                  className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[#1DB1DB] data-active:text-[#1A1A2E] data-active:bg-transparent hover:text-[#1A1A2E] transition-colors"
+                  className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[#086659] data-active:text-[#15372f] data-active:bg-transparent hover:text-[#15372f] transition-colors"
                 >
                   {isShareADrink
                     ? t("campaignDetail.watchAVideo")
@@ -884,7 +885,7 @@ const campaignDesc =
                 </TabsTrigger>
                 <TabsTrigger
                   value="transparency"
-                  className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[#1DB1DB] data-active:text-[#1A1A2E] data-active:bg-transparent hover:text-[#1A1A2E] transition-colors"
+                  className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[#086659] data-active:text-[#15372f] data-active:bg-transparent hover:text-[#15372f] transition-colors"
                 >
                   {t("campaignDetail.transparency")}
                 </TabsTrigger>
@@ -893,13 +894,13 @@ const campaignDesc =
               {/* ── Story Tab ── */}
               <TabsContent
                 value="story"
-                className="pt-8 focus-visible:outline-none"
+                className="pt-6"
               >
                 {isShareADrink ? (
                   <ShareADrinkCauseContent />
                 ) : (
                   <div className="prose prose-gray max-w-none">
-                    <h2 className="text-xl font-bold text-[#1A1A2E] mb-4 font-heading">
+                    <h2 className="text-xl font-bold text-[#15372f] mb-4 font-heading">
                       {t("campaignDetail.aboutCampaign")}
                     </h2>
                     <p className="text-gray-600 leading-relaxed whitespace-pre-wrap text-[15px]">
@@ -920,7 +921,7 @@ const campaignDesc =
                         <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
                           {t("campaignDetail.started")}
                         </p>
-                        <p className="text-sm font-bold text-[#1A1A2E]">
+                        <p className="text-sm font-bold text-[#15372f]">
                           {new Date(campaign.created_at).toLocaleDateString(
                             locale,
                             { month: "long", day: "numeric", year: "numeric" },
@@ -936,7 +937,7 @@ const campaignDesc =
                         <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
                           {t("campaignDetail.category")}
                         </p>
-                        <p className="text-sm font-bold text-[#1A1A2E] capitalize">
+                        <p className="text-sm font-bold text-[#15372f] capitalize">
                           {campaign.event_type?.toLowerCase() ||
                             t("campaignDetail.generalCategory")}
                         </p>
@@ -951,7 +952,7 @@ const campaignDesc =
                           <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
                             {t("campaignDetail.ends")}
                           </p>
-                          <p className="text-sm font-bold text-[#1A1A2E]">
+                          <p className="text-sm font-bold text-[#15372f]">
                             {new Date(campaign.end_date).toLocaleDateString(
                               locale,
                               {
@@ -971,7 +972,7 @@ const campaignDesc =
               {/* ── Impact Tab ── */}
               <TabsContent
                 value="impact"
-                className="pt-8 focus-visible:outline-none"
+                className="pt-6"
               >
                 {isShareADrink ? (
                   <ShareADrinkVideoContent />
@@ -979,14 +980,14 @@ const campaignDesc =
                   <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-xl font-bold text-[#1A1A2E] font-heading">
+                      <h2 className="text-xl font-bold text-[#15372f] font-heading">
                         {t("campaignDetail.vouchersFunded")}
                       </h2>
                       <p className="text-sm text-gray-500 mt-1">
                         {t("campaignDetail.vouchersFundedDesc")}
                       </p>
                     </div>
-                    <Badge className="bg-[#1DB1DB]/10 text-[#1DB1DB] rounded-full px-3 py-1 text-xs font-bold">
+                    <Badge className="bg-[#086659]/10 text-[#086659] rounded-full px-3 py-1 text-xs font-bold">
                       {voucherFundings.length} {t("campaignDetail.total")}
                     </Badge>
                   </div>
@@ -998,11 +999,11 @@ const campaignDesc =
                           key={funding.id}
                           className="flex items-center gap-4 bg-gray-50 rounded-2xl p-4 hover:bg-gray-100 transition-colors"
                         >
-                          <div className="w-11 h-11 bg-[#1DB1DB]/10 rounded-full flex items-center justify-center shrink-0">
-                            <Award size={20} className="text-[#1DB1DB]" />
+                          <div className="w-11 h-11 bg-[#086659]/10 rounded-full flex items-center justify-center shrink-0">
+                            <Award size={20} className="text-[#086659]" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[#1A1A2E] text-sm truncate">
+                            <p className="font-bold text-[#15372f] text-sm truncate">
                               {funding.beneficiary_name ||
                                 funding.voucher?.beneficiary?.full_name ||
                                 t("campaignDetail.vulnerableBeneficiary")}
@@ -1023,7 +1024,7 @@ const campaignDesc =
                             </div>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="text-sm font-bold text-[#1DB1DB]">
+                            <p className="text-sm font-bold text-[#086659]">
                               {formatXAF(funding.amount)}
                             </p>
                             <Badge
@@ -1061,11 +1062,11 @@ const campaignDesc =
               {/* ── Transparency Tab ── */}
               <TabsContent
                 value="transparency"
-                className="pt-8 focus-visible:outline-none"
+                className="pt-6"
               >
                 <div className="space-y-6">
                   <div>
-                    <h2 className="text-xl font-bold text-[#1A1A2E] font-heading">
+                    <h2 className="text-xl font-bold text-[#15372f] font-heading">
                       {t("campaignDetail.financialTransparency")}
                     </h2>
                     <p className="text-sm text-gray-500 mt-1">
@@ -1083,18 +1084,18 @@ const campaignDesc =
           </div>
 
           {/* ── Right Column: Donation Sidebar ── */}
-          <div className="lg:sticky lg:top-24 self-start space-y-6">
+          <div className="min-w-0 lg:sticky lg:top-24 self-start space-y-5">
             {/* ── Donation Card ── */}
             <div className="bg-white border border-gray-200 rounded-3xl overflow-hidden">
-              <div className="p-6 space-y-5">
+              <div className="giving-impact space-y-5">
                 {/* Amount raised */}
                 <div className="space-y-3">
-                  <p className="text-3xl md:text-[34px] font-black text-[#1A1A2E] tracking-tight">
+                  <p className="text-3xl md:text-[34px] font-black text-[#15372f] tracking-tight">
                     {formatXAF(raisedXAF)}
                   </p>
                   <p className="text-sm text-gray-500 font-medium">
                     {t("campaignDetail.raisedOf")}{" "}
-                    <span className="font-bold text-[#1A1A2E]">
+                    <span className="font-bold text-[#15372f]">
                       {formatXAF(goalXAF)}
                     </span>{" "}
                     {t("campaignDetail.goal")}
@@ -1103,18 +1104,18 @@ const campaignDesc =
                   {/* Progress bar */}
                   <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-linear-to-r from-[#1DB1DB] to-[#1CDBC9] transition-all duration-700"
+                      className="h-full rounded-full bg-linear-to-r from-[#086659] to-[#087c73] transition-all duration-700"
                       style={{ width: `${Math.min(progressPct, 100)}%` }}
                     />
                   </div>
 
                   {/* Stats row */}
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-bold text-[#1A1A2E]">
+                    <span className="font-bold text-[#15372f]">
                       {progressPct.toFixed(2)}% {t("campaignDetail.funded")}
                     </span>
                     <span className="text-gray-500">
-                      <span className="font-bold text-[#1A1A2E]">
+                      <span className="font-bold text-[#15372f]">
                         {donations.length}
                       </span>{" "}
                       {t(
@@ -1128,14 +1129,11 @@ const campaignDesc =
 
                 {/* CTA buttons */}
                 <div className="space-y-3">
-                  <Link
+                  <GivingLink
                     href={`/campaign/${campaign.id}/donate/`}
-                    className="block"
                   >
-                    <Button className="w-full h-14 text-lg font-bold bg-[#1DB1DB] hover:bg-[#1a9fc5] text-white rounded-full shadow-lg shadow-[#1DB1DB]/25 transition-all hover:shadow-xl hover:shadow-[#1DB1DB]/30 active:scale-[0.98]">
-                      {t("campaignDetail.donateNow")}
-                    </Button>
-                  </Link>
+                    {t("campaignDetail.donateNow")}
+                  </GivingLink>
                   <Popover>
                     <PopoverTrigger
                       className="inline-flex items-center justify-center gap-2 w-full h-12 rounded-full border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors text-sm"
@@ -1174,10 +1172,14 @@ const campaignDesc =
                         ))}
                       </div>
                       <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(getShareUrl("share")).catch(() => {});
-                          setCopied(true);
-                          setTimeout(() => setCopied(false), 2000);
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(getShareUrl("share"));
+                            setCopied(true);
+                            setTimeout(() => setCopied(false), 2000);
+                          } catch {
+                            toast.error(t("general.somethingWrong"));
+                          }
                         }}
                         className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-gray-100 text-gray-700 text-xs font-semibold hover:bg-gray-200 transition-colors mt-2"
                       >
@@ -1192,14 +1194,14 @@ const campaignDesc =
               <div className="border-t border-gray-100 px-6 py-4">
                 <div className="flex items-center gap-3">
                   {campaign.donor && !isShareADrink ? (
-                    <Avatar className="w-10 h-10 bg-[#1DB1DB]">
+                    <Avatar className="w-10 h-10 bg-[#086659]">
                       <AvatarImage
                         src={campaign.donor?.user?.profile_picture ?? undefined}
                       />
                       <AvatarFallback>{organizerInitial}</AvatarFallback>
                     </Avatar>
                   ) : (
-                    <div className="w-10 h-10 bg-[#1DB1DB] rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
+                    <div className="w-10 h-10 bg-[#086659] rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
                       {organizerInitial}
                     </div>
                   )}
@@ -1209,7 +1211,7 @@ const campaignDesc =
                       {t("campaignDetail.organizedBy")}
                     </p>
                     {(campaign.donor || isShareADrink) && (
-                      <p className="text-sm font-bold text-[#1A1A2E] truncate">
+                      <p className="text-sm font-bold text-[#15372f] truncate">
                         {isShareADrink
                           ? organizerName
                           : `${campaign.donor?.user?.first_name ?? ""} ${campaign.donor?.user?.last_name ?? ""}`.trim()}
@@ -1231,11 +1233,11 @@ const campaignDesc =
             {/* ── Impact Reference ──
             <div className="bg-gray-50 border border-gray-200 rounded-3xl p-5 space-y-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-[#1DB1DB]/10 rounded-full flex items-center justify-center">
-                  <HandHeart size={18} className="text-[#1DB1DB]" />
+                <div className="w-9 h-9 bg-[#086659]/10 rounded-full flex items-center justify-center">
+                  <HandHeart size={18} className="text-[#086659]" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-[#1A1A2E]">
+                  <p className="text-sm font-bold text-[#15372f]">
                     Your impact
                   </p>
                   <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">
@@ -1257,7 +1259,7 @@ const campaignDesc =
                     <span className="text-xs text-gray-500 font-medium">
                       {label}
                     </span>
-                    <span className="text-xs font-bold text-[#1A1A2E]">
+                    <span className="text-xs font-bold text-[#15372f]">
                       {amt}
                     </span>
                   </div>
@@ -1271,7 +1273,7 @@ const campaignDesc =
             */}
 
             {/* ── Trust Badges ── */}
-            <div className="flex items-center justify-center gap-6 py-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 py-2">
               <div className="flex items-center gap-1.5 text-xs text-gray-400">
                 <ShieldCheck className="w-4 h-4" />
                 <span className="font-medium">{t("campaignDetail.secure")}</span>
@@ -1287,7 +1289,7 @@ const campaignDesc =
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
