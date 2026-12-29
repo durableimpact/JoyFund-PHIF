@@ -267,7 +267,13 @@ export default function Navbar({
             </span>
           </a>
 
-          <LocaleSwitcher dark={useDark} className={publicUI ? "max-xl:hidden" : undefined} />
+          {publicUI ? (
+            <div className="hidden xl:block">
+              <LocaleSwitcher />
+            </div>
+          ) : (
+            <LocaleSwitcher dark={useDark} />
+          )}
           {(publicUI || activePath === "/") && (
             <Link
               href={individualDonateHref}
