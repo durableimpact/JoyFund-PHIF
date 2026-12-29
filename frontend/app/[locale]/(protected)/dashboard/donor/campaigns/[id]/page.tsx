@@ -135,7 +135,7 @@ export default function CampaignDetailPage() {
   return (
     <div className="min-h-screen" style={{ background: "var(--background)" }}>
       {/* ── Header ── */}
-      <div className="container mx-auto px-4 pt-32 pb-0">
+      <div className="container mx-auto pt-2 pb-0">
         <button
           onClick={() => router.back()}
           className="flex items-center gap-2 text-sm text-gray-400 hover:text-gray-600 transition-colors mb-6"
@@ -150,13 +150,13 @@ export default function CampaignDetailPage() {
               <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${sc}`}>{campaign.status}</span>
               <span className="text-xs text-gray-400">{campaign.event_type}</span>
             </div>
-            <h1 className="text-2xl font-black text-[#1A1A2E] leading-tight">{campaign.title}</h1>
+            <h1 className="text-2xl font-black text-[var(--joy-ink)] leading-tight">{campaign.title}</h1>
           </div>
         </div>
 
         {/* ── Progress ── */}
         <div className="mb-6 space-y-3">
-          <div className="flex items-baseline gap-3">
+          <div className="flex flex-wrap items-baseline gap-3">
             <span className="text-3xl font-black" style={{ color: 'var(--primary)' }}>{formatXAF(campaign.total_net_raised || 0)}</span>
             <span className="text-xs text-gray-400">{t("dashboard.donor.goalOf", { amount: formatXAF(campaign.goal_amount || 0) })}</span>
             <span className="text-sm font-bold text-gray-500 ml-auto hidden sm:inline">{t("dashboard.donor.percentFunded", { pct: pct.toFixed(0) })}</span>
@@ -172,17 +172,17 @@ export default function CampaignDetailPage() {
         </div>
 
         {/* ── Content: Tabs + Sidebar ── */}
-        <div className="grid md:grid-cols-[1fr_280px] gap-10">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-6">
           <div className="min-w-0">
             <Tabs defaultValue="overview" className="w-full">
-              <TabsList variant="line" className="w-full justify-start gap-6 border-b border-gray-200 bg-transparent p-0 h-auto rounded-none">
-                <TabsTrigger value="overview" className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[var(--primary)] data-active:text-[#1A1A2E] data-active:bg-transparent hover:text-[#1A1A2E] transition-colors">
+              <TabsList variant="line" className="w-full justify-start gap-1 sm:gap-6 border-b border-gray-200 bg-transparent p-0 h-auto rounded-none">
+                <TabsTrigger value="overview" className="whitespace-normal min-w-0 rounded-none border-b-2 border-transparent px-1 py-3 text-xs sm:text-sm font-semibold text-gray-500 data-active:border-[var(--primary)] data-active:text-[var(--joy-ink)] data-active:bg-transparent hover:text-[var(--joy-ink)] transition-colors">
                   {t("dashboard.donor.tabOverview")}
                 </TabsTrigger>
-                <TabsTrigger value="donations" className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[var(--primary)] data-active:text-[#1A1A2E] data-active:bg-transparent hover:text-[#1A1A2E] transition-colors">
+                <TabsTrigger value="donations" className="whitespace-normal min-w-0 rounded-none border-b-2 border-transparent px-1 py-3 text-xs sm:text-sm font-semibold text-gray-500 data-active:border-[var(--primary)] data-active:text-[var(--joy-ink)] data-active:bg-transparent hover:text-[var(--joy-ink)] transition-colors">
                   {t("dashboard.donor.tabDonations", { count: donations.length })}
                 </TabsTrigger>
-                <TabsTrigger value="analytics" className="rounded-none border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-gray-500 data-active:border-[var(--primary)] data-active:text-[#1A1A2E] data-active:bg-transparent hover:text-[#1A1A2E] transition-colors">
+                <TabsTrigger value="analytics" className="whitespace-normal min-w-0 rounded-none border-b-2 border-transparent px-1 py-3 text-xs sm:text-sm font-semibold text-gray-500 data-active:border-[var(--primary)] data-active:text-[var(--joy-ink)] data-active:bg-transparent hover:text-[var(--joy-ink)] transition-colors">
                   {t("dashboard.donor.tabAnalytics")}
                 </TabsTrigger>
               </TabsList>
@@ -201,21 +201,21 @@ export default function CampaignDetailPage() {
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
                         <p className="text-[10px] font-bold uppercase text-gray-400 mb-0.5">{t("dashboard.donor.detailCreated")}</p>
-                        <p className="text-[#1A1A2E] font-medium">{campaign.created_at ? fmtDate(campaign.created_at) : "—"}</p>
+                        <p className="text-[var(--joy-ink)] font-medium">{campaign.created_at ? fmtDate(campaign.created_at) : "—"}</p>
                       </div>
                       {campaign.end_date && (
                         <div>
                           <p className="text-[10px] font-bold uppercase text-gray-400 mb-0.5">{t("dashboard.donor.detailEnds")}</p>
-                          <p className="text-[#1A1A2E] font-medium">{fmtDate(campaign.end_date)}</p>
+                          <p className="text-[var(--joy-ink)] font-medium">{fmtDate(campaign.end_date)}</p>
                         </div>
                       )}
                       <div>
                         <p className="text-[10px] font-bold uppercase text-gray-400 mb-0.5">{t("dashboard.donor.detailVisibility")}</p>
-                        <p className="text-[#1A1A2E] font-medium">{campaign.is_public ? t("dashboard.donor.visibilityPublic") : t("dashboard.donor.visibilityPrivate")}</p>
+                        <p className="text-[var(--joy-ink)] font-medium">{campaign.is_public ? t("dashboard.donor.visibilityPublic") : t("dashboard.donor.visibilityPrivate")}</p>
                       </div>
                       <div>
                         <p className="text-[10px] font-bold uppercase text-gray-400 mb-0.5">{t("dashboard.donor.detailGoal")}</p>
-                        <p className="text-[#1A1A2E] font-medium">{formatXAF(campaign.goal_amount || 0)} XAF</p>
+                        <p className="text-[var(--joy-ink)] font-medium">{formatXAF(campaign.goal_amount || 0)} XAF</p>
                       </div>
                     </div>
                   </section>
@@ -254,7 +254,7 @@ export default function CampaignDetailPage() {
                       {donations.map((d: any) => (
                         <div key={d.id} className="grid grid-cols-12 gap-4 py-4 border-b border-gray-100 items-center">
                           <div className="col-span-5 min-w-0">
-                            <p className="text-sm font-medium text-[#1A1A2E] truncate">{d.is_anonymous ? t("general.anonymous") : d.donor_name}</p>
+                            <p className="text-sm font-medium text-[var(--joy-ink)] truncate">{d.is_anonymous ? t("general.anonymous") : d.donor_name}</p>
                           </div>
                           <div className="col-span-2">
                             <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
@@ -298,8 +298,8 @@ export default function CampaignDetailPage() {
                             </LineChart>
                           </ChartContainer>
                           <div className="flex gap-8 mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500">
-                            <span>{t("dashboard.donor.chartTotal")} <strong className="text-[#1A1A2E]">{formatXAF(Number(chartData.totals.amount))}</strong></span>
-                            <span>{t("dashboard.donor.chartCount")} <strong className="text-[#1A1A2E]">{chartData.totals.count}</strong></span>
+                            <span>{t("dashboard.donor.chartTotal")} <strong className="text-[var(--joy-ink)]">{formatXAF(Number(chartData.totals.amount))}</strong></span>
+                            <span>{t("dashboard.donor.chartCount")} <strong className="text-[var(--joy-ink)]">{chartData.totals.count}</strong></span>
                           </div>
                         </>
                       ) : <p className="text-sm text-gray-400 py-8 text-center">{t("dashboard.donor.noDonationsInPeriod")}</p>}
@@ -320,8 +320,8 @@ export default function CampaignDetailPage() {
                     {analytics ? (
                       <div className="bg-white rounded-xl p-5 border border-gray-100 space-y-5">
                         <div className="flex items-baseline gap-8">
-                          <div><span className="text-2xl font-black text-[#1A1A2E]">{analytics.unique_views}</span><span className="text-xs text-gray-400 ml-1.5">{t("dashboard.donor.analyticsUnique")}</span></div>
-                          <div><span className="text-2xl font-black text-[#1A1A2E]">{analytics.total_views}</span><span className="text-xs text-gray-400 ml-1.5">{t("dashboard.donor.analyticsTotal")}</span></div>
+                          <div><span className="text-2xl font-black text-[var(--joy-ink)]">{analytics.unique_views}</span><span className="text-xs text-gray-400 ml-1.5">{t("dashboard.donor.analyticsUnique")}</span></div>
+                          <div><span className="text-2xl font-black text-[var(--joy-ink)]">{analytics.total_views}</span><span className="text-xs text-gray-400 ml-1.5">{t("dashboard.donor.analyticsTotal")}</span></div>
                         </div>
                         {analytics.sources && Object.keys(analytics.sources).length > 0 && (
                           <div>

@@ -91,7 +91,7 @@ export default function ReceptionistVouchers() {
               ) : vouchers.map((v) => (
                 <tr key={v.id} className="border-b border-gray-50 hover:bg-gray-50">
                   <td className="p-4 font-mono text-sm font-bold">
-                    <Link href={`/dashboard/receptionist/vouchers/${v.id}`} className="text-gray-900 hover:text-[#1D75DB] hover:underline">
+                    <Link href={`/dashboard/receptionist/vouchers/${v.id}`} className="text-gray-900 hover:text-[var(--joy-sea)] hover:underline">
                       {v.voucher_code}
                     </Link>
                   </td>

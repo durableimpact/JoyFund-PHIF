@@ -178,7 +178,7 @@ export default function AdminCampaignDetailPage() {
             <button 
               onClick={() => window.location.reload()} 
               className="btn-primary px-6 py-2 rounded-xl text-sm font-bold text-white"
-              style={{ background: '#471DDB' }}
+              style={{ background: 'var(--joy-sea)' }}
             >
               {t('systemAdmin.campaigns.detail.retryFetch')}
             </button>
@@ -248,7 +248,7 @@ export default function AdminCampaignDetailPage() {
               </div>
             )}
             <div className="p-4 md:p-6">
-              <div className="flex items-center gap-2 mb-2 text-[#471DDB] font-bold text-xs uppercase tracking-wider">
+              <div className="flex items-center gap-2 mb-2 text-[var(--joy-sea)] font-bold text-xs uppercase tracking-wider">
                 <Tag size={14} />
                 {campaign.event_type}
               </div>
@@ -261,7 +261,7 @@ export default function AdminCampaignDetailPage() {
 
               <div className="grid sm:grid-cols-2 gap-4 mt-8 pt-6 border-t border-gray-100">
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                  <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-[#471DDB] shadow-sm">
+                  <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-[var(--joy-sea)] shadow-sm">
                     {donor.profile_picture ? (
                       <Image
                         src={donor.profile_picture}
@@ -286,7 +286,7 @@ export default function AdminCampaignDetailPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                  <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-[#471DDB] shadow-sm">
+                  <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-[var(--joy-sea)] shadow-sm">
                     <Calendar size={20} />
                   </div>
                   <div>
@@ -307,7 +307,7 @@ export default function AdminCampaignDetailPage() {
           <div className="card p-4 md:p-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4 min-w-0">
               <div className="flex items-center gap-2 shrink-0">
-                <div className="p-2 bg-[#471DDB]/10 rounded-lg text-[#471DDB]">
+                <div className="p-2 bg-[var(--joy-sea)]/10 rounded-lg text-[var(--joy-sea)]">
                   <TrendingUp size={20} />
                 </div>
                 <h3 className="text-lg font-bold text-gray-900">
@@ -328,7 +328,7 @@ export default function AdminCampaignDetailPage() {
                       onClick={() => setTxFilter(key)}
                       className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all whitespace-nowrap ${
                         txFilter === key
-                          ? "bg-[#471DDB] text-white shadow-sm"
+                          ? "bg-[var(--joy-sea)] text-white shadow-sm"
                           : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"
                       }`}
                     >
@@ -442,7 +442,7 @@ export default function AdminCampaignDetailPage() {
                     <button
                       key={d.id}
                       onClick={() => setSelectedDonation(d)}
-                      className="w-full text-left border border-gray-100 rounded-xl p-4 space-y-2 hover:border-[#471DDB]/20 hover:bg-[#471DDB]/[0.02] transition-all"
+                      className="w-full text-left border border-gray-100 rounded-xl p-4 space-y-2 hover:border-[var(--joy-sea)]/20 hover:bg-[var(--joy-sea)]/[0.02] transition-all"
                     >
                       <div className="flex justify-between items-start">
                         <div className="flex items-center gap-2">
@@ -494,7 +494,7 @@ export default function AdminCampaignDetailPage() {
                           <tr
                             key={d.id}
                             onClick={() => setSelectedDonation(d)}
-                            className="group hover:bg-[#471DDB]/[0.02] cursor-pointer transition-colors"
+                            className="group hover:bg-[var(--joy-sea)]/[0.02] cursor-pointer transition-colors"
                           >
                             <td className="p-3">
                               <div className="flex items-center gap-2">
@@ -565,7 +565,7 @@ export default function AdminCampaignDetailPage() {
                     {/* Donor + Status Header */}
                     <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#471DDB]/10 flex items-center justify-center text-[#471DDB]">
+                        <div className="w-10 h-10 rounded-full bg-[var(--joy-sea)]/10 flex items-center justify-center text-[var(--joy-sea)]">
                           <UserIcon size={18} />
                         </div>
                         <div>
@@ -682,7 +682,7 @@ export default function AdminCampaignDetailPage() {
                     className="p-4 bg-gray-50 rounded-2xl border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#471DDB] shadow-sm shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[var(--joy-sea)] shadow-sm shrink-0">
                         <Building2 size={20} />
                       </div>
                       <div>
@@ -733,7 +733,7 @@ export default function AdminCampaignDetailPage() {
         {/* Right Column: Financials & Events */}
         <div className="space-y-6">
           {/* Wallet Summary */}
-          <div className="card p-4 md:p-6 bg-[#471DDB] text-white">
+          <div className="card p-4 md:p-6 bg-[var(--joy-sea)] text-white">
             <h3 className="font-bold text-white/80 text-xs uppercase tracking-wider mb-6 flex items-center gap-2">
               <Wallet size={14} />
               {t('systemAdmin.campaigns.detail.campaignWallet')}
@@ -796,7 +796,7 @@ export default function AdminCampaignDetailPage() {
           {/* Timeline / Events */}
           <div className="card p-4 md:p-6">
             <h3 className="font-bold text-gray-900 text-sm mb-6 flex items-center gap-2">
-              <Clock size={18} className="text-[#471DDB]" />
+              <Clock size={18} className="text-[var(--joy-sea)]" />
               {t('systemAdmin.campaigns.detail.statusHistory')}
             </h3>
             <div className="space-y-6 relative before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100">
@@ -921,7 +921,7 @@ export default function AdminCampaignDetailPage() {
           <div className="card p-4 md:p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-gray-900 text-sm flex items-center gap-2">
-                <Eye size={18} className="text-[#471DDB]" />
+                <Eye size={18} className="text-[var(--joy-sea)]" />
                 {t('systemAdmin.campaigns.detail.viewAnalytics')}
               </h3>
               <div className="flex gap-0.5 bg-gray-50 p-0.5 rounded-lg border border-gray-100">
@@ -931,7 +931,7 @@ export default function AdminCampaignDetailPage() {
                     onClick={() => setAnalyticsPeriod(p)}
                     className={`px-2 py-1 text-[10px] font-bold rounded-md transition-all ${
                       analyticsPeriod === p
-                        ? "bg-[#471DDB] text-white shadow-sm"
+                        ? "bg-[var(--joy-sea)] text-white shadow-sm"
                         : "text-gray-500 hover:text-gray-700"
                     }`}
                   >
@@ -944,8 +944,8 @@ export default function AdminCampaignDetailPage() {
             {analytics ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-[#471DDB]/5 rounded-xl p-3 text-center">
-                    <div className="text-xl font-black text-[#471DDB]">{analytics.unique_views}</div>
+                  <div className="bg-[var(--joy-sea)]/5 rounded-xl p-3 text-center">
+                    <div className="text-xl font-black text-[var(--joy-sea)]">{analytics.unique_views}</div>
                     <div className="text-[9px] text-gray-500 font-bold uppercase tracking-tight">{t('systemAdmin.campaigns.detail.uniqueViews')}</div>
                   </div>
                   <div className="bg-gray-50 rounded-xl p-3 text-center">
@@ -965,7 +965,7 @@ export default function AdminCampaignDetailPage() {
                             <span className="text-[10px] font-bold text-gray-600 w-14 capitalize">{src}</span>
                             <div className="flex-1 bg-gray-100 rounded-full h-1.5">
                               <div
-                                className="h-1.5 rounded-full transition-all duration-500 bg-[#471DDB]"
+                                className="h-1.5 rounded-full transition-all duration-500 bg-[var(--joy-sea)]"
                                 style={{
                                   width: `${analytics.unique_views > 0 ? (stats.unique / analytics.unique_views) * 100 : 0}%`,
                                 }}

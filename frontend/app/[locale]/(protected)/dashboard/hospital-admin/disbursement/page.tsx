@@ -172,7 +172,7 @@ export default function HospitalAdminDisbursements() {
                       <Link
                         href={`/dashboard/hospital-admin/disbursement/${d.id}`}
                         className="text-xs font-semibold"
-                        style={{ color: "#1D75DB" }}
+                        style={{ color: "var(--joy-sea)" }}
                       >
                         {t('hospitalAdmin.disbursement.view')}
                       </Link>

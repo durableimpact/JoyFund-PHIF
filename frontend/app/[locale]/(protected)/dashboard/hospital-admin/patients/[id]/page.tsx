@@ -190,7 +190,7 @@ export default function HospitalPatientDetailPage() {
                       </div>
                     </button>
                     {docUrl && (
-                      <a href={fullUrl} target="_blank" rel="noopener noreferrer" download className="p-1.5 text-gray-400 hover:text-[#1D75DB] rounded-lg hover:bg-blue-50 transition-colors shrink-0" title={t('hospitalAdmin.patientDetail.download')}>
+                      <a href={fullUrl} target="_blank" rel="noopener noreferrer" download className="p-1.5 text-gray-400 hover:text-[var(--joy-sea)] rounded-lg hover:bg-blue-50 transition-colors shrink-0" title={t('hospitalAdmin.patientDetail.download')}>
                         <Download size={14} />
                       </a>
                     )}
@@ -273,7 +273,7 @@ function DocPreview({ doc }: { doc: BeneficiaryDocument }) {
           <FileText size={48} className="text-gray-300" />
           <p className="text-sm text-gray-500">{t('hospitalAdmin.patientDetail.cannotPreview')}</p>
           <a href={fullUrl} target="_blank" rel="noopener noreferrer" download
-            className="py-2 px-4 rounded-xl font-semibold text-sm text-white" style={{ background: '#1D75DB' }}>
+            className="py-2 px-4 rounded-xl font-semibold text-sm text-white" style={{ background: 'var(--joy-sea)' }}>
             {t('hospitalAdmin.patientDetail.download')}
           </a>
         </div>

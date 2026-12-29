@@ -87,7 +87,7 @@ export default function HospitalAdminMedicalClaimDetailPage() {
           <p className="text-xs text-gray-400 mt-1 font-mono">#{String(claim.id).slice(-8)}</p>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-black" style={{ color: '#1D75DB' }}>{formatXAF(totalCost)}</p>
+          <p className="text-2xl font-black" style={{ color: 'var(--joy-sea)' }}>{formatXAF(totalCost)}</p>
           <p className="text-xs text-gray-400">{t('hospitalAdmin.medicalClaim.detail.totalCost')}</p>
         </div>
       </div>
@@ -136,7 +136,7 @@ export default function HospitalAdminMedicalClaimDetailPage() {
                       <tr key={item.id || i} className="border-b border-gray-50">
                         <td className="p-2 text-gray-400">{i + 1}</td>
                         <td className="p-2 font-medium text-gray-900">{item.name}</td>
-                        <td className="p-2 text-right font-semibold" style={{ color: '#1D75DB' }}>{formatXAF(Number(item.amount))}</td>
+                        <td className="p-2 text-right font-semibold" style={{ color: 'var(--joy-sea)' }}>{formatXAF(Number(item.amount))}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -144,7 +144,7 @@ export default function HospitalAdminMedicalClaimDetailPage() {
                     <tr>
                       <td className="p-2" />
                       <td className="p-2 text-right">{t('hospitalAdmin.medicalClaim.detail.total')}</td>
-                      <td className="p-2 text-right" style={{ color: '#1D75DB' }}>{formatXAF(totalCost)}</td>
+                      <td className="p-2 text-right" style={{ color: 'var(--joy-sea)' }}>{formatXAF(totalCost)}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -154,9 +154,9 @@ export default function HospitalAdminMedicalClaimDetailPage() {
 
           {/* ── FULL VOUCHER DETAIL ── */}
           {voucherId && (
-            <div className="space-y-5 border-t-2 border-[#1D75DB]/20 pt-5">
+            <div className="space-y-5 border-t-2 border-[var(--joy-sea)]/20 pt-5">
               <h2 className="text-sm font-black text-gray-900 uppercase tracking-wide flex items-center gap-2">
-                <Ticket size={14} style={{ color: '#1D75DB' }} /> {t('hospitalAdmin.medicalClaim.detail.associatedVoucher')}
+                <Ticket size={14} style={{ color: 'var(--joy-sea)' }} /> {t('hospitalAdmin.medicalClaim.detail.associatedVoucher')}
               </h2>
 
               {vLoading ? (
@@ -224,7 +224,7 @@ export default function HospitalAdminMedicalClaimDetailPage() {
                         {[...(voucher.events || [])].reverse().map((event: any, i: number, arr: any[]) => (
                           <div key={event.id || i} className="flex gap-3 pb-3">
                             <div className="flex flex-col items-center">
-                              <div className="w-2 h-2 rounded-full mt-1.5" style={{ background: '#1D75DB' }} />
+                              <div className="w-2 h-2 rounded-full mt-1.5" style={{ background: 'var(--joy-sea)' }} />
                               {i < arr.length - 1 && <div className="w-px flex-1 bg-gray-200 mt-1" />}
                             </div>
                             <div className="flex-1 min-w-0">
@@ -267,7 +267,7 @@ export default function HospitalAdminMedicalClaimDetailPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-xs font-semibold hover:underline block mb-2 truncate"
-                        style={{ color: '#1D75DB' }}
+                        style={{ color: 'var(--joy-sea)' }}
                       >
                         {t('hospitalAdmin.medicalClaim.detail.viewDocument')}
                       </a>

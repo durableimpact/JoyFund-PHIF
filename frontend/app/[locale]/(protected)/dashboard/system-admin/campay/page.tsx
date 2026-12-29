@@ -116,7 +116,7 @@ export default function CampayPage() {
         {/* <button
           onClick={() => { resetForm(); setShowDisburseForm(true); }}
           className="btn-admin text-sm flex items-center gap-2"
-          style={{ background: '#471DDB' }}
+          style={{ background: 'var(--joy-sea)' }}
         >
           <Phone size={16} /> Disburse via CamPay
         </button> */}
@@ -166,7 +166,7 @@ export default function CampayPage() {
           <button
             type="submit" disabled={txLoading}
             className="btn-admin text-sm px-5 py-2.5 text-white rounded-xl font-semibold hover:opacity-90 flex items-center gap-2 shrink-0"
-            style={{ background: '#471DDB' }}
+            style={{ background: 'var(--joy-sea)' }}
           >
             {txLoading && <Loader2 size={14} className="animate-spin" />}
             {t('systemAdmin.campay.lookupButton')}
@@ -249,7 +249,7 @@ export default function CampayPage() {
 
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={() => setShowDisburseForm(false)} className="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-semibold hover:bg-gray-50">{t('systemAdmin.campay.cancel')}</button>
-                <button type="submit" disabled={disburseMutation.isPending} className="px-4 py-2 text-white rounded-xl text-sm font-semibold hover:opacity-90 flex items-center gap-2" style={{ background: '#471DDB' }}>
+                <button type="submit" disabled={disburseMutation.isPending} className="px-4 py-2 text-white rounded-xl text-sm font-semibold hover:opacity-90 flex items-center gap-2" style={{ background: 'var(--joy-sea)' }}>
                   {disburseMutation.isPending && <Loader2 size={16} className="animate-spin" />}
                   {disburseMutation.isPending ? t('systemAdmin.campay.processing') : t('systemAdmin.campay.disburse')}
                 </button>

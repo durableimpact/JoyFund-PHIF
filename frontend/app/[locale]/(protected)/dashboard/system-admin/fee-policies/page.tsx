@@ -74,40 +74,40 @@ export default function FeePoliciesPage() {
           <h1 className="text-2xl font-black text-gray-900">{t('systemAdmin.feePolicies.title')}</h1>
           <p className="text-gray-500 text-sm">{t('systemAdmin.feePolicies.subtitle')}</p>
         </div>
-        <button onClick={() => setShowCreate(true)} className="btn-admin text-sm flex items-center gap-2" style={{ background: '#471DDB' }}>
+        <button onClick={() => setShowCreate(true)} className="btn-admin text-sm flex items-center gap-2" style={{ background: 'var(--joy-sea)' }}>
           <Plus size={15} /> {t('systemAdmin.feePolicies.addPolicy')}
         </button>
       </div>
 
       {(showCreate || editingId !== null) && (
-        <div className="card p-4 md:p-5 mb-6 border border-[#471DDB]/20">
+        <div className="card p-4 md:p-5 mb-6 border border-[var(--joy-sea)]/20">
           <h3 className="font-bold text-gray-900 mb-4">{editingId ? t('systemAdmin.feePolicies.editTitle') : t('systemAdmin.feePolicies.newTitle')}</h3>
           {error && <p className="text-red-500 text-xs mb-3">{error}</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('systemAdmin.feePolicies.name')}</label>
               <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#471DDB]" />
+                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[var(--joy-sea)]" />
             </div>
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('systemAdmin.feePolicies.description')}</label>
               <input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#471DDB]" />
+                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[var(--joy-sea)]" />
             </div>
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('systemAdmin.feePolicies.platformFee')}</label>
               <input type="number" step="0.01" value={form.platform_fee_percentage} onChange={e => setForm(f => ({ ...f, platform_fee_percentage: parseFloat(e.target.value) || 0 }))}
-                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#471DDB]" />
+                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[var(--joy-sea)]" />
             </div>
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('systemAdmin.feePolicies.escrowFee')}</label>
               <input type="number" step="0.01" value={form.escrow_fee_percentage} onChange={e => setForm(f => ({ ...f, escrow_fee_percentage: parseFloat(e.target.value) || 0 }))}
-                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#471DDB]" />
+                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[var(--joy-sea)]" />
             </div>
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('systemAdmin.feePolicies.active')}</label>
               <select value={String(form.is_active)} onChange={e => setForm(f => ({ ...f, is_active: e.target.value === "true" }))}
-                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#471DDB] bg-white">
+                className="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[var(--joy-sea)] bg-white">
                 <option value="true">{t('systemAdmin.feePolicies.activeOption')}</option>
                 <option value="false">{t('systemAdmin.feePolicies.inactiveOption')}</option>
               </select>
@@ -115,7 +115,7 @@ export default function FeePoliciesPage() {
           </div>
           <div className="flex gap-2">
             <button onClick={() => editingId ? updateMut.mutate({ id: editingId, data: form }) : createMut.mutate()}
-              className="btn-admin text-sm px-4 py-2" style={{ background: '#471DDB' }}>
+              className="btn-admin text-sm px-4 py-2" style={{ background: 'var(--joy-sea)' }}>
               {editingId ? t('systemAdmin.feePolicies.updateBtn') : t('systemAdmin.feePolicies.createBtn')}
             </button>
             <button onClick={() => { setShowCreate(false); setEditingId(null); resetForm(); }}
@@ -137,8 +137,8 @@ export default function FeePoliciesPage() {
                 <div key={p.id} className="border border-gray-100 rounded-xl p-4 space-y-2">
                   <div className="flex justify-between text-sm"><span className="text-gray-500 font-medium">{t('systemAdmin.feePolicies.colName')}</span><span className="font-semibold text-gray-900">{p.name}</span></div>
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.feePolicies.colDescription')}</span><span className="text-gray-600 truncate max-w-[200px]">{p.description || "—"}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.feePolicies.colPlatformFee')}</span><span className="font-semibold text-[#471DDB]">{p.platform_fee_percentage}%</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.feePolicies.colEscrowFee')}</span><span className="font-semibold text-[#1DB1DB]">{p.escrow_fee_percentage}%</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.feePolicies.colPlatformFee')}</span><span className="font-semibold text-[var(--joy-sea)]">{p.platform_fee_percentage}%</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.feePolicies.colEscrowFee')}</span><span className="font-semibold text-[var(--joy-sea)]">{p.escrow_fee_percentage}%</span></div>
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.feePolicies.colStatus')}</span><span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${p.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{p.is_active ? t('systemAdmin.feePolicies.activeOption') : t('systemAdmin.feePolicies.inactiveOption')}</span></div>
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.feePolicies.colCreated')}</span><span className="text-gray-400 text-xs">{formatDate(p.created_at)}</span></div>
                   <div className="flex justify-end gap-2 pt-1">
@@ -166,8 +166,8 @@ export default function FeePoliciesPage() {
                       <td className="py-3 text-gray-400 font-mono text-xs">{p.id}</td>
                       <td className="py-3 font-semibold text-gray-900">{p.name}</td>
                       <td className="py-3 text-gray-600 max-w-[180px] truncate">{p.description || "—"}</td>
-                      <td className="py-3 font-semibold text-[#471DDB]">{p.platform_fee_percentage}%</td>
-                      <td className="py-3 font-semibold text-[#1DB1DB]">{p.escrow_fee_percentage}%</td>
+                      <td className="py-3 font-semibold text-[var(--joy-sea)]">{p.platform_fee_percentage}%</td>
+                      <td className="py-3 font-semibold text-[var(--joy-sea)]">{p.escrow_fee_percentage}%</td>
                       <td className="py-3">
                         <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${p.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                           {p.is_active ? t('systemAdmin.feePolicies.activeOption') : t('systemAdmin.feePolicies.inactiveOption')}

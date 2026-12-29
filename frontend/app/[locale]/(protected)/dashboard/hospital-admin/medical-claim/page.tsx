@@ -84,12 +84,12 @@ export default function HospitalAdminMedicalClaims() {
               ) : claims.map((c) => (
                 <tr key={c.id} className="border-b border-gray-50 hover:bg-gray-50">
                   <td className="p-4 font-mono text-xs font-bold">
-                    <Link href={`/dashboard/hospital-admin/medical-claim/${c.id}`} className="text-gray-900 hover:text-[#1D75DB] hover:underline">
+                    <Link href={`/dashboard/hospital-admin/medical-claim/${c.id}`} className="text-gray-900 hover:text-[var(--joy-sea)] hover:underline">
                       #{String(c.id).slice(-8)}
                     </Link>
                   </td>
                   <td className="p-4 text-gray-700 text-xs">{c.hospital_name || '—'}</td>
-                  <td className="p-4 font-semibold" style={{ color: '#1D75DB' }}>{formatXAF(Number(c.total_cost || 0))}</td>
+                  <td className="p-4 font-semibold" style={{ color: 'var(--joy-sea)' }}>{formatXAF(Number(c.total_cost || 0))}</td>
                   <td className="p-4"><span className={`badge ${statusColor(c.claim_status)}`}>{c.claim_status.replace(/_/g, ' ')}</span></td>
                   <td className="p-4 text-gray-400 text-xs">{c.submitted_at ? formatDate(c.submitted_at) : '—'}</td>
                   <td className="p-4 text-gray-400 text-xs">{c.service_completed_at ? formatDate(c.service_completed_at) : '—'}</td>

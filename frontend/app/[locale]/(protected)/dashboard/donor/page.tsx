@@ -108,7 +108,7 @@ export default function DonorDashboardPage() {
   return (
     <div className="min-h-[calc(100vh-4rem)]">
       {/* ── Greeting hero ── */}
-      <section className="container mx-auto pt-6 pb-8 px-4 animate-slide-up" style={{ animationDelay: "0ms", animationFillMode: "forwards" }}>
+      <section className="joy-intro mb-6 animate-slide-up" style={{ animationDelay: "0ms", animationFillMode: "forwards" }}>
         <p className="text-sm text-gray-400 mb-1 font-medium tracking-wide">{getGreeting(t)}</p>
         <h1 className="font-display text-4xl sm:text-5xl leading-[1.1] text-[var(--text)] mb-4">
           {firstName}.
@@ -136,15 +136,15 @@ export default function DonorDashboardPage() {
       </section>
 
       {/* ── Stat strip ── */}
-      <section className="container mx-auto px-4 pb-10 animate-slide-up" style={{ animationDelay: "80ms", animationFillMode: "forwards" }}>
-        <div className="flex items-center gap-0 border-y border-gray-200/80">
+      <section className="mb-8 animate-slide-up" style={{ animationDelay: "80ms", animationFillMode: "forwards" }}>
+        <div className="joy-metrics">
           {[
             { label: t("dashboard.donor.statRaised"), value: loading ? "—" : formatXAF(totalRaised), highlight: true },
             { label: t("dashboard.donor.statFunds"), value: loading ? "—" : String(campaignCount) },
             { label: t("dashboard.donor.statLives"), value: loading ? "—" : String(livesImpacted) },
             { label: t("dashboard.donor.statDonated"), value: loading ? "—" : formatXAF(totalDonated) },
           ].map((stat, i) => (
-            <div key={stat.label} className="flex-1 py-4 px-4 first:pl-0 last:pr-0">
+            <div key={stat.label} className="card p-5">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400 mb-1">{stat.label}</p>
               <p className={`font-display text-lg sm:text-xl ${stat.highlight ? "text-[var(--text)]" : "text-gray-700"}`}>
                 {stat.value}
@@ -155,8 +155,8 @@ export default function DonorDashboardPage() {
       </section>
 
       {/* ── Campaigns + Recent gifts ── */}
-      <section className="container mx-auto px-4 pb-16">
-        <div className="grid md:grid-cols-[1fr_280px] gap-10">
+      <section className="pb-16">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(280px,1fr)] xl:grid-cols-[2fr_1fr] gap-6">
           {/* Campaigns */}
           <div className="min-w-0 animate-slide-up" style={{ animationDelay: "160ms", animationFillMode: "forwards" }}>
             <div className="flex items-center justify-between mb-5">

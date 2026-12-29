@@ -49,7 +49,7 @@ export default function HospitalAdminLayout({
     <ProtectedRoute requiredRole={"HOSPITAL_ADMIN"}>
       <DashboardShell
         navItems={NAV}
-        accentColor="#1D75DB"
+        accentColor="var(--joy-sea)"
         brandLabel={t('systemAdmin.users.tabHospitalAdmins')}
         brandSub={t('hospitalAdmin.dashboard.title')}
         hospitalName={hospitalName}

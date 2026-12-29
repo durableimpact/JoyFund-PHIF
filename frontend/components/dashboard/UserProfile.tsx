@@ -150,16 +150,16 @@ export default function UserProfile() {
   }
 
   return (
-    <div className="max-w-5xl py-4 px-4 sm:px-6 lg:px-1">
+    <div className="max-w-5xl mx-auto">
       {/* ── Page header ── */}
-      <header className="mb-8 sm:mb-10">
+      <header className="joy-intro mb-6">
         <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "var(--primary)" }}>
           {t("dashboard.sidebar.profile")}
         </p>
         <h1 className="text-2xl sm:text-3xl font-black text-[#1A1A2E]">{t("dashboard.donor.profileSettings")}</h1>
       </header>
 
-      <div className="grid lg:grid-cols-[280px_1fr] gap-6 lg:gap-8 items-start">
+      <div className="grid xl:grid-cols-[280px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
         {/* ── Left: Identity card ── */}
         <div className="bg-white rounded-2xl border border-gray-100 p-6 lg:text-center">
           <div className="flex items-center gap-4 lg:flex-col lg:mb-0 mb-0">
@@ -209,7 +209,7 @@ export default function UserProfile() {
           <section className="bg-white rounded-2xl border border-gray-100 p-5 sm:p-8">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "var(--primary)" + "15" }}>
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "var(--joy-mint)" }}>
                   <User size={16} style={{ color: "var(--primary)" }} />
                 </div>
                 <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400">{t("dashboard.donor.sectionPersonalInfo")}</h2>
@@ -301,7 +301,7 @@ export default function UserProfile() {
           {/* Security */}
           <section className="bg-white rounded-2xl border border-gray-100 p-5 sm:p-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "var(--primary)" + "15" }}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "var(--joy-mint)" }}>
                 <Shield size={16} style={{ color: "var(--primary)" }} />
               </div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400">{t("dashboard.donor.sectionSecurity")}</h2>

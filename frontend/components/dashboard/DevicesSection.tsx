@@ -109,7 +109,7 @@ export default function DevicesSection() {
   return (
     <div className="space-y-4">
       {/* Header bar */}
-      <div className="flex items-center justify-between">
+      <div className="joy-intro flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-gray-900">{t("dashboard.donor.securityDevices")}</h1>
           <p className="text-sm text-gray-500 mt-1">{t("dashboard.donor.manageDevicesDesc")}</p>
@@ -130,7 +130,7 @@ export default function DevicesSection() {
           <Loader2 size={22} className="animate-spin text-gray-300" />
         </div>
       ) : devices.length === 0 ? (
-        <div className="text-center py-20 text-gray-400">
+        <div className="card p-8 text-center text-gray-500">
           <Smartphone size={36} className="mx-auto mb-3 opacity-50" />
           <p className="font-semibold text-sm">{t("dashboard.donor.noDevices")}</p>
           <p className="text-xs mt-1">{t("dashboard.donor.devicesAppearAfterLogin")}</p>

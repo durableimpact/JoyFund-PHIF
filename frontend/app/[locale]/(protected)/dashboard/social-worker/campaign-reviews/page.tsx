@@ -420,7 +420,7 @@ export default function CampaignReviewsPage() {
 
       {/* Filters + Search */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-6">
-        <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
+        <div className="flex flex-wrap gap-1 bg-[var(--joy-mint)] rounded-xl p-1">
           {filters.map((f) => (
             <button
               key={f.key}
@@ -480,7 +480,7 @@ export default function CampaignReviewsPage() {
               <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-bold text-[#1A1A2E] truncate">
+                    <h3 className="font-bold text-[var(--joy-ink)] truncate">
                       {review.title}
                     </h3>
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
@@ -565,7 +565,7 @@ export default function CampaignReviewsPage() {
                           setAssignDialogOpen(true);
                         }}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-colors"
-                        style={{ background: "#0D9488" }}
+                        style={{ background: "var(--joy-sea)" }}
                       >
                         <UserCheck size={12} />
                         {t("socialWorker.reviews.assignToSW")}
@@ -579,7 +579,7 @@ export default function CampaignReviewsPage() {
                         }
                         disabled={assignMutation.isPending}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-colors"
-                        style={{ background: "#0D9488" }}
+                        style={{ background: "var(--joy-sea)" }}
                       >
                         <UserCheck size={12} />
                         {t("socialWorker.reviews.assignToMe")}
@@ -677,7 +677,7 @@ export default function CampaignReviewsPage() {
               {t("general.cancel")}
             </Button>
             <Button
-              style={{ background: "#0D9488" }}
+              style={{ background: "var(--joy-sea)" }}
               onClick={() => adminAssignMutation.mutate()}
               disabled={!selectedSWId || adminAssignMutation.isPending}
             >
@@ -710,7 +710,7 @@ export default function CampaignReviewsPage() {
 
           {/* Mode toggle (social worker only) */}
           {!isSystemAdmin && (
-            <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
+            <div className="flex flex-wrap gap-1 bg-[var(--joy-mint)] rounded-xl p-1">
               <button
                 onClick={() => setVerifyMode("existing")}
                 className={`flex-1 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
@@ -1046,7 +1046,7 @@ export default function CampaignReviewsPage() {
 
             {verifyMode === "existing" && (
               <Button
-                style={{ background: "#0D9488" }}
+                style={{ background: "var(--joy-sea)" }}
                 onClick={() => verifyMutation.mutate()}
                 disabled={!selectedBeneficiaryId || verifyMutation.isPending}
               >
@@ -1068,7 +1068,7 @@ export default function CampaignReviewsPage() {
                 {createStep < CREATE_STEPS.length - 1 ? (
                   <Button
                     type="button"
-                    style={{ background: "#0D9488" }}
+                    style={{ background: "var(--joy-sea)" }}
                     onClick={nextCreateStep}
                   >
                     {t("socialWorker.createBeneficiary.continue")}
@@ -1078,7 +1078,7 @@ export default function CampaignReviewsPage() {
                   <Button
                     type="submit"
                     form="create-beneficiary-form"
-                    style={{ background: "#0D9488" }}
+                    style={{ background: "var(--joy-sea)" }}
                     disabled={createAndVerifyMutation.isPending}
                   >
                     {createAndVerifyMutation.isPending && (

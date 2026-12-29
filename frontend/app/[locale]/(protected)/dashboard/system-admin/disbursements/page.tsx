@@ -161,7 +161,7 @@ export default function DisbursementsPage() {
           <h1 className="text-2xl font-black text-gray-900">{t('systemAdmin.disbursements.title')}</h1>
           <p className="text-gray-500 text-sm">{t('systemAdmin.disbursements.subtitle')}</p>
         </div>
-        <button onClick={() => { resetForm(); setShowRecordModal(true); }} className="btn-admin text-sm flex items-center gap-2" style={{ background: '#471DDB' }}>
+        <button onClick={() => { resetForm(); setShowRecordModal(true); }} className="btn-admin text-sm flex items-center gap-2" style={{ background: 'var(--joy-sea)' }}>
           <Plus size={16} /> Record Disbursement
         </button>
       </div>
@@ -271,7 +271,7 @@ export default function DisbursementsPage() {
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={() => setShowRecordModal(false)} className="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-semibold hover:bg-gray-50">{t('systemAdmin.disbursements.cancel')}</button>
-                <button type="submit" disabled={createMutation.isPending} className="px-4 py-2 text-white rounded-xl text-sm font-semibold hover:opacity-90 flex items-center gap-2" style={{ background: '#471DDB' }}>
+                <button type="submit" disabled={createMutation.isPending} className="px-4 py-2 text-white rounded-xl text-sm font-semibold hover:opacity-90 flex items-center gap-2" style={{ background: 'var(--joy-sea)' }}>
                   {createMutation.isPending && <Loader2 size={16} className="animate-spin" />} {t('systemAdmin.disbursements.recordAndDisburse')}
                 </button>
               </div>

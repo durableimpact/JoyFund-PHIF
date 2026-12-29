@@ -247,7 +247,7 @@ export default function AdminAnalytics() {
           </div>
           <button
             className="btn-admin text-sm flex items-center gap-2"
-            style={{ background: "#471DDB" }}
+            style={{ background: "var(--joy-sea)" }}
             onClick={() => alert(t('systemAdmin.analytics.exportComingSoon'))}
           >
             <Download size={16} /> {t('systemAdmin.analytics.export')}
@@ -364,7 +364,7 @@ export default function AdminAnalytics() {
             </h3>
             <div className="text-right">
               <div className="text-xs text-gray-500">{t('systemAdmin.analytics.periodTotal')}</div>
-              <div className="text-sm font-bold text-[#471DDB]">
+              <div className="text-sm font-bold text-[var(--joy-sea)]">
                 {dailyActivity?.summary?.donations_count ?? 0} {t('systemAdmin.analytics.donationsLower')}
               </div>
             </div>
@@ -612,7 +612,7 @@ export default function AdminAnalytics() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">{t('systemAdmin.analytics.totalRaisedPeriod')}</span>
-                  <span className="font-bold text-[#471DDB]">
+                  <span className="font-bold text-[var(--joy-sea)]">
                     {formatXAF(campaignPerf?.total_raised ?? 0)}
                   </span>
                 </div>
@@ -924,7 +924,7 @@ export default function AdminAnalytics() {
                 <div className="pt-2 border-t border-gray-100">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-gray-500">{t('systemAdmin.analytics.totalUsers')}</span>
-                    <span className="text-sm font-black text-[#471DDB]">
+                    <span className="text-sm font-black text-[var(--joy-sea)]">
                       {roleSummary?.total_users ?? 0}
                     </span>
                   </div>
@@ -948,7 +948,7 @@ export default function AdminAnalytics() {
               {/* Hospital KPIs */}
               <div className="flex items-center gap-4">
                 <div className="text-center">
-                  <div className="text-2xl font-black text-[#471DDB]">
+                  <div className="text-2xl font-black text-[var(--joy-sea)]">
                     {hospitalNetwork?.total_hospitals?.current ?? 0}
                   </div>
                   <div className="text-xs text-gray-500">{t('systemAdmin.analytics.totalHospitals')}</div>
@@ -1035,7 +1035,7 @@ export default function AdminAnalytics() {
                               {h.city}
                             </span>
                           </div>
-                          <span className="text-xs font-bold text-[#471DDB]">
+                          <span className="text-xs font-bold text-[var(--joy-sea)]">
                             {h.vouchers_redeemed} {t('systemAdmin.analytics.vouchersLabel')}
                           </span>
                         </div>

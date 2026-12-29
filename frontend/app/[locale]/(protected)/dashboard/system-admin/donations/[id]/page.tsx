@@ -50,7 +50,7 @@ export default function DonationDetailPage() {
         {/* Donation Info */}
         <div className="card p-6 space-y-4">
           <div className="flex items-center gap-2 mb-4">
-            <Gift size={18} className="text-[#471DDB]" />
+            <Gift size={18} className="text-[var(--joy-sea)]" />
             <h2 className="font-bold text-gray-900">{t('systemAdmin.donations.detail.donationSection')}</h2>
           </div>
           <div className="space-y-3">
@@ -66,7 +66,7 @@ export default function DonationDetailPage() {
         {/* Donor Info */}
         <div className="card p-6 space-y-4">
           <div className="flex items-center gap-2 mb-4">
-            <User size={18} className="text-[#471DDB]" />
+            <User size={18} className="text-[var(--joy-sea)]" />
             <h2 className="font-bold text-gray-900">{t('systemAdmin.donations.detail.donorSection')}</h2>
           </div>
           <div className="space-y-3">
@@ -84,7 +84,7 @@ export default function DonationDetailPage() {
         {/* Payment Info */}
         <div className="md:col-span-2 card p-6 space-y-4">
           <div className="flex items-center gap-2 mb-4">
-            <CreditCard size={18} className="text-[#471DDB]" />
+            <CreditCard size={18} className="text-[var(--joy-sea)]" />
             <h2 className="font-bold text-gray-900">{t('systemAdmin.donations.detail.paymentSection')}</h2>
           </div>
           {payment ? (

@@ -68,7 +68,7 @@ export default function SocialWorkerBeneficiaries() {
         <Link
           href="/dashboard/social-worker/beneficiaries/create"
           className="btn-admin text-sm flex items-center gap-2"
-          style={{ background: "#0D9488" }}
+          style={{ background: "var(--joy-sea)" }}
         >
           <Plus size={16} /> {t("socialWorker.beneficiaries.enrollBeneficiary")}
         </Link>

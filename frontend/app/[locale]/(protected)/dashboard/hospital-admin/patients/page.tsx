@@ -89,7 +89,7 @@ export default function HospitalAdminPatients() {
                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
                           {(b.full_name || '?').charAt(0)}
                         </div>
-                        <Link href={`/dashboard/hospital-admin/patients/${b.id}`} className="font-semibold text-gray-900 hover:text-[#1D75DB]">
+                        <Link href={`/dashboard/hospital-admin/patients/${b.id}`} className="font-semibold text-gray-900 hover:text-[var(--joy-sea)]">
                           {b.full_name}
                         </Link>
                       </div>

@@ -69,7 +69,7 @@ export default function HospitalAdminDashboard() {
 
   return (
     <>
-      <div className="mb-6">
+      <div className="joy-intro mb-6">
         <h1 className="text-2xl font-black text-gray-900">{t('hospitalAdmin.dashboard.title')}</h1>
         {hospital && (
           <p className="text-gray-500 text-sm">
@@ -80,9 +80,9 @@ export default function HospitalAdminDashboard() {
         )}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="joy-metrics mb-8">
         {kpis.map(k => (
-          <div key={k.label} className="card p-5" style={{ borderTop: `3px solid ${k.color}` }}>
+          <div key={k.label} className="card p-5">
             <div className="flex items-start justify-between mb-2">
               <k.icon size={18} style={{ color: k.color }} />
               <span className="text-xs text-gray-400">{k.sub}</span>
@@ -120,7 +120,7 @@ export default function HospitalAdminDashboard() {
         {hospital && (
           <div className="card p-5">
             <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <Building2 size={16} style={{ color: '#1D75DB' }} /> {t('hospitalAdmin.dashboard.hospitalInfo')}
+              <Building2 size={16} style={{ color: 'var(--joy-sea)' }} /> {t('hospitalAdmin.dashboard.hospitalInfo')}
             </h3>
             <div className="space-y-2 text-sm">
               {[

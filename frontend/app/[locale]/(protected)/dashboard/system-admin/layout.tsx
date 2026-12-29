@@ -64,7 +64,7 @@ export default function SystemAdminLayout({
     <ProtectedRoute requiredRole="SYSTEM_ADMIN">
       <DashboardShell
         navItems={NAV}
-        accentColor="#471DDB"
+        accentColor="var(--joy-sea)"
         brandLabel={t('systemAdmin.users.tabSystemAdmins')}
         brandSub={t('dashboard.admin.systemOverview')}
       >

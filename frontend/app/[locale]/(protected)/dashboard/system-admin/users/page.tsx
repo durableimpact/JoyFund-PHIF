@@ -129,7 +129,7 @@ export default function UsersPage() {
         <Link
           href="/dashboard/system-admin/users/create"
           className="btn-admin text-sm flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-start"
-          style={{ background: "#471DDB" }}
+          style={{ background: "var(--joy-sea)" }}
         >
           <Plus size={16} /> {t('systemAdmin.users.createUser')}
         </Link>

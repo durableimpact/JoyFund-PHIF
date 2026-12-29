@@ -1,0 +1,163 @@
+@font-face {
+  font-family: JoyInter;
+  src: url("/font/Inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Keep tokens on the authenticated layout even after client-side navigation. */
+.joy-workspace {
+  --joy-ink: #15372f;
+  --joy-sea: #087c73;
+  --joy-leaf: #daf6a7;
+  --joy-mint: #e4f2e9;
+  --joy-line: #d9e6de;
+  --joy-shadow: 0 2px 4px #15372f06, 0 8px 24px #15372f08;
+  --background: #f5f8f1;
+  --foreground: var(--joy-ink);
+  --text: var(--joy-ink);
+  --primary: var(--joy-sea);
+  --admin: var(--joy-sea);
+  --font-montserrat: JoyInter, system-ui, sans-serif;
+  font-family: var(--font-montserrat);
+  color: var(--joy-ink);
+  background: var(--background);
+  overflow-wrap: anywhere;
+}
+
+.joy-workspace :is(.font-display, h1, h2, h3, input, textarea, select, button) {
+  font-family: var(--font-montserrat);
+}
+
+.joy-workspace main {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+  container-type: inline-size;
+}
+
+.joy-workspace :is(.grid > *, main, form, fieldset) { min-width: 0; }
+.joy-workspace .text-gray-900 { color: var(--joy-ink); }
+.joy-workspace :is(.text-gray-400, .text-gray-500) { color: #52675f; }
+
+.joy-workspace h1 {
+  font-size: clamp(1.45rem, 3vw, 2.1rem);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.joy-workspace header.sticky {
+  border-color: var(--joy-line);
+  box-shadow: 0 2px 12px #15372f08;
+}
+
+.joy-workspace header.sticky button { min-height: 40px; min-width: 40px; }
+.joy-workspace [aria-current="page"] { font-weight: 700; }
+.joy-workspace nav a { min-height: 44px; }
+
+.joy-workspace :is(.card, .card-sm, .bg-white.rounded-2xl, .bg-white.rounded-3xl) {
+  border-color: var(--joy-line);
+  border-radius: 1.25rem;
+  box-shadow: var(--joy-shadow);
+}
+
+.joy-workspace .joy-intro {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: radial-gradient(ellipse at top right, var(--joy-leaf), transparent 55%), var(--joy-mint);
+  border-radius: 1.6rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.joy-workspace .joy-intro h1 { margin-bottom: .45rem; color: var(--joy-ink); }
+.joy-workspace .joy-intro p { max-width: 62ch; color: #36574d; }
+
+.joy-workspace .joy-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.joy-workspace .joy-metrics > .card:first-child {
+  background: var(--joy-leaf);
+  border-color: transparent;
+}
+
+.joy-workspace .joy-metrics :is(.font-black, .font-display) {
+  /* KPI values previously used inline role colors, including light yellow. */
+  color: var(--joy-ink) !important;
+  font-size: clamp(1.4rem, 3cqi, 2rem);
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+
+.joy-workspace :is(.btn-primary, .btn-admin, .joy-intro :is(button, a).text-white) {
+  background: var(--joy-sea) !important;
+  color: white;
+  min-height: 44px;
+  border-radius: .9rem;
+}
+
+.joy-workspace :is(button, a):is(.card, .btn-primary, .btn-admin):hover {
+  box-shadow: 0 5px 16px #15372f24;
+}
+
+.joy-workspace :is(input:not([type]), input.input-field, textarea, select, [data-slot="input"]) {
+  border-color: #a5bdb2;
+  border-radius: .75rem;
+  max-width: 100%;
+}
+
+.joy-workspace :focus-visible {
+  outline: 3px solid var(--joy-sea);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+  scroll-margin-block: 5rem;
+}
+
+.joy-workspace :disabled { cursor: not-allowed; }
+.joy-workspace :is([aria-invalid="true"], [role="alert"]) { border-color: #b33a35; }
+.joy-workspace .animate-pulse.bg-gray-100 { background-color: var(--joy-mint); }
+.joy-workspace p.text-center.py-6 { padding-block: 2rem; text-wrap: balance; }
+
+.joy-workspace :is(.overflow-x-auto, div:has(> table)) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.joy-workspace table {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+
+.joy-workspace thead th { background: var(--joy-mint); color: var(--joy-ink); }
+.joy-workspace tbody tr:is(:hover, :focus-within) { background-color: #f1f8f4; }
+.joy-workspace .badge { line-height: 1.4; max-width: 100%; }
+.joy-workspace .badge:is(.bg-green-100, .bg-emerald-100) { background: #def5e5; color: #125439; }
+.joy-workspace .badge:is(.bg-yellow-100, .bg-amber-100) { background: #fff1cd; color: #804500; }
+.joy-workspace .badge.bg-red-100 { background: #ffebe9; color: #972923; }
+.joy-workspace .badge.bg-blue-100 { background: #e1effe; color: #184c78; }
+
+.joy-workspace :is(dialog, [role="dialog"], .fixed.inset-0 > .bg-white) {
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 1.4rem;
+  box-shadow: 0 18px 64px #15372f33;
+}
+
+@container (max-width: 44rem) {
+  .joy-workspace main .flex.justify-between:has(h1) { flex-wrap: wrap; gap: .75rem; }
+  .joy-workspace main :is(.card, .card-sm):is(.p-6, .p-8, .p-10) { padding: 1rem; }
+  .joy-workspace main table { min-width: max-content; }
+}
+
+@container (max-width: 26rem) {
+  .joy-workspace main .grid.grid-cols-2:not([class*="col-span"]):has(> .card) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

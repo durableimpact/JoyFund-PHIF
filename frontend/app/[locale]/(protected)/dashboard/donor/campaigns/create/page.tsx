@@ -255,24 +255,25 @@ function CreateCampaignContent() {
 
   return (
     <div className="h-full" style={{ background: 'var(--background)' }}>
-      <div className="pt-24 pb-16 px-4">
+      <div className="pt-2 pb-16 sm:px-4">
         <div className="mx-auto max-w-6xl">
           {visibleStep < 5 && (
-            <div className="flex items-center gap-4 mb-8">
+            <div className="flex items-center gap-2 sm:gap-4 mb-8">
               <button
+                aria-label={t("general.back")}
                 onClick={() => router.back()}
                 className="flex items-center justify-center w-10 h-10 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 <ArrowLeft size={20} className="text-gray-600" />
               </button>
-              <div className="flex items-center justify-center gap-2 flex-1 mr-10">
+              <div className="flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:mr-10">
                 {steps.map((s, i) => (
-                  <div key={s} className="flex items-center gap-2">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i + 1 <= visibleStep ? 'text-white' : 'bg-gray-200 text-gray-400'}`}
+                  <div key={s} className="flex items-center gap-1 sm:gap-2">
+                    <div className={`size-6 sm:size-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i + 1 <= visibleStep ? 'text-white' : 'bg-gray-200 text-gray-400'}`}
                       style={i + 1 <= visibleStep ? { background: 'var(--primary)' } : {}}>
                       {i + 1 < visibleStep ? <Check size={14} /> : i + 1}
                     </div>
-                    {i < steps.length - 1 && <div className="w-8 h-0.5" style={{ background: i + 1 < visibleStep ? 'var(--primary)' : '#e5e7eb' }} />}
+                    {i < steps.length - 1 && <div className="w-3 sm:w-8 h-0.5" style={{ background: i + 1 < visibleStep ? 'var(--primary)' : '#e5e7eb' }} />}
                   </div>
                 ))}
               </div>
@@ -284,7 +285,7 @@ function CreateCampaignContent() {
           {/* Step 1 — Event Type */}
           {visibleStep === 1 && (
             <div className="card p-6">
-              <h2 className="font-bold text-xl text-[#1A1A2E] mb-1">{t('donor.campaigns.create.whatCelebrating')}</h2>
+              <h2 className="font-bold text-xl text-[var(--joy-ink)] mb-1">{t('donor.campaigns.create.whatCelebrating')}</h2>
               <p className="text-gray-500 text-sm mb-6">{t('donor.campaigns.create.chooseMilestone')}</p>
               <div className="grid grid-cols-2 gap-3 mb-5">
                 {EVENT_TYPES.map(e => {
@@ -294,7 +295,7 @@ function CreateCampaignContent() {
                       className={`p-4 rounded-2xl border-2 text-left transition-all ${eventType === e.id ? 'text-white' : 'border-gray-200 hover:border-gray-300 bg-white'}`}
                       style={eventType === e.id ? { borderColor: 'var(--primary)', background: 'var(--primary)' } : {}}>
                       <div className={`mb-2 ${eventType === e.id ? 'text-white' : 'text-gray-500'}`}><Icon size={22} /></div>
-                      <div className={`font-bold text-sm ${eventType === e.id ? 'text-white' : 'text-[#1A1A2E]'}`}>{eventTypeT(e.id)}</div>
+                      <div className={`font-bold text-sm ${eventType === e.id ? 'text-white' : 'text-[var(--joy-ink)]'}`}>{eventTypeT(e.id)}</div>
                       <div className={`text-xs mt-0.5 ${eventType === e.id ? 'text-white/80' : 'text-gray-500'}`}>{eventTypeDescT(e.id)}</div>
                     </button>
                   );
@@ -302,7 +303,7 @@ function CreateCampaignContent() {
               </div>
               <div className="mb-6">
                 <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 block">{t('donor.campaigns.create.campaignColour')}</label>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   {COLORS.map(c => (
                     <button key={c} onClick={() => setCoverColor(c)}
                       className={`w-8 h-8 rounded-full transition-transform ${coverColor === c ? 'scale-125 ring-2 ring-offset-2 ring-blue-400' : 'hover:scale-110'}`}
@@ -320,7 +321,7 @@ function CreateCampaignContent() {
           {/* Step 2 — Details */}
           {visibleStep === 2 && (
             <div className="card p-6 space-y-4">
-              <h2 className="font-bold text-xl text-[#1A1A2E] mb-1">{t('donor.campaigns.create.campaignDetails')}</h2>
+              <h2 className="font-bold text-xl text-[var(--joy-ink)] mb-1">{t('donor.campaigns.create.campaignDetails')}</h2>
               
               {/* Cover Image */}
               <div>
@@ -346,7 +347,7 @@ function CreateCampaignContent() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center hover:border-[#1DB1DB] transition-colors"
+                      className="w-full border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center hover:border-[var(--joy-sea)] transition-colors"
                     >
                       <ImagePlus size={32} className="mx-auto text-gray-400 mb-2" />
                       <p className="text-sm font-medium text-gray-700">{t('donor.campaigns.create.clickToUploadCover')}</p>
@@ -458,7 +459,7 @@ function CreateCampaignContent() {
           {/* Step 3 — Goal */}
           {visibleStep === 3 && (
             <div className="card p-6 space-y-5">
-              <h2 className="font-bold text-xl text-[#1A1A2E] mb-1">{t('donor.campaigns.create.setGoal')}</h2>
+              <h2 className="font-bold text-xl text-[var(--joy-ink)] mb-1">{t('donor.campaigns.create.setGoal')}</h2>
               <div>
                 <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('donor.campaigns.create.goalAmount')}</label>
                 <input className="input-field font-mono text-lg" type="number" min={6000} step={6000}
@@ -501,7 +502,7 @@ function CreateCampaignContent() {
           {/* Step 4 — Preview */}
           {visibleStep === 4 && !publishedCampaign && (
             <div className="card p-6">
-              <h2 className="font-bold text-xl text-[#1A1A2E] mb-4">{t('donor.campaigns.create.preview')}</h2>
+              <h2 className="font-bold text-xl text-[var(--joy-ink)] mb-4">{t('donor.campaigns.create.preview')}</h2>
               <p className="mb-5 text-sm text-gray-600">{t('donor.campaigns.create.initialPaymentBeforePublication')}</p>
               <div className="flex gap-3">
                 <button className="btn-outline flex-1 flex items-center justify-center gap-2" onClick={() => setStep(3)}>
@@ -543,7 +544,7 @@ function CreateCampaignContent() {
               ) : (
                 // Donation form
                 <>
-                  <h2 className="font-bold text-xl text-[#1A1A2E] mb-1">{t('donor.campaigns.create.makeInitialDonation')}</h2>
+                  <h2 className="font-bold text-xl text-[var(--joy-ink)] mb-1">{t('donor.campaigns.create.makeInitialDonation')}</h2>
                   {initialStatus === 'FAILED' && <p role="alert" className="text-sm text-red-700">{t('donate.paymentFailedRetry')}</p>}
                   <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
                     <p className="text-sm text-blue-900">
@@ -654,7 +655,7 @@ function CreateCampaignContent() {
               >
                 <Check size={28} />
               </div>
-              <h2 className="text-2xl font-black text-[#1A1A2E] mb-2">{t(publishedCampaign.is_public ? 'donor.campaigns.create.joyFundIsLive' : 'donor.campaigns.create.initialPaymentConfirmed')}</h2>
+              <h2 className="text-2xl font-black text-[var(--joy-ink)] mb-2">{t(publishedCampaign.is_public ? 'donor.campaigns.create.joyFundIsLive' : 'donor.campaigns.create.initialPaymentConfirmed')}</h2>
               <p className="text-gray-500 text-sm mb-5">{t(publishedCampaign.is_public ? 'donor.campaigns.create.shareToCollect' : publishedCampaign.publication_state === 'awaiting_review' ? 'donor.campaigns.create.awaitingBeneficiaryReview' : publishedCampaign.publication_state === 'rejected' ? 'donor.campaigns.create.beneficiaryReviewRejected' : 'donor.campaigns.create.notYetPublic')}</p>
               <div className="bg-gray-50 rounded-2xl p-4 mb-5 text-left space-y-1 text-sm">
                 <div className="flex justify-between">
@@ -698,7 +699,7 @@ function CreateCampaignContent() {
           </div>
           <aside className="min-w-0 lg:sticky lg:top-24" aria-labelledby="campaign-preview-heading">
             <div className="card space-y-4 p-5">
-              <h2 id="campaign-preview-heading" className="text-base font-bold text-[#1A1A2E]">{t('donor.campaigns.create.livePreview')}</h2>
+              <h2 id="campaign-preview-heading" className="text-base font-bold text-[var(--joy-ink)]">{t('donor.campaigns.create.livePreview')}</h2>
               {coverPreview ? (
                 <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-100">
                   <Image unoptimized src={coverPreview} alt={t('donor.campaigns.create.campaignCoverAlt')} fill className="object-cover" />
@@ -707,7 +708,7 @@ function CreateCampaignContent() {
               <div className="flex items-center gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: coverColor }}>{userInitials}</div>
                 <div className="min-w-0">
-                  <p className="break-words text-lg font-bold text-[#1A1A2E]">{campaignCreatedForDonation?.title || effectiveTitle}</p>
+                  <p className="break-words text-lg font-bold text-[var(--joy-ink)]">{campaignCreatedForDonation?.title || effectiveTitle}</p>
                   <p className="text-xs text-gray-500">{eventTypeT(campaignCreatedForDonation?.event_type || eventType)}</p>
                 </div>
               </div>
@@ -727,7 +728,7 @@ function CreateCampaignContent() {
 
 export default function CreateCampaignPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-[#1DB1DB] border-t-transparent rounded-full animate-spin" /></div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-[var(--joy-sea)] border-t-transparent rounded-full animate-spin" /></div>}>
       <CreateCampaignContent />
     </Suspense>
   );

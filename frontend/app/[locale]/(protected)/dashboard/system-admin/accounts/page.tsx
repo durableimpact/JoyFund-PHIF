@@ -42,8 +42,8 @@ export default function AccountsPage() {
         {/* Escrow Account */}
         <div className="card p-6 border-t-4" style={{ borderTopColor: '#1DB1DB' }}>
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-[#1DB1DB]/10 flex items-center justify-center">
-              <Wallet size={20} className="text-[#1DB1DB]" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--joy-sea)]/10 flex items-center justify-center">
+              <Wallet size={20} className="text-[var(--joy-sea)]" />
             </div>
             <div>
               <h3 className="font-bold text-gray-900">{t('systemAdmin.accounts.escrowAccount')}</h3>
@@ -54,7 +54,7 @@ export default function AccountsPage() {
             <div className="h-12 bg-gray-100 rounded-xl animate-pulse" />
           ) : (
             <>
-              <div className="text-3xl font-black text-[#1DB1DB]">{formatXAF(escrow?.balance ?? 0)}</div>
+              <div className="text-3xl font-black text-[var(--joy-sea)]">{formatXAF(escrow?.balance ?? 0)}</div>
               <div className="mt-3 text-xs text-gray-400">{t('systemAdmin.accounts.updated')} {formatDate(escrow?.updated_at ?? null)}</div>
             </>
           )}
@@ -63,8 +63,8 @@ export default function AccountsPage() {
         {/* Fee Account */}
         <div className="card p-6 border-t-4" style={{ borderTopColor: '#471DDB' }}>
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-[#471DDB]/10 flex items-center justify-center">
-              <Banknote size={20} className="text-[#471DDB]" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--joy-sea)]/10 flex items-center justify-center">
+              <Banknote size={20} className="text-[var(--joy-sea)]" />
             </div>
             <div>
               <h3 className="font-bold text-gray-900">{t('systemAdmin.accounts.feeAccount')}</h3>
@@ -75,7 +75,7 @@ export default function AccountsPage() {
             <div className="h-12 bg-gray-100 rounded-xl animate-pulse" />
           ) : (
             <>
-              <div className="text-3xl font-black text-[#471DDB]">{formatXAF(fee?.balance ?? 0)}</div>
+              <div className="text-3xl font-black text-[var(--joy-sea)]">{formatXAF(fee?.balance ?? 0)}</div>
               <div className="mt-3 text-xs text-gray-400">{t('systemAdmin.accounts.updated')} {formatDate(fee?.updated_at ?? null)}</div>
             </>
           )}
@@ -86,7 +86,7 @@ export default function AccountsPage() {
       <div className="card p-4 md:p-6">
         <h3 className="font-bold text-gray-900 mb-4">{t('systemAdmin.accounts.allAccounts')}</h3>
         {aLoading ? (
-          <div className="flex items-center justify-center py-8"><Loader2 className="w-5 h-5 text-[#471DDB] animate-spin" /></div>
+          <div className="flex items-center justify-center py-8"><Loader2 className="w-5 h-5 text-[var(--joy-sea)] animate-spin" /></div>
         ) : !allAccounts?.results?.length ? (
           <p className="text-gray-400 text-sm text-center py-8">{t('systemAdmin.accounts.noAccounts')}</p>
         ) : (
@@ -96,7 +96,7 @@ export default function AccountsPage() {
               {allAccounts.results.map((a: Account) => (
                 <div key={a.id} className="border border-gray-100 rounded-xl p-4 space-y-2">
                   <div className="flex justify-between text-sm"><span className="text-gray-500 font-medium">{t('systemAdmin.accounts.name')}</span><span className="font-semibold text-gray-900">{a.name}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.accounts.balance')}</span><span className="font-bold" style={{ color: '#471DDB' }}>{formatXAF(a.balance)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.accounts.balance')}</span><span className="font-bold" style={{ color: 'var(--joy-sea)' }}>{formatXAF(a.balance)}</span></div>
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.accounts.created')}</span><span className="text-gray-400 text-xs">{formatDate(a.created_at)}</span></div>
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.accounts.updated')}</span><span className="text-gray-400 text-xs">{formatDate(a.updated_at)}</span></div>
                 </div>
@@ -116,7 +116,7 @@ export default function AccountsPage() {
                   {allAccounts.results.map((a: Account) => (
                     <tr key={a.id} className="border-b border-gray-50">
                       <td className="py-3 font-semibold text-gray-900">{a.name}</td>
-                      <td className="py-3 font-bold" style={{ color: '#471DDB' }}>{formatXAF(a.balance)}</td>
+                      <td className="py-3 font-bold" style={{ color: 'var(--joy-sea)' }}>{formatXAF(a.balance)}</td>
                       <td className="py-3 text-gray-400 text-xs">{formatDate(a.created_at)}</td>
                       <td className="py-3 text-gray-400 text-xs">{formatDate(a.updated_at)}</td>
                     </tr>

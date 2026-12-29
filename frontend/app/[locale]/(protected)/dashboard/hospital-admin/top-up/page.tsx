@@ -153,7 +153,7 @@ export default function HospitalAdminTopUpRequests() {
                       <button
                         onClick={() => handleViewDetail(r.id)}
                         className="text-xs font-semibold"
-                        style={{ color: "#1D75DB" }}
+                        style={{ color: "var(--joy-sea)" }}
                       >
                         {t('hospitalAdmin.topUp.view')}
                       </button>

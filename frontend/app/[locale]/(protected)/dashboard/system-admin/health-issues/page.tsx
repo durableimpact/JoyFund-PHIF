@@ -280,7 +280,7 @@ export default function HealthIssuesPage() {
                           <button
                             onClick={() => openVoucherCreate(hi.id!)}
                             className="text-[10px] font-bold px-2 py-1 rounded-lg text-white hover:opacity-90 transition-colors flex items-center gap-1"
-                            style={{ background: '#471DDB' }}
+                            style={{ background: 'var(--joy-sea)' }}
                             title={t('systemAdmin.healthIssues.createVoucher')}
                           >
                             <Ticket size={11} /> {t('systemAdmin.healthIssues.voucher')}
@@ -359,7 +359,7 @@ export default function HealthIssuesPage() {
                 </div>
                 <div className="flex gap-3 mt-2">
                   <button className="btn-outline flex-1" onClick={() => setShowVoucherCreate(false)}>Cancel</button>
-                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#471DDB' }}
+                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }}
                     disabled={!voucherHiId || !voucherHospitalId || numericVoucherAmount <= 0}
                     onClick={() => setVoucherStep(2)}>{t('systemAdmin.vouchers.continue')}</button>
                 </div>
@@ -390,7 +390,7 @@ export default function HealthIssuesPage() {
                 </div>
                 <div className="flex gap-3 mt-2">
                   <button className="btn-outline flex-1" onClick={() => setVoucherStep(1)}>Back</button>
-                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#471DDB' }}
+                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }}
                     disabled={voucherAllocations.length === 0}
                     onClick={() => setVoucherStep(3)}>{t('systemAdmin.vouchers.continue')}</button>
                 </div>
@@ -431,7 +431,7 @@ export default function HealthIssuesPage() {
                 {voucherError && <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">{voucherError}</div>}
                 <div className="flex gap-3 mt-2">
                   <button className="btn-outline flex-1" onClick={() => setVoucherStep(2)}>Back</button>
-                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#471DDB' }}
+                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }}
                     onClick={() => {
                       setVoucherError('');
                       if (voucherAllocations.length === 0) { setVoucherError('Select at least one campaign.'); return; }

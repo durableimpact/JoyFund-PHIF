@@ -250,7 +250,7 @@ export default function AdminBeneficiaryDetailPage() {
               {verifyMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : null} {t('systemAdmin.beneficiaries.detail.verify')}
             </button>
           )}
-          <button onClick={() => setShowEdit(true)} className="btn-admin text-sm flex items-center gap-2" style={{ background: '#471DDB' }}>
+          <button onClick={() => setShowEdit(true)} className="btn-admin text-sm flex items-center gap-2" style={{ background: 'var(--joy-sea)' }}>
             <Pencil size={16} /> {t('systemAdmin.beneficiaries.detail.edit')}
           </button>
         </div>
@@ -301,7 +301,7 @@ export default function AdminBeneficiaryDetailPage() {
               <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wide flex items-center gap-2">
                 <Heart size={14} /> {t('systemAdmin.beneficiaries.detail.healthIssues')} ({hiCount})
               </h2>
-              <button onClick={() => setShowHiForm(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#471DDB' }}>
+              <button onClick={() => setShowHiForm(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--joy-sea)' }}>
                 <Plus size={14} /> {t('systemAdmin.beneficiaries.detail.addIssue')}
               </button>
             </div>
@@ -340,7 +340,7 @@ export default function AdminBeneficiaryDetailPage() {
                     {hi.status === 'VALIDATED' && (
                       <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-200">
                         <button onClick={() => openVoucherCreate(String(hi.id))}
-                          className="text-[10px] font-bold px-2.5 py-1 rounded-lg text-white hover:opacity-90 transition-colors flex items-center gap-1" style={{ background: '#471DDB' }}>
+                          className="text-[10px] font-bold px-2.5 py-1 rounded-lg text-white hover:opacity-90 transition-colors flex items-center gap-1" style={{ background: 'var(--joy-sea)' }}>
                           <Ticket size={10} /> {t('systemAdmin.beneficiaries.detail.createVoucher')}
                         </button>
                       </div>
@@ -357,7 +357,7 @@ export default function AdminBeneficiaryDetailPage() {
               <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wide flex items-center gap-2">
                 <FileText size={14} /> {t('systemAdmin.beneficiaries.detail.documents')} ({docCount})
               </h2>
-              <button onClick={() => setShowDocUpload(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#471DDB' }}>
+              <button onClick={() => setShowDocUpload(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--joy-sea)' }}>
                 <Upload size={14} /> {t('systemAdmin.beneficiaries.detail.upload')}
               </button>
             </div>
@@ -402,7 +402,7 @@ export default function AdminBeneficiaryDetailPage() {
               <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wide flex items-center gap-2">
                 <Ticket size={14} /> {t('systemAdmin.beneficiaries.detail.vouchers')} ({voucherCount})
               </h2>
-              <button onClick={() => openVoucherCreate()} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#471DDB' }}>
+              <button onClick={() => openVoucherCreate()} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--joy-sea)' }}>
                 <Plus size={14} /> {t('systemAdmin.beneficiaries.detail.createVoucherBtn')}
               </button>
             </div>
@@ -476,7 +476,7 @@ export default function AdminBeneficiaryDetailPage() {
           <div className="flex gap-3 pt-2">
             <button onClick={() => setShowHiForm(false)} className="btn-outline flex-1">{t('systemAdmin.beneficiaries.detail.cancel')}</button>
             <button onClick={() => createHiMutation.mutate()} disabled={createHiMutation.isPending || !hiCategory || !hiSeverity || !hiDescription}
-              className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: '#471DDB' }}>
+              className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: 'var(--joy-sea)' }}>
               {createHiMutation.isPending && <Loader2 size={16} className="animate-spin" />} {t('systemAdmin.beneficiaries.detail.submit')}
             </button>
           </div>
@@ -502,7 +502,7 @@ export default function AdminBeneficiaryDetailPage() {
           <div className="flex gap-3 pt-2">
             <button onClick={() => setShowDocUpload(false)} className="btn-outline flex-1">{t('systemAdmin.beneficiaries.detail.cancel')}</button>
             <button onClick={() => uploadDocMutation.mutate()} disabled={uploadDocMutation.isPending || !docFile}
-              className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: '#471DDB' }}>
+              className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: 'var(--joy-sea)' }}>
               {uploadDocMutation.isPending && <Loader2 size={16} className="animate-spin" />} {t('systemAdmin.beneficiaries.detail.upload')}
             </button>
           </div>
@@ -576,7 +576,7 @@ export default function AdminBeneficiaryDetailPage() {
                 </div>
                 <div className="flex gap-3 mt-2">
                   <button className="btn-outline flex-1" onClick={() => setShowVoucherCreate(false)}>{t('systemAdmin.beneficiaries.detail.cancel')}</button>
-                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#471DDB' }}
+                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }}
                     disabled={!voucherHealthIssueId || !voucherHospitalId || numericVoucherAmount <= 0}
                     onClick={() => setVoucherStep(2)}>{t('systemAdmin.beneficiaries.detail.continue')}</button>
                 </div>
@@ -607,7 +607,7 @@ export default function AdminBeneficiaryDetailPage() {
                 </div>
                 <div className="flex gap-3 mt-2">
                   <button className="btn-outline flex-1" onClick={() => setVoucherStep(1)}>{t('systemAdmin.beneficiaries.detail.back')}</button>
-                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#471DDB' }}
+                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }}
                     disabled={voucherAllocations.length === 0}
                     onClick={() => setVoucherStep(3)}>{t('systemAdmin.beneficiaries.detail.continue')}</button>
                 </div>
@@ -648,7 +648,7 @@ export default function AdminBeneficiaryDetailPage() {
                 {voucherError && <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">{voucherError}</div>}
                 <div className="flex gap-3 mt-2">
                   <button className="btn-outline flex-1" onClick={() => setVoucherStep(2)}>{t('systemAdmin.beneficiaries.detail.back')}</button>
-                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#471DDB' }}
+                  <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }}
                     onClick={() => {
                       setVoucherError('');
                       if (voucherAllocations.length === 0) { setVoucherError(t('systemAdmin.beneficiaries.detail.selectCampaignError')); return; }
@@ -783,7 +783,7 @@ function EditBeneficiaryModal({ beneficiary, onClose, onSave, saving }: { benefi
       </div>
       <div className="flex gap-3 pt-4">
         <button onClick={onClose} className="btn-outline flex-1">{t('systemAdmin.beneficiaries.edit.cancel')}</button>
-        <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#471DDB' }}>
+        <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }}>
           {saving ? t('systemAdmin.beneficiaries.edit.saving') : t('systemAdmin.beneficiaries.edit.saveChanges')}
         </button>
       </div>
@@ -808,7 +808,7 @@ function DocPreview({ doc }: { doc: BeneficiaryDocument }) {
           <FileText size={48} className="text-gray-300" />
           <p className="text-sm text-gray-500">{t('systemAdmin.beneficiaries.detail.cannotPreview')}</p>
           <a href={fullUrl} target="_blank" rel="noopener noreferrer" download
-            className="py-2 px-4 rounded-xl font-semibold text-sm text-white" style={{ background: '#471DDB' }}>
+            className="py-2 px-4 rounded-xl font-semibold text-sm text-white" style={{ background: 'var(--joy-sea)' }}>
             {t('systemAdmin.beneficiaries.detail.download')}
           </a>
         </div>

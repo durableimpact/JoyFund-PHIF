@@ -145,7 +145,7 @@ export default function HospitalDetailPage() {
           <Link
             href={`/dashboard/system-admin/hospitals/${id}/edit`}
             className="btn-admin text-sm flex items-center gap-2"
-            style={{ background: "#471DDB" }}
+            style={{ background: "var(--joy-sea)" }}
           >
             <Pencil size={16} /> {t('systemAdmin.hospitals.detail.editHospital')}
           </Link>
@@ -365,7 +365,7 @@ export default function HospitalDetailPage() {
                   >
                     <div
                       className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0"
-                      style={{ background: "#471DDB" }}
+                      style={{ background: "var(--joy-sea)" }}
                     >
                       {(admin as HospitalManager).first_name?.charAt(0)}
                       {(admin as HospitalManager).last_name?.charAt(0)}

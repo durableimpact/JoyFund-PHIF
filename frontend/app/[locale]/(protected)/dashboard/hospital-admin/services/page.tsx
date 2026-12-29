@@ -143,7 +143,7 @@ export default function HospitalServices() {
           <h1 className="text-2xl font-black text-gray-900">{t('hospitalAdmin.services.title')}</h1>
           <p className="text-gray-500 text-sm">{t('hospitalAdmin.services.count')}</p>
         </div>
-        <button onClick={openAdd} className="btn-admin text-sm flex items-center gap-2" style={{ background: '#1D75DB' }}>
+        <button onClick={openAdd} className="btn-admin text-sm flex items-center gap-2" style={{ background: 'var(--joy-sea)' }}>
           <Plus size={16} /> {t('hospitalAdmin.services.addButton')}
         </button>
       </div>
@@ -256,7 +256,7 @@ export default function HospitalServices() {
             )}
             <div className="flex gap-3 mt-5">
               <button className="btn-outline flex-1" onClick={closeModal}>{t('hospitalAdmin.services.cancel')}</button>
-              <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#1D75DB' }} onClick={handleSubmit} disabled={submitting || !form.name || !form.price}>
+              <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }} onClick={handleSubmit} disabled={submitting || !form.name || !form.price}>
                 {submitting ? t('hospitalAdmin.services.saving') : editingId ? t('hospitalAdmin.services.updateButton') : t('hospitalAdmin.services.addButton')}
               </button>
             </div>

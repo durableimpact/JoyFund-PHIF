@@ -384,11 +384,11 @@ export default function CreateBeneficiaryPage() {
             )}
 
             {stepIdx < STEPS.length - 1 ? (
-              <button type="button" onClick={next} className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-1.5" style={{ background: '#0D9488' }}>
+              <button type="button" onClick={next} className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-1.5" style={{ background: 'var(--joy-sea)' }}>
                 {t("socialWorker.createBeneficiary.continue")} <ChevronRight size={14} />
               </button>
             ) : (
-              <button type="submit" disabled={createMutation.isPending} className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: '#0D9488' }}>
+              <button type="submit" disabled={createMutation.isPending} className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: 'var(--joy-sea)' }}>
                 {createMutation.isPending && <Loader2 size={16} className="animate-spin" />}
                 <UserPlus size={16} /> {t("socialWorker.createBeneficiary.enrollBeneficiary")}
               </button>
