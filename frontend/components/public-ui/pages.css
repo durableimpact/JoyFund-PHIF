@@ -351,3 +351,18 @@
     grid-column: 2;
   }
 }
+
+/* Allow the translated community tabs to share the available width. */
+@media (max-width: 479px) {
+  .page-community [role="tablist"] {
+    align-items: stretch;
+    gap: 4px;
+  }
+  .page-community [role="tab"] {
+    min-width: 0;
+    height: auto;
+    white-space: normal;
+    line-height: 1.3;
+    text-align: center;
+  }
+}
