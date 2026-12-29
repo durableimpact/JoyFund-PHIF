@@ -311,8 +311,11 @@
 }
 .page-resources .resource-portrait img {
   position: absolute;
-  inset: 0;
-  object-position: center bottom;
+  /* Crop the transparent margins in the original portrait. */
+  top: -15%;
+  left: 0;
+  height: 133%;
+  object-position: center top;
 }
 .page-get-support .support-portrait {
   height: clamp(320px, 45vw, 640px);
