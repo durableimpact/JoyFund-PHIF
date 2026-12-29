@@ -1,5 +1,6 @@
 import "@/components/public-ui/public.css";
 import "@/components/public-ui/pages.css";
+import "@/components/public-ui/giving.css";
 import Footer from "@/components/shared/Footer";
 
 export default function MarketingLayout({

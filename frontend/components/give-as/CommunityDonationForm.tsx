@@ -12,6 +12,7 @@ import {
   DEFAULT_PLATFORM_FEE_PERCENTAGE,
   getCurrentFeePolicy,
 } from "@/actions/payments";
+import { ChoiceGroup } from "@/components/public-ui/Giving";
 import { InputPhone } from "@/components/ui/input-phone";
 import Navbar from "@/components/shared/Navbar";
 import { formatXAF } from "@/lib/utils";
@@ -21,9 +22,9 @@ import Image from "next/image";
 
 const AMOUNTS = [5000, 10000, 25000, 50000, 100000];
 const PAYMENT_METHODS = [
-  { id: "MTN", labelKey: "donate.paymentMtn", color: "#FFC107" },
-  { id: "ORANGE", labelKey: "donate.paymentOrange", color: "#FF5A00" },
-  { id: "BANK", labelKey: "donate.paymentBank", color: "#1DB1DB" },
+  { id: "MTN", labelKey: "donate.paymentMtn" },
+  { id: "ORANGE", labelKey: "donate.paymentOrange" },
+  { id: "BANK", labelKey: "donate.paymentBank" },
 ] as const;
 
 type PaymentMethod = (typeof PAYMENT_METHODS)[number]["id"];
@@ -174,9 +175,9 @@ export default function CommunityDonationForm({
     return (
       <div className="jf-public page-checkout min-h-screen" style={{ background: "var(--background)" }}>
         <Navbar publicUI />
-        <main className="mx-auto max-w-2xl px-4 pb-16 pt-28">
-          <section className="card space-y-4 p-6">
-            <h1 className="text-xl font-black text-[#1A1A2E]">{t("individualDonate.title")}</h1>
+        <div className="mx-auto max-w-2xl px-4 pb-16 pt-28">
+          <section className="giving-outcome card space-y-4 p-6">
+            <h1 className="text-xl font-black text-[#15372f]">{t("individualDonate.title")}</h1>
             <p role="status">
               {confirmation === "success"
                 ? t("giveAs.donate.paymentSuccess")
@@ -201,7 +202,7 @@ export default function CommunityDonationForm({
               </button>
             )}
           </section>
-        </main>
+        </div>
       </div>
     );
   }
@@ -209,7 +210,7 @@ export default function CommunityDonationForm({
   return (
     <div className="jf-public page-checkout min-h-screen" style={{ background: "var(--background)" }}>
       <Navbar publicUI />
-      <main className="px-4 pb-16 pt-28">
+      <div className="px-4 pb-16 pt-28">
         <div className="mx-auto max-w-2xl">
           <Link
             href={individual ? "/" + locale : "/" + locale + "/give-as/" + channel}
@@ -220,7 +221,7 @@ export default function CommunityDonationForm({
           </Link>
 
           {community && (
-            <div className="card mb-5 flex items-center gap-3 border-l-4 border-primary p-4">
+            <div className="giving-summary card mb-5 flex items-center gap-3 border-l-4 border-primary p-4">
               <span className="flex size-10 shrink-0 items-center justify-center">
                 <Image
                   src={community.icon}
@@ -234,7 +235,7 @@ export default function CommunityDonationForm({
               </span>
               <div className="min-w-0">
                 <p className="text-xs text-gray-500">{t("giveAs.donate.community")}</p>
-                <p className="truncate text-sm font-bold text-[#1A1A2E]">
+                <p className="text-sm font-bold text-[#15372f]">
                   {communityName}
                 </p>
               </div>
@@ -257,15 +258,16 @@ export default function CommunityDonationForm({
           )}
 
           <form onSubmit={onSubmit} className="card space-y-5 p-6">
-            <h1 className="text-xl font-black text-[#1A1A2E]">
+            <h1 className="text-xl font-black text-[#15372f]">
               {t(individual ? "individualDonate.title" : "giveAs.donate.title")}
             </h1>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-500">
+              <label htmlFor="giving-name" className="mb-1 block text-xs font-semibold text-gray-500">
                 {t("donate.yourName")}
               </label>
               <input
+                id="giving-name"
                 className="input-field"
                 value={donorName}
                 onChange={(event) => setDonorName(event.target.value)}
@@ -330,43 +332,33 @@ export default function CommunityDonationForm({
             )}
 
             <div>
-              <label className="mb-2 block text-xs font-semibold text-gray-500">
-                {t("donate.amountLabel")}
-              </label>
-              <div className="mb-3 grid grid-cols-3 gap-2">
+              <ChoiceGroup label={t("donate.amountLabel")}>
                 {AMOUNTS.map((preset) => (
                   <button
                     key={preset}
+                    aria-pressed={!useCustomAmount && amount === preset}
                     type="button"
                     onClick={() => {
                       setAmount(preset);
                       setUseCustomAmount(false);
                     }}
-                    className={`rounded-xl border-2 py-2 text-sm font-bold transition-all ${
-                      !useCustomAmount && amount === preset
-                        ? "border-primary bg-primary text-white"
-                        : "border-gray-200 text-gray-700 hover:border-gray-300"
-                    }`}
                   >
                     {formatXAF(preset)}
                   </button>
                 ))}
                 <button
                   type="button"
+                  aria-pressed={useCustomAmount}
                   onClick={() => setUseCustomAmount(true)}
-                  className={`rounded-xl border-2 py-2 text-sm font-bold transition-all ${
-                    useCustomAmount
-                      ? "border-secondary bg-secondary text-white"
-                      : "border-gray-200 text-gray-700"
-                  }`}
                 >
                   {t("donate.custom")}
                 </button>
-              </div>
+              </ChoiceGroup>
               {useCustomAmount && (
                 <input
                   className="input-field"
                   type="number"
+                  aria-label={t("donate.amountLabel")}
                   min={25}
                   step="0.01"
                   value={amount}
@@ -416,13 +408,14 @@ export default function CommunityDonationForm({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-500">
+              <label htmlFor="giving-message" className="mb-1 block text-xs font-semibold text-gray-500">
                 {t("donate.messageLabel")}{" "}
                 <span className="font-normal text-gray-400">
                   {t("donate.messageOptional")}
                 </span>
               </label>
               <textarea
+                id="giving-message"
                 className="input-field resize-none"
                 rows={2}
                 maxLength={500}
@@ -431,40 +424,28 @@ export default function CommunityDonationForm({
               />
             </div>
 
-            <fieldset>
-              <legend className="mb-2 text-xs font-semibold text-gray-500">
-                {t("donate.paymentMethod")}
-              </legend>
-              <div className="grid grid-cols-3 gap-3">
+            <div>
+              <ChoiceGroup label={t("donate.paymentMethod")}>
                 {PAYMENT_METHODS.map((method) => (
                   <button
                     key={method.id}
                     type="button"
                     aria-pressed={paymentMethod === method.id}
                     onClick={() => setPaymentMethod(method.id)}
-                    className={`rounded-xl border-2 p-3 text-left text-sm font-bold transition-all ${
-                      paymentMethod === method.id
-                        ? "border-transparent text-white"
-                        : "border-gray-200 bg-white text-gray-900"
-                    }`}
-                    style={
-                      paymentMethod === method.id
-                        ? { background: method.color, borderColor: method.color }
-                        : undefined
-                    }
                   >
                     {t(method.labelKey as Parameters<typeof t>[0])}
                   </button>
                 ))}
-              </div>
-            </fieldset>
+              </ChoiceGroup>
+            </div>
 
             {paymentMethod !== "BANK" && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-500">
+                <label htmlFor="giving-phone" className="mb-1 block text-xs font-semibold text-gray-500">
                   {t("donate.mobileMoneyNumber")}
                 </label>
                 <InputPhone
+                  id="giving-phone"
                   value={phoneNumber}
                   onChange={(value) => setPhoneNumber(value || "")}
                   defaultCountry="CM"
@@ -495,7 +476,7 @@ export default function CommunityDonationForm({
             </button>
           </form>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

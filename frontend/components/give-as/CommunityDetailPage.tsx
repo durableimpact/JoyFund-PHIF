@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { GivingLink } from "@/components/public-ui/Giving";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -131,13 +132,13 @@ export default function CommunityDetailPage({
     >
       <Navbar publicUI />
 
-      <main className="px-4 pb-16 pt-28">
-        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(280px,1fr)] lg:gap-8">
+      <div className="giving-frame">
+        <div className="giving-layout">
 
           {/* Community heading */}
           <h1
             lang={communityStory?.heading ? "en" : locale}
-            className="text-3xl font-black leading-tight text-[#1A1A2E] sm:text-4xl lg:col-start-1 lg:row-start-1"
+            className="text-3xl font-black leading-tight text-[#15372f] sm:text-4xl lg:col-start-1 lg:row-start-1"
           >
             {heading}
           </h1>
@@ -163,14 +164,13 @@ export default function CommunityDetailPage({
           </div>
 
           {/* Main actions */}
-          <aside className="card flex flex-col justify-center gap-3 p-6 lg:col-start-2 lg:row-start-2">
-            <Link
+          <aside className="giving-impact card flex flex-col justify-center gap-3 p-6 lg:col-start-2 lg:row-start-2">
+            <GivingLink
               href={`/give-as/${community.slug}/donate`}
-              className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 px-6"
             >
               {t("campaignDetail.donateNow")}
               <ArrowRight aria-hidden="true" size={17} />
-            </Link>
+            </GivingLink>
 
             <Popover
               onOpenChange={(open) => {
@@ -250,7 +250,7 @@ export default function CommunityDetailPage({
             >
               <TabsTrigger
                 value="Our Cause"
-                className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:bg-transparent data-active:text-[#1A1A2E] sm:text-sm"
+                className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:bg-transparent data-active:text-[#15372f] sm:text-sm"
               >
                 {t("campaignDetail.ourCause")}
               </TabsTrigger>
@@ -259,7 +259,7 @@ export default function CommunityDetailPage({
               {communityVideo && (
                 <TabsTrigger
                   value="video"
-                  className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:bg-transparent data-active:text-[#1A1A2E] sm:text-sm"
+                  className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:bg-transparent data-active:text-[#15372f] sm:text-sm"
                 >
                   {t("campaignDetail.watchAVideo")}
                 </TabsTrigger>
@@ -267,7 +267,7 @@ export default function CommunityDetailPage({
 
               <TabsTrigger
                 value="transparency"
-                className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:bg-transparent data-active:text-[#1A1A2E] sm:text-sm"
+                className="rounded-none border-b-2 border-transparent px-1 py-3 text-xs font-semibold text-gray-500 data-active:border-primary data-active:bg-transparent data-active:text-[#15372f] sm:text-sm"
               >
                 {t("campaignDetail.transparency")}
               </TabsTrigger>
@@ -294,11 +294,11 @@ export default function CommunityDetailPage({
                 return (
                   <p
                     key={`${community.slug}-story-${index}`}
-                    className={`text-[15px] leading-relaxed text-gray-600 ${
+                    className={`text-base leading-relaxed text-gray-600 ${
                       isBold
-                        ? "font-bold text-[#1A1A2E]"
+                        ? "font-bold text-[#15372f]"
                         : isEmphasized
-                          ? "font-semibold italic text-[#1A1A2E]"
+                          ? "font-semibold italic text-[#15372f]"
                           : ""
                     }`}
                   >
@@ -346,7 +346,7 @@ export default function CommunityDetailPage({
                   </span>
 
                   <div>
-                    <h2 className="text-lg font-bold text-[#1A1A2E]">
+                    <h2 className="text-lg font-bold text-[#15372f]">
                       {t("campaignDetail.financialTransparency")}
                     </h2>
 
@@ -370,7 +370,7 @@ export default function CommunityDetailPage({
                               {t("giveAs.detail.raised")}
                             </p>
 
-                            <p className="mt-1 text-2xl font-black text-[#1A1A2E]">
+                            <p className="mt-1 text-2xl font-black text-[#15372f]">
                               {formatXAF(
                                 Number(data?.total_raised || 0),
                               )}
@@ -382,7 +382,7 @@ export default function CommunityDetailPage({
                               {t("giveAs.detail.contributions")}
                             </p>
 
-                            <p className="mt-1 text-2xl font-black text-[#1A1A2E]">
+                            <p className="mt-1 text-2xl font-black text-[#15372f]">
                               {data?.donation_count || 0}
                             </p>
                           </div>
@@ -407,8 +407,8 @@ export default function CommunityDetailPage({
           </Tabs>
 
           {/* Recent contributions */}
-          <section className="card p-6 lg:col-start-2 lg:row-start-3">
-            <h2 className="text-lg font-bold text-[#1A1A2E]">
+          <section className="card self-start p-5 lg:col-start-2 lg:row-start-3">
+            <h2 className="text-lg font-bold text-[#15372f]">
               {t("giveAs.detail.recent")}
             </h2>
 
@@ -463,7 +463,7 @@ export default function CommunityDetailPage({
                         </div>
                       </div>
 
-                      <span className="shrink-0 text-sm font-bold text-primary">
+                      <span className="text-right text-sm font-bold text-primary">
                         {formatXAF(Number(donation.net_amount))}
                       </span>
                     </li>
@@ -477,7 +477,7 @@ export default function CommunityDetailPage({
             )}
           </section>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

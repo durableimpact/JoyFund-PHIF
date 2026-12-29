@@ -24,12 +24,12 @@ function CancelRecurringDonationContent() {
   return (
     <div className="jf-public page-checkout min-h-screen" style={{ background: "var(--background)" }}>
       <Navbar publicUI />
-      <main className="px-4 pb-16 pt-28">
-        <section className="card mx-auto max-w-xl space-y-4 p-6">
-          <h1 className="text-xl font-black text-[#1A1A2E]">
+      <div className="px-4 pb-16 pt-28">
+        <section className="giving-outcome card mx-auto max-w-xl space-y-4 p-6">
+          <h1 className="text-xl font-black text-[#15372f]">
             {t("donate.recurring.cancelTitle")}
           </h1>
-          <p className="text-sm text-gray-600">
+          <p role="status" className="text-base text-gray-600">
             {cancelled
               ? t("donate.recurring.cancelled")
               : token
@@ -56,7 +56,7 @@ function CancelRecurringDonationContent() {
             </p>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }
@@ -66,7 +66,7 @@ export default function CancelRecurringDonationPage() {
     <Suspense
       fallback={
         <div className="jf-public page-checkout min-h-screen flex items-center justify-center">
-          <div className="size-8 animate-spin rounded-full border-2 border-[#1DB1DB] border-t-transparent" />
+          <div className="size-8 animate-spin rounded-full border-2 border-[#086659] border-t-transparent" />
         </div>
       }
     >
