@@ -180,7 +180,7 @@ export default function HospitalStaff() {
           <h1 className="text-2xl font-black text-gray-900">{t('hospitalAdmin.receptionist.title')}</h1>
           <p className="text-gray-500 text-sm">{t('hospitalAdmin.receptionist.staffCount')}</p>
         </div>
-        <button onClick={() => setShowAdd(true)} className="btn-admin text-sm flex items-center gap-2" style={{ background: '#1D75DB' }}>
+        <button onClick={() => setShowAdd(true)} className="btn-admin text-sm flex items-center gap-2" style={{ background: 'var(--joy-sea)' }}>
           <UserPlus size={16} /> {t('hospitalAdmin.receptionist.addButton')}
         </button>
       </div>
@@ -304,7 +304,7 @@ export default function HospitalStaff() {
             </div>
             <div className="flex gap-3 mt-5">
               <button className="btn-outline flex-1" onClick={() => { setShowAdd(false); resetForm(); }}>{t('hospitalAdmin.receptionist.cancel')}</button>
-              <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#1D75DB' }} onClick={handleAdd} disabled={submitting}>
+              <button className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }} onClick={handleAdd} disabled={submitting}>
                 {submitting ? t('hospitalAdmin.receptionist.adding') : t('hospitalAdmin.receptionist.addButton')}
               </button>
             </div>

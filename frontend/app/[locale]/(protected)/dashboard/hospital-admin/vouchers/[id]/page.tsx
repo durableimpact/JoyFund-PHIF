@@ -161,7 +161,7 @@ export default function HospitalAdminVoucherDetailPage() {
                     {fundings.map((f) => (
                       <tr key={f.id} className="border-b border-gray-50">
                         <td className="p-2 font-mono text-gray-600">{f.campaign_id?.slice(0, 8)}…</td>
-                        <td className="p-2 text-right font-semibold" style={{ color: '#1D75DB' }}>{formatXAF(Number(f.committed_amount))}</td>
+                        <td className="p-2 text-right font-semibold" style={{ color: 'var(--joy-sea)' }}>{formatXAF(Number(f.committed_amount))}</td>
                         <td className="p-2 text-right">{f.utilized_amount ? formatXAF(Number(f.utilized_amount)) : '—'}</td>
                         <td className="p-2 text-right">{f.refund_amount ? formatXAF(Number(f.refund_amount)) : '—'}</td>
                         <td className="p-2 text-center">
@@ -175,7 +175,7 @@ export default function HospitalAdminVoucherDetailPage() {
                   <tfoot className="text-gray-500 font-semibold">
                     <tr>
                       <td className="p-2">{t('hospitalAdmin.voucherDetail.totals')}</td>
-                      <td className="p-2 text-right" style={{ color: '#1D75DB' }}>{formatXAF(totalCommitted)}</td>
+                      <td className="p-2 text-right" style={{ color: 'var(--joy-sea)' }}>{formatXAF(totalCommitted)}</td>
                       <td className="p-2 text-right">{formatXAF(totalUtilized)}</td>
                       <td className="p-2" />
                       <td />
@@ -200,7 +200,7 @@ export default function HospitalAdminVoucherDetailPage() {
                 {events.map((event, i) => (
                   <div key={event.id || i} className="flex gap-3 pb-3">
                     <div className="flex flex-col items-center">
-                      <div className="w-2 h-2 rounded-full mt-1.5" style={{ background: '#1D75DB' }} />
+                      <div className="w-2 h-2 rounded-full mt-1.5" style={{ background: 'var(--joy-sea)' }} />
                       {i < events.length - 1 && <div className="w-px flex-1 bg-gray-200 mt-1" />}
                     </div>
                     <div className="flex-1 min-w-0">

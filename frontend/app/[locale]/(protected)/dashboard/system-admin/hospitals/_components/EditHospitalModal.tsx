@@ -141,7 +141,7 @@ export default function EditHospitalModal({ open, onClose, hospital }: Props) {
             </div>
             <h3 className="text-lg font-black text-gray-900 mb-2">Hospital Updated</h3>
             <p className="text-sm text-gray-500 mb-5">{name} has been updated successfully.</p>
-            <button className="btn-admin w-full text-sm py-2.5" style={{ background: '#471DDB' }} onClick={onClose}>
+            <button className="btn-admin w-full text-sm py-2.5" style={{ background: 'var(--joy-sea)' }} onClick={onClose}>
               Close
             </button>
           </div>
@@ -283,7 +283,7 @@ export default function EditHospitalModal({ open, onClose, hospital }: Props) {
               <button className="btn-outline flex-1" onClick={onClose}>Cancel</button>
               <button
                 className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60"
-                style={{ background: '#471DDB' }}
+                style={{ background: 'var(--joy-sea)' }}
                 onClick={handleSubmit}
                 disabled={updateMutation.isPending}
               >

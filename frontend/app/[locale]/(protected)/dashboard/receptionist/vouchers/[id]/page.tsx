@@ -266,7 +266,7 @@ export default function ReceptionistVoucherDetailPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <dt className="text-[10px] text-gray-400 uppercase">{t('receptionist.vouchers.detail.budget')}</dt>
-                <dd className="text-sm font-bold" style={{ color: '#1D75DB' }}>{money(voucherAmount)}</dd>
+                <dd className="text-sm font-bold" style={{ color: 'var(--joy-sea)' }}>{money(voucherAmount)}</dd>
               </div>
               <div>
                 <dt className="text-[10px] text-gray-400 uppercase">{t('receptionist.vouchers.detail.language')}</dt>
@@ -344,7 +344,7 @@ export default function ReceptionistVoucherDetailPage() {
                   onClick={addPendingItem}
                   disabled={!itemName.trim() || !itemAmount || Number(itemAmount) <= 0}
                   className="py-2 px-4 rounded-xl font-bold text-xs text-white disabled:opacity-60 flex items-center gap-2"
-                  style={{ background: '#1D75DB' }}
+                  style={{ background: 'var(--joy-sea)' }}
                 >
                   <Plus size={14} /> {t('receptionist.vouchers.detail.addService')}
                 </button>
@@ -387,7 +387,7 @@ export default function ReceptionistVoucherDetailPage() {
                   onClick={() => createClaimMutation.mutate()}
                   disabled={!serviceDescription.trim() || pendingItems.length === 0 || createClaimMutation.isPending}
                   className="w-full py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2"
-                  style={{ background: '#1D75DB' }}
+                  style={{ background: 'var(--joy-sea)' }}
                 >
                   {createClaimMutation.isPending && <Loader2 size={16} className="animate-spin" />}
                   {t('receptionist.vouchers.detail.createClaimButton')}
@@ -417,7 +417,7 @@ export default function ReceptionistVoucherDetailPage() {
                 <div className="grid grid-cols-3 gap-4 pt-3 border-t border-gray-100">
                   <div>
                     <dt className="text-[10px] text-gray-400 uppercase">{t('receptionist.vouchers.detail.budget')}</dt>
-                    <dd className="text-sm font-bold" style={{ color: '#1D75DB' }}>{money(voucherAmount)}</dd>
+                    <dd className="text-sm font-bold" style={{ color: 'var(--joy-sea)' }}>{money(voucherAmount)}</dd>
                   </div>
                   <div>
                     <dt className="text-[10px] text-gray-400 uppercase">{t('receptionist.vouchers.detail.claimTotal')}</dt>
@@ -491,7 +491,7 @@ export default function ReceptionistVoucherDetailPage() {
                       onClick={() => addItemMutation.mutate()}
                       disabled={!extraItemName.trim() || !extraItemAmount || Number(extraItemAmount) <= 0 || addItemMutation.isPending}
                       className="py-2 px-4 rounded-xl font-bold text-xs text-white disabled:opacity-60 flex items-center gap-2"
-                      style={{ background: '#1D75DB' }}
+                      style={{ background: 'var(--joy-sea)' }}
                     >
                       {addItemMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                       {t('receptionist.vouchers.detail.addAnotherServiceButton')}
@@ -577,7 +577,7 @@ export default function ReceptionistVoucherDetailPage() {
                     <button
                       type="button"
                       onClick={() => proofRef.current?.click()}
-                      className="w-full border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-[#1D75DB] transition-colors"
+                      className="w-full border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-[var(--joy-sea)] transition-colors"
                     >
                       {proofFile ? (
                         <div className="flex items-center gap-2 justify-center text-sm text-gray-700">
@@ -593,7 +593,7 @@ export default function ReceptionistVoucherDetailPage() {
                       onClick={() => uploadProofMutation.mutate()}
                       disabled={!proofFile || uploadProofMutation.isPending}
                       className="py-2 px-4 rounded-xl font-bold text-xs text-white disabled:opacity-60 flex items-center gap-2"
-                      style={{ background: '#1D75DB' }}
+                      style={{ background: 'var(--joy-sea)' }}
                     >
                       {uploadProofMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
                       {t('receptionist.vouchers.detail.uploadProofButton')}
@@ -632,7 +632,7 @@ export default function ReceptionistVoucherDetailPage() {
                 {[...(voucher.events || [])].reverse().map((event: any, i: number, arr: any[]) => (
                   <div key={event.id || i} className="flex gap-3 pb-3">
                     <div className="flex flex-col items-center">
-                      <div className="w-2 h-2 rounded-full mt-1.5" style={{ background: '#1D75DB' }} />
+                      <div className="w-2 h-2 rounded-full mt-1.5" style={{ background: 'var(--joy-sea)' }} />
                       {i < arr.length - 1 && <div className="w-px flex-1 bg-gray-200 mt-1" />}
                     </div>
                     <div className="flex-1 min-w-0">

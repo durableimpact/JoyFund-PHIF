@@ -81,7 +81,7 @@ export default function HospitalAdminVouchers() {
               ) : vouchers.map((v: any) => (
                 <tr key={v.id} className="border-b border-gray-50 hover:bg-gray-50">
                   <td className="p-4 font-mono text-sm font-bold">
-                    <Link href={`/dashboard/hospital-admin/vouchers/${v.id}`} className="text-gray-900 hover:text-[#1D75DB] hover:underline">
+                    <Link href={`/dashboard/hospital-admin/vouchers/${v.id}`} className="text-gray-900 hover:text-[var(--joy-sea)] hover:underline">
                       {v.voucher_code}
                     </Link>
                   </td>

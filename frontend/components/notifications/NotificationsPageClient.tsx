@@ -122,7 +122,7 @@ export default function NotificationsPageClient() {
 
   return (
     <>
-      <div className="flex items-center justify-between mb-6">
+      <div className="joy-intro flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-black text-gray-900">
             {t("dashboard.notifications.title")}
@@ -152,7 +152,7 @@ export default function NotificationsPageClient() {
           ))}
         </div>
       ) : notifications.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="card p-8 flex flex-col items-center justify-center">
           <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
             <Bell size={28} className="text-gray-300" />
           </div>
@@ -173,7 +173,7 @@ export default function NotificationsPageClient() {
               }`}
             >
               <div
-                className={`w-2 h-2 rounded-full mt-2 shrink-0 ${!n.is_read ? "bg-blue-500" : "bg-transparent"}`}
+                className={`w-2 h-2 rounded-full mt-2 shrink-0 ${!n.is_read ? "bg-[var(--joy-sea)]" : "bg-transparent"}`}
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">

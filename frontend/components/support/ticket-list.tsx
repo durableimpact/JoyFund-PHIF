@@ -40,8 +40,8 @@ export function TicketList({
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 gap-2">
-          <div className="relative flex-1">
+        <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+          <div className="relative min-w-0 flex-[1_1_14rem]">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <input
               className="input-field pl-9"
@@ -51,7 +51,7 @@ export function TicketList({
             />
           </div>
           <select
-            className="input-field w-auto"
+            className="input-field min-w-0 flex-[1_1_11rem]"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -63,7 +63,7 @@ export function TicketList({
             <option value="CLOSED">{t('support.closed')}</option>
           </select>
           <select
-            className="input-field w-auto"
+            className="input-field min-w-0 flex-[1_1_11rem]"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
           >

@@ -82,7 +82,7 @@ export default function AdminDonationsPage() {
           <>
             <div className="md:hidden space-y-3">
               {rows.map((d: any) => (
-                <Link key={d.id} href={`/dashboard/system-admin/donations/${d.id}`} className="block border border-gray-100 rounded-xl p-4 space-y-2 hover:border-[#471DDB]/30 transition-colors">
+                <Link key={d.id} href={`/dashboard/system-admin/donations/${d.id}`} className="block border border-gray-100 rounded-xl p-4 space-y-2 hover:border-[var(--joy-sea)]/30 transition-colors">
                   <div className="flex justify-between text-sm"><span className="text-gray-500">Campaign</span><span className="font-medium text-gray-900 truncate max-w-[200px]">{d.campaign_title}</span></div>
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.donations.campaign')}</span><span className="font-medium text-gray-900 truncate max-w-[200px]">{d.campaign_title}</span></div>
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.donations.donor')}</span><span className="text-gray-900">{d.donor_name || t('systemAdmin.donations.anonymous')}</span></div>

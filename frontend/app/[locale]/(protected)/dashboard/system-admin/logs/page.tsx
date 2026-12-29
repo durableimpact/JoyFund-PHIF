@@ -235,13 +235,13 @@ export default function AdminLogs() {
       {stats && (
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="card p-4 text-center">
-            <div className="text-xl font-black" style={{ color: "#471DDB" }}>
+            <div className="text-xl font-black" style={{ color: "var(--joy-sea)" }}>
               {stats.activity_count}
             </div>
             <div className="text-xs text-gray-500">Total Activity</div>
           </div>
           <div className="card p-4 text-center">
-            <div className="text-xl font-black" style={{ color: "#1DB1DB" }}>
+            <div className="text-xl font-black" style={{ color: "var(--joy-sea)" }}>
               {stats.request_count}
             </div>
             <div className="text-xs text-gray-500">API Requests</div>
@@ -256,7 +256,7 @@ export default function AdminLogs() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-5">
+      <div className="flex flex-wrap gap-2 mb-5">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -266,20 +266,20 @@ export default function AdminLogs() {
                 ? "text-white"
                 : "bg-white text-gray-600 hover:bg-gray-50 border border-gray-200"
             }`}
-            style={tab === t.key ? { background: "#471DDB" } : {}}
+            style={tab === t.key ? { background: "var(--joy-sea)" } : {}}
           >
             {t.icon} {t.label}
           </button>
         ))}
 
         {/* User filter */}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="sm:ml-auto flex min-w-0 items-center gap-2">
           <User size={14} className="text-gray-400" />
           <Select
             value={userId || "__all__"}
             onValueChange={(val) => setUserFilter(val && val !== "__all__" ? val : "")}
           >
-            <SelectTrigger className="w-[220px]" size="sm">
+            <SelectTrigger className="w-[220px] max-w-full" size="sm">
               <SelectValue placeholder="All users" />
             </SelectTrigger>
             <SelectContent>

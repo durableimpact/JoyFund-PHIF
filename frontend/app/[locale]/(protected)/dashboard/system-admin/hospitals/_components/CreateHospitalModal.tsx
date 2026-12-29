@@ -271,7 +271,7 @@ export default function CreateHospitalModal({ open, onClose }: Props) {
           <button className="btn-outline flex-1" onClick={onClose}>Cancel</button>
           <button
             className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60"
-            style={{ background: '#471DDB' }}
+            style={{ background: 'var(--joy-sea)' }}
             onClick={handleSubmit}
             disabled={createMutation.isPending}
           >

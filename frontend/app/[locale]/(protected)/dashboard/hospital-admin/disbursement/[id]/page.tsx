@@ -40,7 +40,7 @@ export default function DisbursementDetailPage() {
       <div className="card max-w-3xl">
         {isDetailLoading ? (
           <div className="flex justify-center items-center py-20">
-            <div className="w-10 h-10 border-4 border-[#1D75DB] border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-10 h-10 border-4 border-[var(--joy-sea)] border-t-transparent rounded-full animate-spin"></div>
           </div>
         ) : disbursementDetail ? (
           <div className="p-6">
@@ -79,7 +79,7 @@ export default function DisbursementDetailPage() {
                     {disbursementDetail.voucher.medical_claim && (
                       <div className="flex justify-between mt-1 pt-1">
                         <span className="text-sm text-gray-500">{t('hospitalAdmin.disbursement.detail.claimCost')}</span>
-                        <span className="text-sm font-bold text-[#1D75DB]">{formatXAF(Number(disbursementDetail.voucher.medical_claim.total_cost))}</span>
+                        <span className="text-sm font-bold text-[var(--joy-sea)]">{formatXAF(Number(disbursementDetail.voucher.medical_claim.total_cost))}</span>
                       </div>
                     )}
                   </div>

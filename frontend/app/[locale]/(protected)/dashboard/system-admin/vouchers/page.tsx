@@ -234,7 +234,7 @@ export default function AdminVouchers() {
         <button
           onClick={handleOpenCreate}
           className="btn-admin text-sm flex items-center gap-2"
-          style={{ background: "#471DDB" }}
+          style={{ background: "var(--joy-sea)" }}
         >
           <Plus size={16} /> {t('systemAdmin.vouchers.create')}
         </button>
@@ -452,7 +452,7 @@ export default function AdminVouchers() {
                   </button>
                   <button
                     className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60"
-                    style={{ background: "#471DDB" }}
+                    style={{ background: "var(--joy-sea)" }}
                     disabled={!canMoveToFundingStep}
                     onClick={() => setCreateStep(2)}
                   >
@@ -503,7 +503,7 @@ export default function AdminVouchers() {
                   </button>
                   <button
                     className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60"
-                    style={{ background: "#471DDB" }}
+                    style={{ background: "var(--joy-sea)" }}
                     disabled={selectedAllocations.length === 0}
                     onClick={() => setCreateStep(3)}
                   >
@@ -601,7 +601,7 @@ export default function AdminVouchers() {
                   </button>
                   <button
                     className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60"
-                    style={{ background: "#471DDB" }}
+                    style={{ background: "var(--joy-sea)" }}
                     onClick={handleCreateVoucher}
                     disabled={createVoucherMutation.isPending}
                   >

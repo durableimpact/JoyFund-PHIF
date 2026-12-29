@@ -61,7 +61,7 @@ export default function AdminCampaigns() {
       <div className="relative mb-5">
         <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
         <input 
-          className="w-full bg-white border border-gray-200 rounded-xl py-3 pl-11 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#471DDB]/20 focus:border-[#471DDB] transition-all" 
+          className="w-full bg-white border border-gray-200 rounded-xl py-3 pl-11 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--joy-sea)]/20 focus:border-[var(--joy-sea)] transition-all"
           placeholder={t('systemAdmin.campaigns.searchPlaceholder')} 
           value={search} 
           onChange={e => setParams({ search: e.target.value, page: 1 })} 
@@ -87,11 +87,11 @@ export default function AdminCampaigns() {
                 <tr key={c.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-xs shrink-0 bg-[#471DDB]">
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-xs shrink-0 bg-[var(--joy-sea)]">
                         <Megaphone size={16} />
                       </div>
                       <div className="max-w-62.5">
-                        <Link href={`/dashboard/system-admin/campaigns/${c.id}`} className="font-bold text-gray-900 text-sm hover:text-[#471DDB] hover:underline line-clamp-1">{c.title}</Link>
+                        <Link href={`/dashboard/system-admin/campaigns/${c.id}`} className="font-bold text-gray-900 text-sm hover:text-[var(--joy-sea)] hover:underline line-clamp-1">{c.title}</Link>
                       </div>
                     </div>
                   </td>
@@ -103,7 +103,7 @@ export default function AdminCampaigns() {
                       </div>
                       <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
                         <div 
-                          className="bg-[#471DDB] h-full rounded-full transition-all duration-500" 
+                          className="bg-[var(--joy-sea)] h-full rounded-full transition-all duration-500"
                           style={{ width: `${Math.min(c.progress_percentage || 0, 100)}%` }}
                         />
                       </div>

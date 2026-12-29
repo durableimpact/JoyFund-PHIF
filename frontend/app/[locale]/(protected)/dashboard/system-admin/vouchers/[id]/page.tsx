@@ -199,7 +199,7 @@ export default function VoucherDetailPage() {
                 {events.map((event, i) => (
                   <div key={event.id || i} className="flex gap-3 pb-3">
                     <div className="flex flex-col items-center">
-                      <div className="w-2 h-2 rounded-full mt-1.5" style={{ background: '#471DDB' }} />
+                      <div className="w-2 h-2 rounded-full mt-1.5" style={{ background: 'var(--joy-sea)' }} />
                       {i < events.length - 1 && <div className="w-px flex-1 bg-gray-200 mt-1" />}
                     </div>
                     <div className="flex-1 min-w-0">

@@ -56,8 +56,8 @@ export default function DashboardShell({
   const t = useI18n();
   const showSidebar = !hideSidebar;
   const mainContainerClass = showSidebar
-    ? "flex-1 lg:ml-60 flex flex-col min-h-screen"
-    : "flex-1 flex flex-col min-h-screen";
+    ? "min-w-0 flex-1 lg:ml-60 flex flex-col min-h-screen"
+    : "min-w-0 flex-1 flex flex-col min-h-screen";
 
   const handleLogout = async () => {
     setIsSigningOut(true);
@@ -100,7 +100,7 @@ export default function DashboardShell({
   const devicesPath = DEVICE_PATHS[role || ""] || "/dashboard";
 
   const renderSidebarContent = () => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col min-h-0 flex-1">
       {/* Brand */}
       <div className="px-5 py-5 border-b border-white/10">
         <Link href="/" className="flex items-start gap-2.5">
@@ -152,10 +152,11 @@ export default function DashboardShell({
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 active
-                  ? "bg-white text-gray-900 shadow-sm"
+                  ? "bg-[var(--joy-leaf)] text-[var(--joy-ink)] shadow-sm"
                   : "text-white/70 hover:text-white hover:bg-white/10"
               }`}
             >
@@ -210,7 +211,7 @@ export default function DashboardShell({
       {showSidebar && (
         <aside
           className="hidden lg:flex fixed inset-y-0 left-0 w-60 flex-col border-r border-white/10"
-          style={{ background: accentColor }}
+          style={{ background: "var(--joy-ink)" }}
         >
           {renderSidebarContent()}
         </aside>
@@ -221,11 +222,12 @@ export default function DashboardShell({
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
             className="flex flex-col w-64"
-            style={{ background: accentColor }}
+            style={{ background: "var(--joy-ink)" }}
           >
             <div className="flex items-center justify-between px-5 py-4">
               <span className="text-white font-black">JoyFund</span>
               <button
+                aria-label={t("nav.menuClose")}
                 onClick={() => setSidebarOpen(false)}
                 className="text-white/70 hover:text-white"
               >
@@ -247,6 +249,8 @@ export default function DashboardShell({
         <header className="bg-white border-b border-gray-100 px-4 lg:px-6 py-3 flex items-center gap-3 sticky top-0 z-30">
           {showSidebar && (
             <button
+              aria-label={t("nav.menuOpen")}
+              aria-expanded={sidebarOpen}
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden text-gray-600 hover:text-gray-900 p-1"
             >
@@ -271,7 +275,7 @@ export default function DashboardShell({
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <button className="flex items-center gap-2 pl-2 outline-none">
+                <button aria-label={t("dashboard.sidebar.profile")} className="flex items-center gap-2 pl-2 outline-none">
                   <div
                     className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs"
                     style={{ background: accentColor }}

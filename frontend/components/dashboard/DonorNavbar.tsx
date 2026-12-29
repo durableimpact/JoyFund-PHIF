@@ -106,7 +106,7 @@ export default function DonorNavbar() {
               className="w-full h-full object-contain"
             />
           </div>
-          {/* <span className="font-black text-[#1A1A2E] text-sm ">
+          {/* <span className="font-black text-[var(--joy-ink)] text-sm ">
             JoyFund
           </span> */}
           <div className="font-black hidden sm:block text-xl">
@@ -116,7 +116,7 @@ export default function DonorNavbar() {
         </Link>
 
         {/* Desktop nav links */}
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden xl:flex items-center gap-1">
           {NAV_LINKS.map((link) => {
             const isRoot = /^\/dashboard\/[^/]+$/.test(link.href);
             const active = isRoot
@@ -126,9 +126,10 @@ export default function DonorNavbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all ${
                   active
-                    ? "bg-[#1DB1DB]/10 text-[#1DB1DB]"
+                    ? "bg-[var(--joy-mint)] text-[var(--joy-ink)]"
                     : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
                 }`}
               >
@@ -147,10 +148,10 @@ export default function DonorNavbar() {
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <button className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-gray-50 transition outline-none">
+                <button aria-label={t("dashboard.sidebar.profile")} className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-gray-50 transition outline-none">
                   <div
                     className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0"
-                    style={{ background: "#1DB1DB" }}
+                    style={{ background: "var(--joy-sea)" }}
                   >
                     {initials}
                   </div>
@@ -195,8 +196,10 @@ export default function DonorNavbar() {
 
           {/* Mobile menu toggle */}
           <button
+            aria-expanded={mobileOpen}
+            aria-label={t(mobileOpen ? "nav.menuClose" : "nav.menuOpen")}
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden text-gray-600 hover:text-gray-900 p-1"
+            className="xl:hidden text-gray-600 hover:text-gray-900 p-1"
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -205,7 +208,7 @@ export default function DonorNavbar() {
 
       {/* Mobile nav */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-gray-100 px-4 py-3 space-y-1">
+        <div className="xl:hidden border-t border-gray-100 px-4 py-3 space-y-1">
           {NAV_LINKS.map((link) => {
             const isRoot = /^\/dashboard\/[^/]+$/.test(link.href);
             const active = isRoot
@@ -215,10 +218,11 @@ export default function DonorNavbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   active
-                    ? "bg-[#1DB1DB]/10 text-[#1DB1DB]"
+                    ? "bg-[var(--joy-mint)] text-[var(--joy-ink)]"
                     : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
                 }`}
               >

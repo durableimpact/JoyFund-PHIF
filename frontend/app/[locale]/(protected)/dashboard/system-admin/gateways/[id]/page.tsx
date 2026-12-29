@@ -39,7 +39,7 @@ export default function GatewayDetailPage() {
     return (
       <div className="text-center py-20">
         <p className="text-gray-400 text-sm">{t('systemAdmin.gateways.detail.notFound')}</p>
-        <button onClick={() => router.back()} className="mt-4 text-sm font-semibold text-[#471DDB]">{t('systemAdmin.gateways.detail.goBack')}</button>
+        <button onClick={() => router.back()} className="mt-4 text-sm font-semibold text-[var(--joy-sea)]">{t('systemAdmin.gateways.detail.goBack')}</button>
       </div>
     );
   }
@@ -69,8 +69,8 @@ export default function GatewayDetailPage() {
       {/* Gateway Details */}
       <div className="card p-4 md:p-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-[#471DDB]/10 flex items-center justify-center">
-            <Globe size={20} className="text-[#471DDB]" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--joy-sea)]/10 flex items-center justify-center">
+            <Globe size={20} className="text-[var(--joy-sea)]" />
           </div>
           <h3 className="font-bold text-gray-900">{t('systemAdmin.gateways.detail.detailsSection')}</h3>
         </div>

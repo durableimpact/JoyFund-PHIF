@@ -150,7 +150,7 @@ export default function EditCampaignPage() {
           </button>
 
           <div className="card p-6">
-            <h1 className="text-2xl font-black text-[#1A1A2E] mb-6">
+            <h1 className="text-2xl font-black text-[var(--joy-ink)] mb-6">
               {t('donor.campaigns.edit.editCampaign')}
             </h1>
 
@@ -181,7 +181,7 @@ export default function EditCampaignPage() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center hover:border-[#1DB1DB] transition-colors"
+                      className="w-full border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center hover:border-[var(--joy-sea)] transition-colors"
                     >
                       <ImagePlus
                         size={32}

@@ -88,7 +88,7 @@ export default function TransactionsPage() {
             {/* Mobile: card layout */}
             <div className="md:hidden space-y-3">
               {rows.map((txn) => (
-                <Link key={txn.id} href={`/dashboard/system-admin/transactions/${txn.id}`} className="block border border-gray-100 rounded-xl p-4 space-y-2 hover:border-[#471DDB]/30 transition-colors">
+                <Link key={txn.id} href={`/dashboard/system-admin/transactions/${txn.id}`} className="block border border-gray-100 rounded-xl p-4 space-y-2 hover:border-[var(--joy-sea)]/30 transition-colors">
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.transactions.type')}</span><span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{txn.type_display}</span></div>
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.transactions.direction')}</span><span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${txn.direction === "IN" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{txn.direction_display}</span></div>
                   <div className="flex justify-between text-sm"><span className="text-gray-500">{t('systemAdmin.transactions.amount')}</span><span className="font-bold text-gray-900">{formatXAF(txn.amount)}</span></div>

@@ -59,7 +59,7 @@ export default function TransactionDetailPage() {
     return (
       <div className="text-center py-20 px-4">
         <p className="text-gray-400 text-sm">{t('systemAdmin.transactions.detail.notFound')}</p>
-        <button onClick={() => router.back()} className="mt-4 text-sm font-semibold text-[#471DDB]">{t('systemAdmin.transactions.detail.goBack')}</button>
+        <button onClick={() => router.back()} className="mt-4 text-sm font-semibold text-[var(--joy-sea)]">{t('systemAdmin.transactions.detail.goBack')}</button>
       </div>
     );
   }
@@ -111,7 +111,7 @@ export default function TransactionDetailPage() {
           </Field>
           {tx.gateway_id && (
             <Field label={t('systemAdmin.transactions.detail.gateway')}>
-              <Link href={`/dashboard/system-admin/gateways/${tx.gateway_id}`} className="text-sm font-semibold text-[#471DDB] hover:underline inline-flex items-center gap-1">
+              <Link href={`/dashboard/system-admin/gateways/${tx.gateway_id}`} className="text-sm font-semibold text-[var(--joy-sea)] hover:underline inline-flex items-center gap-1">
                 {t('systemAdmin.transactions.detail.viewGateway')} <ExternalLink size={12} />
               </Link>
             </Field>
@@ -164,7 +164,7 @@ export default function TransactionDetailPage() {
       {tx.events && tx.events.length > 0 && (
         <div className="card p-6">
           <h3 className="font-bold text-gray-900 mb-6 flex items-center gap-2">
-            <Clock size={18} className="text-[#471DDB]" />
+            <Clock size={18} className="text-[var(--joy-sea)]" />
             {t('systemAdmin.transactions.detail.statusHistory')}
           </h3>
           <div className="space-y-4 relative before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100">

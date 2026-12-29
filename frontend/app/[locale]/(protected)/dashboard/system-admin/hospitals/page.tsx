@@ -65,7 +65,7 @@ export default function AdminHospitals() {
         <Link
           href="/dashboard/system-admin/hospitals/create"
           className="btn-admin text-sm flex items-center gap-2"
-          style={{ background: "#471DDB" }}
+          style={{ background: "var(--joy-sea)" }}
         >
           <Plus size={16} /> {t('systemAdmin.hospitals.addHospital')}
         </Link>
@@ -132,7 +132,7 @@ export default function AdminHospitals() {
                       <div className="flex items-center gap-3">
                         <div
                           className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-xs shrink-0"
-                          style={{ background: "#471DDB" }}
+                          style={{ background: "var(--joy-sea)" }}
                         >
                           <Building2 size={16} />
                         </div>

@@ -136,7 +136,7 @@ export default function BeneficiaryDetailPage() {
             </span>
           </p>
         </div>
-        <button onClick={() => setShowEdit(true)} className="btn-admin text-sm flex items-center gap-2" style={{ background: '#0D9488' }}>
+        <button onClick={() => setShowEdit(true)} className="btn-admin text-sm flex items-center gap-2" style={{ background: 'var(--joy-sea)' }}>
           <Pencil size={16} /> {t("socialWorker.beneficiaryDetail.edit")}
         </button>
       </div>
@@ -186,7 +186,7 @@ export default function BeneficiaryDetailPage() {
               <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wide flex items-center gap-2">
                 <Heart size={14} /> {t("socialWorker.beneficiaryDetail.healthIssues")}
               </h2>
-              <button onClick={() => setShowHiForm(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#0D9488' }}>
+              <button onClick={() => setShowHiForm(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--joy-sea)' }}>
                 <Plus size={14} /> {t("socialWorker.beneficiaryDetail.addIssue")}
               </button>
             </div>
@@ -222,7 +222,7 @@ export default function BeneficiaryDetailPage() {
               <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wide flex items-center gap-2">
                 <FileText size={14} /> {t("socialWorker.beneficiaryDetail.documents")}
               </h2>
-              <button onClick={() => setShowDocUpload(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: '#0D9488' }}>
+              <button onClick={() => setShowDocUpload(true)} className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--joy-sea)' }}>
                 <Upload size={14} /> {t("socialWorker.beneficiaryDetail.upload")}
               </button>
             </div>
@@ -311,7 +311,7 @@ export default function BeneficiaryDetailPage() {
           <div className="flex gap-3 pt-2">
             <button onClick={() => setShowHiForm(false)} className="btn-outline flex-1">{t("socialWorker.beneficiaryDetail.cancel")}</button>
             <button onClick={() => createHiMutation.mutate()} disabled={createHiMutation.isPending || !hiCategory || !hiSeverity || !hiDescription}
-              className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: '#0D9488' }}>
+              className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: 'var(--joy-sea)' }}>
               {createHiMutation.isPending && <Loader2 size={16} className="animate-spin" />} {t("socialWorker.beneficiaryDetail.submit")}
             </button>
           </div>
@@ -337,7 +337,7 @@ export default function BeneficiaryDetailPage() {
           <div className="flex gap-3 pt-2">
             <button onClick={() => setShowDocUpload(false)} className="btn-outline flex-1">{t("socialWorker.beneficiaryDetail.cancel")}</button>
             <button onClick={() => uploadDocMutation.mutate()} disabled={uploadDocMutation.isPending || !docFile}
-              className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: '#0D9488' }}>
+              className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2" style={{ background: 'var(--joy-sea)' }}>
               {uploadDocMutation.isPending && <Loader2 size={16} className="animate-spin" />} {t("socialWorker.beneficiaryDetail.uploadDocButton")}
             </button>
           </div>
@@ -463,7 +463,7 @@ function EditBeneficiaryModal({ beneficiary, onClose, onSave, saving }: { benefi
       </div>
       <div className="flex gap-3 pt-4">
         <button onClick={onClose} className="btn-outline flex-1">{t("socialWorker.beneficiaryDetail.cancel")}</button>
-        <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: '#0D9488' }}>
+        <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--joy-sea)' }}>
           {saving ? t("socialWorker.beneficiaryDetail.saving") : t("socialWorker.beneficiaryDetail.saveChanges")}
         </button>
       </div>
@@ -488,7 +488,7 @@ function DocPreview({ doc }: { doc: BeneficiaryDocument }) {
           <FileText size={48} className="text-gray-300" />
           <p className="text-sm text-gray-500">{t("socialWorker.beneficiaryDetail.cannotPreview")}</p>
           <a href={fullUrl} target="_blank" rel="noopener noreferrer" download
-            className="py-2 px-4 rounded-xl font-semibold text-sm text-white" style={{ background: '#0D9488' }}>
+            className="py-2 px-4 rounded-xl font-semibold text-sm text-white" style={{ background: 'var(--joy-sea)' }}>
             {t("socialWorker.beneficiaryDetail.download")}
           </a>
         </div>

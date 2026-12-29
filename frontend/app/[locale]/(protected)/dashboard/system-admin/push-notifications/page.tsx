@@ -290,7 +290,7 @@ export default function PushNotificationsPage() {
                 {actions.length < 2 && (
                   <button
                     onClick={() => setActions([...actions, { action: "", title: "" }])}
-                    className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#471DDB] transition-colors"
+                    className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[var(--joy-sea)] transition-colors"
                   >
                     <Plus size={12} /> {t('systemAdmin.pushNotifications.addActionButton')}
                   </button>
@@ -340,7 +340,7 @@ export default function PushNotificationsPage() {
                       type="checkbox"
                       checked={selectedRoles.includes(role.value)}
                       onChange={() => toggleRole(role.value)}
-                      className="accent-[#471DDB]"
+                      className="accent-[var(--joy-sea)]"
                     />
                     <span className="text-xs text-gray-700">{role.label}</span>
                   </label>
@@ -404,7 +404,7 @@ export default function PushNotificationsPage() {
                           type="checkbox"
                           checked={selectedUserIds.includes(u.id)}
                           onChange={() => toggleUser(u.id)}
-                          className="accent-[#471DDB]"
+                          className="accent-[var(--joy-sea)]"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-medium text-gray-900 truncate">
@@ -453,7 +453,7 @@ export default function PushNotificationsPage() {
             onClick={() => mutation.mutate()}
             disabled={!canSend || mutation.isPending}
             className="btn-admin w-full flex items-center justify-center gap-2 text-sm"
-            style={{ background: "#471DDB" }}
+            style={{ background: "var(--joy-sea)" }}
           >
             {mutation.isPending ? (
               <Loader2 size={16} className="animate-spin" />
@@ -523,11 +523,11 @@ export default function PushNotificationsPage() {
           {taskStatus && taskStatus.status !== "COMPLETED" && taskStatus.status !== "FAILED" && (
             <div className="card p-5 space-y-3">
               <h3 className="text-sm font-bold text-gray-800 flex items-center gap-2">
-                <Loader2 size={16} className="animate-spin text-[#471DDB]" /> {t('systemAdmin.pushNotifications.sending')}
+                <Loader2 size={16} className="animate-spin text-[var(--joy-sea)]" /> {t('systemAdmin.pushNotifications.sending')}
               </h3>
               <div className="w-full bg-gray-100 rounded-full h-2">
                 <div
-                  className="bg-[#471DDB] h-2 rounded-full transition-all duration-500"
+                  className="bg-[var(--joy-sea)] h-2 rounded-full transition-all duration-500"
                   style={{
                     width: taskStatus.total > 0
                       ? `${Math.round(((taskStatus.sent + taskStatus.failed) / taskStatus.total) * 100)}%`

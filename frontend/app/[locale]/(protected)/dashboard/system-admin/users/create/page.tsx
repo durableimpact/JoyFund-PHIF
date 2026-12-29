@@ -237,7 +237,7 @@ export default function AdminCreateUser() {
       <div className="px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-lg mx-auto">
           <div className="card p-8 text-center">
-            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-white" style={{ background: '#471DDB' }}>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-white" style={{ background: 'var(--joy-sea)' }}>
               <Check size={28} />
             </div>
             <h2 className="text-xl font-black text-gray-900 mb-2">Account Created!</h2>
@@ -254,7 +254,7 @@ export default function AdminCreateUser() {
             </div>
             <button
               className="w-full py-2.5 rounded-xl font-bold text-sm text-white transition-opacity"
-              style={{ background: '#471DDB' }}
+              style={{ background: 'var(--joy-sea)' }}
               onClick={() => {
                 setCreated(null);
                 setStepIdx(0);

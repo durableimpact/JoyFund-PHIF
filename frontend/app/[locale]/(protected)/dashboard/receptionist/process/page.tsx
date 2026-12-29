@@ -245,7 +245,7 @@ export default function ProcessVoucher() {
       {step === 'idle' && (
         <div className="card max-w-lg mx-auto mt-8 p-8 text-center">
           <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mx-auto mb-4">
-            <Search size={28} className="text-[#1D75DB]" />
+            <Search size={28} className="text-[var(--joy-sea)]" />
           </div>
           <h2 className="text-lg font-black text-gray-900 mb-2">{t('receptionist.process.enterCode')}</h2>
           <p className="text-sm text-gray-500 mb-6">{t('receptionist.process.askCode')}</p>
@@ -262,7 +262,7 @@ export default function ProcessVoucher() {
               onClick={() => checkMutation.mutate()}
               disabled={!voucherCode.trim() || checkMutation.isPending}
               className="py-2.5 px-6 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center gap-2"
-              style={{ background: '#1D75DB' }}
+              style={{ background: 'var(--joy-sea)' }}
             >
               {checkMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
               {t('receptionist.process.check')}
@@ -292,7 +292,7 @@ export default function ProcessVoucher() {
               </div>
               <div>
                 <dt className="text-[10px] text-gray-400 uppercase">{t('receptionist.process.allocatedAmount')}</dt>
-                <dd className="text-sm font-bold" style={{ color: '#1D75DB' }}>{money(voucherData.amount)}</dd>
+                <dd className="text-sm font-bold" style={{ color: 'var(--joy-sea)' }}>{money(voucherData.amount)}</dd>
               </div>
               {voucherData.expiry_date && (
                 <div>
@@ -327,7 +327,7 @@ export default function ProcessVoucher() {
                   <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide">{t('receptionist.process.createClaim')}</h3>
                   <div className="flex items-center gap-2 text-xs">
                     <span className="text-gray-400">{t('receptionist.process.budget')}:</span>
-                    <span className="font-bold" style={{ color: '#1D75DB' }}>{money(voucherAmount)}</span>
+                    <span className="font-bold" style={{ color: 'var(--joy-sea)' }}>{money(voucherAmount)}</span>
                   </div>
                 </div>
 
@@ -367,7 +367,7 @@ export default function ProcessVoucher() {
                     onClick={addPendingItem}
                     disabled={!itemName.trim() || !itemAmount || Number(itemAmount) <= 0}
                     className="py-2 px-4 rounded-xl font-bold text-xs text-white disabled:opacity-60 flex items-center gap-2"
-                    style={{ background: '#1D75DB' }}
+                    style={{ background: 'var(--joy-sea)' }}
                   >
                     <Plus size={14} /> {t('receptionist.process.addService')}
                   </button>
@@ -428,7 +428,7 @@ export default function ProcessVoucher() {
                   onClick={() => createClaimMutation.mutate()}
                   disabled={!serviceDescription.trim() || pendingItems.length === 0 || createClaimMutation.isPending}
                   className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white disabled:opacity-60 flex items-center justify-center gap-2"
-                  style={{ background: '#1D75DB' }}
+                  style={{ background: 'var(--joy-sea)' }}
                 >
                   {createClaimMutation.isPending && <Loader2 size={16} className="animate-spin" />}
                   {t('receptionist.process.createClaimButton', { count: pendingItems.length })}
@@ -456,7 +456,7 @@ export default function ProcessVoucher() {
             <div className="grid grid-cols-3 gap-4 pt-3 border-t border-gray-100">
               <div>
                 <dt className="text-[10px] text-gray-400 uppercase">{t('receptionist.process.voucherBudget')}</dt>
-                <dd className="text-sm font-bold" style={{ color: '#1D75DB' }}>{money(voucherAmount)}</dd>
+                <dd className="text-sm font-bold" style={{ color: 'var(--joy-sea)' }}>{money(voucherAmount)}</dd>
               </div>
               <div>
                 <dt className="text-[10px] text-gray-400 uppercase">{t('receptionist.process.claimTotal')}</dt>
@@ -538,7 +538,7 @@ export default function ProcessVoucher() {
                   onClick={() => addItemMutation.mutate()}
                   disabled={!extraItemName.trim() || !extraItemAmount || Number(extraItemAmount) <= 0 || addItemMutation.isPending}
                   className="py-2 px-4 rounded-xl font-bold text-xs text-white disabled:opacity-60 flex items-center gap-2"
-                  style={{ background: '#1D75DB' }}
+                  style={{ background: 'var(--joy-sea)' }}
                 >
                   {addItemMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                   {t('receptionist.process.addAnotherServiceButton')}
@@ -629,7 +629,7 @@ export default function ProcessVoucher() {
                   <button
                     type="button"
                     onClick={() => proofRef.current?.click()}
-                    className="w-full border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-[#1D75DB] transition-colors"
+                    className="w-full border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-[var(--joy-sea)] transition-colors"
                   >
                     {proofFile ? (
                       <div className="flex items-center gap-2 justify-center text-sm text-gray-700">
@@ -646,7 +646,7 @@ export default function ProcessVoucher() {
                   onClick={() => uploadProofMutation.mutate()}
                   disabled={!proofFile || uploadProofMutation.isPending}
                   className="py-2 px-4 rounded-xl font-bold text-xs text-white disabled:opacity-60 flex items-center gap-2"
-                  style={{ background: '#1D75DB' }}
+                  style={{ background: 'var(--joy-sea)' }}
                 >
                   {uploadProofMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
                   {t('receptionist.process.uploadProofButton')}

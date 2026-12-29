@@ -1,3 +1,4 @@
+import "./workspace.css";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 
@@ -13,7 +14,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="joy-workspace min-h-screen">
       {children}
     </div>
   );

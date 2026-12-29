@@ -41,7 +41,7 @@ export default function ReceptionistLayout({
     <ProtectedRoute requiredRole={"RECEPTIONIST"}>
       <DashboardShell
         navItems={NAV}
-        accentColor="#1D75DB"
+        accentColor="var(--joy-sea)"
         brandLabel={t('systemAdmin.users.tabReceptionists')}
         brandSub={t('receptionist.dashboard.title')}
         hospitalName={hospitalName}

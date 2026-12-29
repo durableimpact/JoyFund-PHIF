@@ -79,7 +79,7 @@ export default function SocialWorkerDashboard() {
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="joy-intro mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-black text-gray-900">{t("socialWorker.dashboard.title")}</h1>
           <p className="text-gray-500 text-sm">
@@ -89,18 +89,17 @@ export default function SocialWorkerDashboard() {
         <Link
           href="/dashboard/social-worker/beneficiaries/create"
           className="btn-admin text-sm flex items-center gap-2"
-          style={{ background: "#0D9488" }}
+          style={{ background: "var(--joy-sea)" }}
         >
           <UserPlus size={15} /> {t("socialWorker.dashboard.enrollBeneficiary")}
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="joy-metrics mb-8">
         {kpis.map((k) => (
           <div
             key={k.label}
             className="card p-5"
-            style={{ borderTop: `3px solid ${k.color}` }}
           >
             <div className="flex items-start justify-between mb-2">
               <k.icon size={18} style={{ color: k.color }} />

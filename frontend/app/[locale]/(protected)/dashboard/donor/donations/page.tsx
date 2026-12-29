@@ -200,7 +200,7 @@ export default function DonationsPage() {
             <ArrowLeft size={14} />
             {t("general.back")}
           </button>
-          <h1 className="text-3xl font-black text-[#1A1A2E] leading-tight">
+          <h1 className="text-3xl font-black text-[var(--joy-ink)] leading-tight">
             {t("dashboard.donor.myDonationsTitle")}
           </h1>
           <p className="text-gray-400 text-sm mt-2">
@@ -217,11 +217,11 @@ export default function DonationsPage() {
                 <span className="text-sm text-gray-400 ml-2">{t("dashboard.donor.donationsLabel")}</span>
               </div>
               <div>
-                <span className="text-4xl font-black text-[#1A1A2E]">{formatXAF(totalAmount)}</span>
+                <span className="text-4xl font-black text-[var(--joy-ink)]">{formatXAF(totalAmount)}</span>
                 <span className="text-sm text-gray-400 ml-2">{t("dashboard.donor.xafRaised")}</span>
               </div>
               <div>
-                <span className="text-4xl font-black text-[#1A1A2E]">{campaignCount}</span>
+                <span className="text-4xl font-black text-[var(--joy-ink)]">{campaignCount}</span>
                 <span className="text-sm text-gray-400 ml-2">{t("dashboard.donor.campaignsLabel")}</span>
               </div>
             </div>
@@ -251,7 +251,7 @@ export default function DonationsPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
             <div className="w-full max-w-lg bg-white rounded-2xl p-6 shadow-2xl">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-[#1A1A2E]">{shareMode ? t("dashboard.donor.shareImpact") : t("dashboard.donor.preview")}</h3>
+                <h3 className="font-bold text-[var(--joy-ink)]">{shareMode ? t("dashboard.donor.shareImpact") : t("dashboard.donor.preview")}</h3>
                 <button
                   onClick={() => { setShowPreview(false); setShareMode(false); setPreviewUrl(null); }}
                   className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"
@@ -364,7 +364,7 @@ export default function DonationsPage() {
                     className="w-full grid grid-cols-12 gap-4 py-4 items-center text-left hover:bg-gray-50/50 transition-colors -mx-1 px-1"
                   >
                     <div className="col-span-5 min-w-0">
-                      <p className="text-sm font-semibold text-[#1A1A2E] truncate">
+                      <p className="text-sm font-semibold text-[var(--joy-ink)] truncate">
                         {t("dashboard.donor.campaignLabel")}
                       </p>
                       <p className="text-xs text-gray-400 mt-0.5 truncate">
@@ -380,7 +380,7 @@ export default function DonationsPage() {
                       {formatDate(donation.created_at)}
                     </div>
                     <div className="col-span-2 text-right flex items-center justify-end gap-3">
-                      <span className="text-sm font-bold text-[#1A1A2E]">
+                      <span className="text-sm font-bold text-[var(--joy-ink)]">
                         {formatXAF(Number(donation.amount))} <span className="text-xs text-gray-400 font-normal">XAF</span>
                       </span>
                       {isExpanded ? (
@@ -415,7 +415,7 @@ export default function DonationsPage() {
                             ].map((item) => (
                               <div key={item.label}>
                                 <p className="text-[10px] font-bold uppercase text-gray-400 mb-0.5">{item.label}</p>
-                                <p className="text-sm text-[#1A1A2E] font-medium">{item.value}</p>
+                                <p className="text-sm text-[var(--joy-ink)] font-medium">{item.value}</p>
                               </div>
                             ))}
                           </div>
@@ -426,18 +426,18 @@ export default function DonationsPage() {
                       {(donation.events?.length > 0 || donation.payment?.events?.length > 0) && (
                         <div>
                           <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">{t("dashboard.donor.sectionTimeline")}</p>
-                          <div className="relative pl-4 border-l border-gray-200 space-y-3">
+                          <div className="relative pl-4 border-l border-[var(--joy-sea)] space-y-3">
                             {(donation.events || []).map((event: any, idx: number) => (
                               <div key={event.id || idx} className="relative">
-                                <span className="absolute -left-[17px] top-1.5 w-2 h-2 rounded-full bg-gray-300 border-2 border-white" />
-                                <p className="text-xs font-medium text-[#1A1A2E]">{event.status}</p>
+                                <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-[var(--joy-sea)] border-2 border-white" />
+                                <p className="text-xs font-medium text-[var(--joy-ink)]">{event.status}</p>
                                 <p className="text-[10px] text-gray-400">{formatDate(event.changed_at)}</p>
                               </div>
                             ))}
                             {(donation.payment?.events || []).map((event: any, idx: number) => (
                               <div key={`pay-${event.id || idx}`} className="relative">
-                                <span className="absolute -left-[17px] top-1.5 w-2 h-2 rounded-full border-2 border-white" style={{ background: 'var(--primary)' }} />
-                                <p className="text-xs font-medium text-[#1A1A2E]">{event.status}</p>
+                                <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white" style={{ background: 'var(--primary)' }} />
+                                <p className="text-xs font-medium text-[var(--joy-ink)]">{event.status}</p>
                                 <p className="text-[10px] text-gray-400">{formatDate(event.changed_at)}</p>
                               </div>
                             ))}

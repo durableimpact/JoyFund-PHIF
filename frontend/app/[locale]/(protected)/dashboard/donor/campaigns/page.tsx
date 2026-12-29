@@ -81,7 +81,7 @@ export default function CampaignsPage() {
               <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: 'var(--primary)' }}>
                 {t("dashboard.donor.myJoyFunds")}
               </p>
-              <h1 className="text-3xl font-black text-[#1A1A2E] leading-tight">
+              <h1 className="text-3xl font-black text-[var(--joy-ink)] leading-tight">
                 {t("dashboard.donor.campaignsTitle")}
               </h1>
               <p className="text-gray-400 text-sm mt-2">
@@ -103,7 +103,7 @@ export default function CampaignsPage() {
           <div className="grid grid-cols-3 gap-0 mb-10 pb-8 border-b border-gray-200">
             <div className="text-center first:text-left">
               <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">{t("dashboard.donor.totalCampaigns")}</p>
-              <p className="text-4xl font-black text-[#1A1A2E]">{campaigns.length}</p>
+              <p className="text-4xl font-black text-[var(--joy-ink)]">{campaigns.length}</p>
             </div>
             <div className="text-center">
               <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">{t("dashboard.donor.activeNow")}</p>
@@ -111,7 +111,7 @@ export default function CampaignsPage() {
             </div>
             <div className="text-center last:text-right">
               <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">{t("dashboard.donor.statRaised")}</p>
-              <p className="text-4xl font-black text-[#1A1A2E]">{formatXAF(totalRaised)} <span className="text-lg">XAF</span></p>
+              <p className="text-4xl font-black text-[var(--joy-ink)]">{formatXAF(totalRaised)} <span className="text-lg">XAF</span></p>
             </div>
           </div>
         )}
@@ -154,7 +154,7 @@ export default function CampaignsPage() {
                 >
                   {/* Campaign title + event type */}
                   <div className="col-span-5 min-w-0">
-                    <p className="text-sm font-semibold text-[#1A1A2E] truncate group-hover:text-gray-600 transition-colors">
+                    <p className="text-sm font-semibold text-[var(--joy-ink)] truncate group-hover:text-gray-600 transition-colors">
                       {campaign.title}
                     </p>
                     {campaign.initial_donation_required ? (
@@ -187,7 +187,7 @@ export default function CampaignsPage() {
                   {/* Raised / Goal + arrow */}
                   <div className="col-span-2 flex items-center justify-end gap-2">
                     <div className="text-right">
-                      <p className="text-sm font-bold text-[#1A1A2E]">{formatXAF(raised)}</p>
+                      <p className="text-sm font-bold text-[var(--joy-ink)]">{formatXAF(raised)}</p>
                       <p className="text-[10px] text-gray-400">{t("dashboard.donor.goalOf", { amount: formatXAF(goal) })}</p>
                     </div>
                     <ChevronRight size={14} className="text-gray-300 group-hover:text-gray-500 transition-colors shrink-0" />

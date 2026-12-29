@@ -27,7 +27,7 @@ export default function SocialWorkerLayout({
     <ProtectedRoute requiredRole="SOCIAL_WORKER">
       <DashboardShell
         navItems={NAV}
-        accentColor="#0D9488"
+        accentColor="var(--joy-sea)"
         brandLabel={t('systemAdmin.users.tabSocialWorkers')}
         brandSub={t('socialWorker.dashboard.title')}
       >
