@@ -287,8 +287,8 @@ function DonatePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen" style={{ background: "var(--background)" }}>
-        <Navbar />
+      <div className="jf-public page-checkout min-h-screen" style={{ background: "var(--background)" }}>
+        <Navbar publicUI />
         <div className="pt-32">
           <DetailPageSkeleton />
         </div>
@@ -299,7 +299,7 @@ function DonatePage() {
   if (!campaign && !isLoading)
     return (
       <div
-        className="min-h-screen flex items-center justify-center"
+        className="jf-public page-checkout min-h-screen flex items-center justify-center"
         style={{ background: "var(--background)" }}
       >
         <div className="text-center card p-10 max-w-sm">
@@ -317,7 +317,7 @@ function DonatePage() {
   const color = "#1DB1DB";
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
+    <div className="jf-public page-checkout min-h-screen" style={{ background: "var(--background)" }}>
       <Helmet>
         <title>{`${t("donate.pageTitle", { title: campaignTitle })} | JoyFund`}</title>
         <meta name="description" content={campaignDesc} />
@@ -360,7 +360,7 @@ function DonatePage() {
           className="fixed inset-0 pointer-events-none"
         />
       )}
-      <Navbar />
+      <Navbar publicUI />
       <div className="pt-24 pb-16 px-4">
         <div className="max-w-xl mx-auto">
           <button
@@ -828,7 +828,7 @@ export default function DonatePageWrapper() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center">
+        <div className="jf-public page-checkout min-h-screen flex items-center justify-center">
           <div className="w-8 h-8 border-2 border-[#1DB1DB] border-t-transparent rounded-full animate-spin" />
         </div>
       }

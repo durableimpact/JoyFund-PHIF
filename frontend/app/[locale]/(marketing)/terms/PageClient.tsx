@@ -6,8 +6,8 @@ import { useI18n } from '@/locales/client';
 export default function TermsPage() {
   const t = useI18n();
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <div className="jf-public page-terms min-h-screen bg-background">
+      <Navbar publicUI />
 
       <main className="relative">
         {/* Hero */}

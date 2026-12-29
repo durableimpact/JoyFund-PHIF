@@ -93,8 +93,8 @@ export default function LeaderboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <div className="jf-public page-leaderboard min-h-screen bg-background">
+      <Navbar publicUI />
 
       <main className="relative">
         {/* Hero */}

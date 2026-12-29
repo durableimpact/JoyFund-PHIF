@@ -693,8 +693,8 @@ export default function CampaignDetailPage() {
   // Loading state
   if (isCampaignLoading) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
+      <div className="jf-public page-campaign min-h-screen bg-white">
+        <Navbar publicUI />
         <div className="pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-gray-400">
             <Loader2 className="w-8 h-8 text-[#1DB1DB] animate-spin" />
@@ -708,7 +708,7 @@ export default function CampaignDetailPage() {
   // Not found state
   if (!campaign) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
+      <div className="jf-public page-campaign min-h-screen flex items-center justify-center bg-white">
         <Card className="max-w-md w-full mx-4">
           <CardHeader className="text-center">
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -761,7 +761,7 @@ const campaignDesc =
   campaignDescription?.slice(0, 160) ||
   t("campaignDetail.metaDescriptionFallback", { title: campaignTitle });
   return (
-    <div className="min-h-screen bg-white">
+    <div className="jf-public page-campaign min-h-screen bg-white">
       <Helmet>
         <title>{`${campaignTitle} | JoyFund`}</title>
         <meta name="description" content={campaignDesc} />
@@ -810,7 +810,7 @@ const campaignDesc =
           })}
         </script>
       </Helmet>
-      <Navbar />
+      <Navbar publicUI />
 
       <main className="max-w-6xl mx-auto px-4 pt-28 pb-12 md:pt-36 md:pb-20">
         {/* ── Campaign Header ── */}

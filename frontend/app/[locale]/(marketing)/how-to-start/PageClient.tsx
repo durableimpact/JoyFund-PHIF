@@ -77,8 +77,8 @@ export default function HowItWorksPage() {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
+    <div className="jf-public page-how-to-start min-h-screen bg-white">
+      <Navbar publicUI />
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-linear-to-br from-[#1D38DB] to-[#1DB1DB] text-white">
@@ -92,7 +92,7 @@ export default function HowItWorksPage() {
                 <span className="inline-block h-px w-7 bg-white/50" />
                 {t("howItWorks.hero.eyebrow")}
               </div>
-              <h1 className="mb-6 font-heading text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
+              <h1 className="mb-6 text-white font-heading text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
                 {t("howItWorks.hero.title")}
               </h1>
               <p className="mb-8 max-w-[50ch] text-base leading-relaxed text-white/85 sm:text-lg">
@@ -106,9 +106,7 @@ export default function HowItWorksPage() {
               </Link>
             </div>
 
-            
-          </div>
-          {/* Video embed */}
+            {/* Video embed */}
             <div className="relative aspect-video w-full overflow-hidden rounded-2xl shadow-2xl">
               <iframe
                 src="https://www.youtube.com/embed/3zGfX54RpLM?start=149"
@@ -118,6 +116,7 @@ export default function HowItWorksPage() {
                 className="absolute inset-0 h-full w-full"
               />
             </div>
+          </div>
         </div>
       </section>
 

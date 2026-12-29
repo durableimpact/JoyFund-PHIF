@@ -190,21 +190,13 @@ export default function ResourcesPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
-      <Navbar />
+    <div className="jf-public page-resources min-h-screen bg-white overflow-x-hidden">
+      <Navbar publicUI />
 
-      {/* ═══════════════════════════════════════════════════════════════
-          HERO - solid teal background with hero image (same pattern as
-          the get-support page: image anchored right/bottom, dark overlay
-          for mobile & tablet readability).
-          ═══════════════════════════════════════════════════════════════ */}
-      <section
-        className="relative z-0 pt-28 md:pt-36"
-        style={{ background: "#1EA2A0" }}
-      >
-        <div className="relative z-20 max-w-4xl mx-auto px-6 pb-16 sm:pb-20 text-center">
+      <section className="resource-lead">
+        <div className="resource-copy">
           <Reveal>
-            <div className="flex items-center justify-center gap-3 text-xs uppercase tracking-widest text-white/80 mb-6">
+            <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-white/80 mb-6">
               <span className="h-px w-7 bg-white/50" />
               {t("resources.page.heroKicker")}
               <span className="h-px w-7 bg-white/50" />
@@ -220,7 +212,7 @@ export default function ResourcesPage() {
           </Reveal>
 
           <Reveal delay={160}>
-            <p className="text-white text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-10">
+            <p className="text-white text-base sm:text-lg leading-relaxed max-w-2xl mb-10">
               {t("resources.page.heroDesc")}
             </p>
           </Reveal>
@@ -236,27 +228,17 @@ export default function ResourcesPage() {
           </Reveal>
         </div>
 
-        {/* Hero image - anchored right/bottom, laps down past the hero end,
-            sized larger and zoomed in slightly */}
-        <div className="absolute right-0 -bottom-[14%] translate-x-[16%] w-full sm:w-4/5 md:w-[62%] lg:w-3/5 h-[60%] sm:h-[75%] md:h-[85%] lg:h-[112%] pointer-events-none z-0">
+        <div className="resource-portrait">
           <Image
             src="/assets/images/resources-hero-img.png"
             alt=""
             width={1264}
             height={842}
             priority
-            className="w-full h-full object-cover object-right object-bottom scale-[1.08]"
+            className="w-full h-full object-cover object-bottom"
           />
         </div>
 
-        {/* Dark overlay for readability - mobile & tablet only */}
-        <div
-          className="absolute inset-0 z-10 pointer-events-none lg:hidden"
-          style={{
-            background:
-              "linear-gradient(100deg, rgba(4,10,9,0.55) 0%, rgba(4,10,9,0.35) 50%, rgba(4,10,9,0.5) 100%)",
-          }}
-        />
       </section>
 
       {/* ════════════════════════════════════════════════════════════════
@@ -448,6 +430,7 @@ export default function ResourcesPage() {
               <Reveal key={i} delay={i * 60}>
                 <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
                   <button
+                    aria-expanded={openFaq === i}
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
                     className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left"
                   >
@@ -477,7 +460,7 @@ export default function ResourcesPage() {
           <Reveal>
             <div
               className="rounded-3xl p-8 sm:p-10 flex flex-col sm:flex-row items-center gap-6"
-              style={{ background: "linear-gradient(135deg, #1D38DB, #1DB1DB)" }}
+              style={{ background: "var(--sea)" }}
             >
               <div className="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
                 <HelpCircle size={26} className="text-white" />
@@ -561,7 +544,7 @@ export default function ResourcesPage() {
           ════════════════════════════════════════════════════════════════ */}
       <section
         className="py-20 px-4"
-        style={{ background: "linear-gradient(135deg, #1D38DB, #1DB1DB)" }}
+        style={{ background: "var(--sea)" }}
       >
         <div className="max-w-2xl mx-auto text-center">
           <Reveal>

@@ -4,7 +4,7 @@
   font-weight: 100 900;
   font-display: swap;
 }
-.jf {
+.jf, .jf-auth, .jf-public {
   --ink: #15372f;
   --sea: #087c73;
   --leaf: #daf6a7;
@@ -12,20 +12,22 @@
   --paper: #f5f8f1;
   color: var(--ink);
   font-family: JoyInter, Arial, sans-serif;
-  background: white;
-  padding-top: 80px;
   overflow-wrap: anywhere;
 }
-.jf nav {
+.jf {
+  background: white;
+  padding-top: 80px;
+}
+:is(.jf, .jf-auth, .jf-public) nav {
   color: var(--ink);
   background: white;
 }
-.jf :focus-visible {
+:is(.jf, .jf-auth, .jf-public) :focus-visible {
   outline: 3px solid #084b41;
   outline-offset: 3px;
   box-shadow: 0 0 0 4px white;
 }
-.jf [id] {
+:is(.jf, .jf-auth, .jf-public) [id] {
   scroll-margin-top: 90px;
 }
 .jf .frame {
@@ -445,10 +447,10 @@
   .jf {
     padding-top: 68px;
   }
-  .jf nav {
+  :is(.jf, .jf-auth, .jf-public) nav {
     padding-inline: 12px;
   }
-  .jf nav > div:first-child {
+  :is(.jf, .jf-auth, .jf-public) nav > div:first-child {
     gap: 4px;
   }
 }
@@ -491,18 +493,18 @@
 
 /* Keep the direct donation link and language switch reachable in narrow headers. */
 @media (max-width: 959px) {
-  .jf nav {
+  :is(.jf, .jf-auth, .jf-public) nav {
     padding-inline: 12px;
   }
 }
 @media (max-width: 380px) {
-  .jf nav button[aria-label] {
+  :is(.jf, .jf-auth, .jf-public) nav button[aria-label] {
     padding-inline: 3px;
   }
-  .jf nav button[aria-label] svg:first-child:not(:only-child) {
+  :is(.jf, .jf-auth, .jf-public) nav button[aria-label] svg:first-child:not(:only-child) {
     display: none;
   }
-  .jf nav a[href$="/donate"] {
+  :is(.jf, .jf-auth, .jf-public) nav a[href$="/donate"] {
     padding-inline: 9px;
     white-space: nowrap;
   }

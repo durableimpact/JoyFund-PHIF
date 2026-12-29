@@ -48,10 +48,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div
-      className="py-12 flex items-center justify-center px-4"
-      style={{ background: 'var(--background)' }}
-    >
+    <div className="auth-card">
       <div className="w-full max-w-md">
 
         {/* Logo */}
@@ -84,10 +81,11 @@ export default function ForgotPasswordPage() {
               )}
 
               <div>
-                <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+                <label htmlFor="auth-email" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
                   {t('auth.forgotPassword.email')}
                 </label>
                 <input
+                  id="auth-email"
                   type="email"
                   required
                   value={email}

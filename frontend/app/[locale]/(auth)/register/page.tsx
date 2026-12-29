@@ -170,10 +170,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div
-      className="py-12 flex items-center justify-center px-4"
-      style={{ background: "var(--background)" }}
-    >
+    <div className="auth-card">
       <div className="w-full max-w-xl">
         <div className="text-center mb-8">
           <div className="w-14 h-14 rounded-2xl overflow-hidden bg-white mx-auto mb-4 flex items-center justify-center">
@@ -204,10 +201,11 @@ export default function RegisterPage() {
           )}
 
           <div>
-            <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+            <label htmlFor="auth-first-name" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
               {t("auth.register.firstName")}
             </label>
             <Input
+              id="auth-first-name"
               {...register("first_name", {
                 required: t("auth.register.firstNameRequired"),
               })}
@@ -223,10 +221,11 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+            <label htmlFor="auth-last-name" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
               {t("auth.register.lastName")}
             </label>
             <Input
+              id="auth-last-name"
               {...register("last_name", { required: t("auth.register.lastNameRequired") })}
               type="text"
               placeholder="e.g. Mbarga"
@@ -240,10 +239,11 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+            <label htmlFor="auth-email" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
               {t("auth.register.email")}
             </label>
             <Input
+              id="auth-email"
               {...register("email", { required: t("auth.register.emailRequired") })}
               type="email"
               placeholder="you@example.com"
@@ -257,7 +257,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+            <label htmlFor="auth-phone" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
               {t("auth.register.phone")}
             </label>
             <Controller
@@ -266,6 +266,7 @@ export default function RegisterPage() {
               rules={{ required: t("auth.register.phoneRequired") }}
               render={({ field }) => (
                 <InputPhone
+                  id="auth-phone"
                   {...field}
                   // placeholder=""
                   defaultCountry="CM"
@@ -281,11 +282,12 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+            <label htmlFor="auth-password" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
               {t("auth.register.password")}
             </label>
             <div className="relative">
               <Input
+                id="auth-password"
                 {...register("password", { required: t("auth.register.passwordRequired") })}
                 type={showPassword ? "text" : "password"}
                 placeholder={t("auth.register.passwordPlaceholder")}
@@ -307,10 +309,11 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+            <label htmlFor="auth-confirm" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
               {t("auth.register.confirmPassword")}
             </label>
             <Input
+              id="auth-confirm"
               {...register("confirmPassword", {
                 required: t("auth.register.confirmRequired"),
               })}
