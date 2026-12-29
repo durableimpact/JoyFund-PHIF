@@ -1,3 +1,5 @@
+from payments.test_config import hosted
+from uuid import uuid4
 from unittest.mock import patch
 
 from django.conf import settings
@@ -96,6 +98,7 @@ class CommunityDonationCreateSerializerTests(SimpleTestCase):
 
 
 @override_settings(CAMPAY_ENVIRONMENT="PROD")
+@hosted()
 class CommunityDonationAPITests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -108,7 +111,7 @@ class CommunityDonationAPITests(TestCase):
             "donor_name": "A donor",
             "amount": "1000.00",
             "is_anonymous": False,
-            "payment_method": "BANK",
+            "idempotency_key": str(uuid4()), "payment_method": "MTN", "phone_number": "670000002",
             "success_url": f"{self.origin}/en/give-as/diaspora/donate?status=success",
             "failure_url": f"{self.origin}/en/give-as/diaspora/donate?status=failed",
         }
@@ -116,8 +119,8 @@ class CommunityDonationAPITests(TestCase):
         return payload
 
     @patch(
-        "campaigns.views.donation.CamPayManager.create_payment_link",
-        return_value={"link": "https://payments.example/checkout"},
+        "payments.checkout.CamPayManager.create_payment_link",
+        return_value={"link": "https://demo.campay.net/checkout", "reference": "provider-ref"},
     )
     def test_create_stores_a_donation_without_a_campaign(self, _create_link):
         response = self.client.post(
@@ -128,14 +131,14 @@ class CommunityDonationAPITests(TestCase):
 
         self.assertEqual(response.status_code, 201)
         self.assertEqual(
-            response.data["payment_link"], "https://payments.example/checkout"
+            response.data["payment_link"], "https://demo.campay.net/checkout"
         )
         donation = Donation.objects.get()
         self.assertIsNone(donation.campaign_id)
         self.assertEqual(donation.community, "diaspora")
         self.assertEqual(donation.country_of_residence, "US")
 
-    def test_summary_shows_country_only_for_named_diaspora_donors(self):
+    def test_summary_omits_diaspora_identity(self):
         for donor_name, is_anonymous in [
             ("Diaspora donor", False),
             ("Anonymous", True),
@@ -163,18 +166,10 @@ class CommunityDonationAPITests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["donation_count"], 2)
-        donations_by_name = {
-            donation["donor_name"]: donation
-            for donation in response.data["recent_donations"]
-        }
-        self.assertEqual(
-            donations_by_name["Diaspora donor"]["country_of_residence"], "US"
-        )
-        self.assertIsNone(
-            donations_by_name["Anonymous"]["country_of_residence"]
-        )
+        for gift in response.data["recent_donations"]:
+            self.assertEqual(set(gift), {"net_amount", "created_at"})
 
-    def test_summary_includes_group_name_for_non_anonymous_group_donors(self):
+    def test_summary_omits_group_identity(self):
         for group_name, donor_name, is_anonymous in [
             ("Class of 2010", "An alumni donor", False),
             ("Private alumni group", "Anonymous", True),
@@ -201,11 +196,5 @@ class CommunityDonationAPITests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        donations_by_name = {
-            donation["donor_name"]: donation
-            for donation in response.data["recent_donations"]
-        }
-        self.assertEqual(
-            donations_by_name["An alumni donor"]["group_name"], "Class of 2010"
-        )
-        self.assertIsNone(donations_by_name["Anonymous"]["group_name"])
+        for gift in response.data["recent_donations"]:
+            self.assertEqual(set(gift), {"net_amount", "created_at"})

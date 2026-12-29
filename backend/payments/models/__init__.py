@@ -6,7 +6,10 @@ from .transaction import Transaction
 from .fee_split import FeeSplit
 from .disbursement import Disbursement
 
+from .attempt import CollectionAttempt
+
 __all__ = [
+    "CollectionAttempt",
     'Account',
     'SingletonAccountMixin',
     'EscrowAccount',

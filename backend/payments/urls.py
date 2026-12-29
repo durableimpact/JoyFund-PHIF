@@ -19,7 +19,15 @@ router.register('fee-splits', FeeSplitViewSet, basename='fee-split')
 router.register('webhooks', WebhookEventViewSet, basename='webhook')
 router.register('disbursements', DisbursementViewSet, basename='disbursement')
 
+from .checkout import Capabilities, Checkout, Receipt
+from .stripe_checkout import StripeWebhook
+
 urlpatterns = [
+    path("v1/capabilities/", Capabilities.as_view()),
+    path("v1/quote/", Checkout.as_view(quote=True)),
+    path("v1/initiate/", Checkout.as_view()),
+    path("v1/receipt/", Receipt.as_view()),
+    path("v1/stripe/webhook/", StripeWebhook.as_view()),
     # Account endpoints
     path('accounts/', AccountListView.as_view(), name='account-list'),
     path('accounts/escrow/', EscrowAccountDetailView.as_view(), name='escrow-account'),

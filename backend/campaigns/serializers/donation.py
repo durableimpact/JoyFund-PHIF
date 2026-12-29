@@ -1,4 +1,3 @@
-import uuid
 from decimal import Decimal
 from urllib.parse import urlsplit
 
@@ -215,3 +214,9 @@ class CommunityDonationListSerializer(serializers.ModelSerializer):
 #     phone_number = serializers.CharField(max_length=20)
 #     success_url = serializers.URLField()
 #     failure_url = serializers.URLField()
+
+class PublicDonationSerializer(serializers.ModelSerializer):
+    """No legacy name, contact or message is treated as consent for publication."""
+    class Meta:
+        model = Donation
+        fields = ("net_amount", "created_at")

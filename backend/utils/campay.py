@@ -1,3 +1,4 @@
+from decimal import Decimal
 import logging
 import re
 from typing import Dict, Optional, Union
@@ -14,15 +15,22 @@ class CamPayPaymentError(Exception):
     """Raised when CamPay cannot create a usable payment link."""
 
 
+def _whole_xaf(amount):
+    value = Decimal(str(amount))
+    if not value.is_finite() or value <= 0 or value != int(value):
+        raise ValueError("Positive whole XAF required")
+    return str(int(value))
+
+
 class CamPayManager:
     """
     A class to manage CamPay payment operations efficiently.
     """
-    
+
     def __init__(self, app_username: str, app_password: str, environment: str = "DEV"):
         """
         Initialize the CamPay manager.
-        
+
         Args:
             app_username (str): CamPay application username
             app_password (str): CamPay application password
@@ -50,10 +58,10 @@ class CamPayManager:
     def validate_phone_number(self, phone: str) -> bool:
         """
         Validate Cameroon phone number format.
-        
+
         Args:
             phone (str): Phone number to validate
-            
+
         Returns:
             bool: True if valid, False otherwise
         """
@@ -73,7 +81,7 @@ class CamPayManager:
             normalized_phone = f"237{normalized_phone}"
         return normalized_phone
 
-    def collect_payment(self, 
+    def collect_payment(self,
                        amount: Union[int, float, str],
                        phone: str,
                        description: str,
@@ -82,7 +90,7 @@ class CamPayManager:
                        wait_for_completion: bool = True) -> Dict:
         """
         Collect payment from a customer.
-        
+
         Args:
             amount: Amount to collect
             phone: Customer's phone number (must include country code)
@@ -90,15 +98,15 @@ class CamPayManager:
             external_reference: External reference for tracking
             currency: Currency code (default: XAF)
             wait_for_completion: Whether to wait for transaction completion
-            
+
         Returns:
             Dict: Transaction response
         """
         if not self.validate_phone_number(phone):
             raise ValueError("Invalid phone number format. Must start with 237 followed by 9 digits")
-            
+
         try:
-            amount = str(float(amount))  # Validate and convert amount to string
+            amount = _whole_xaf(amount)  # Validate and convert amount to string
         except ValueError:
             raise ValueError("Invalid amount provided")
 
@@ -110,16 +118,17 @@ class CamPayManager:
             "external_reference": external_reference
         }
 
-        if self.mock_mode:
-            return {
-                "status": "SUCCESS",
-                "message": "Mock payment collected successfully.",
-                "reference": external_reference or "MOCK-REF"
-            }
+        return self._post("collect", payment_data)
 
-        if wait_for_completion:
-            return self.client.collect(payment_data)
-        return self.client.initCollect(payment_data)
+    def _post(self, path, payload):
+        response = requests.post(
+            f"{self.host}/api/{path}/", json=payload,
+            headers={"Authorization": f"Token {self._token()}"},
+            timeout=30, verify=True, allow_redirects=False,
+        )
+        if not 200 <= response.status_code < 300:
+            raise CamPayPaymentError("CamPay request unsuccessful")
+        return response.json()
 
     def create_payment_link(self,
                           amount: Union[int, float, str],
@@ -131,7 +140,7 @@ class CamPayManager:
                           last_name: str = "",
                           email: str = "",
                           failure_redirect_url: str = "",
-                          payment_options: str = "MOMO,CARD",
+                          payment_options: str = "MOMO",
                           currency: str = "XAF") -> Dict:
         """
         Create a payment link for customer checkout.
@@ -142,7 +151,7 @@ class CamPayManager:
             raise ValueError("Invalid phone number format. Must start with 237 followed by 9 digits")
 
         try:
-            amount = str(float(amount))
+            amount = _whole_xaf(amount)
         except ValueError:
             raise ValueError("Invalid amount provided")
 
@@ -166,54 +175,10 @@ class CamPayManager:
         last_name_clean = _clean_str(last_name)
         email_clean = _clean_str(email)
 
-        # Validate email format if provided; if invalid, treat as empty to avoid CamPay rejecting
         if email_clean:
             email_pattern = r'^[^@\s]+@[^@\s]+\.[^@\s]+$'
             if not re.match(email_pattern, email_clean):
                 email_clean = ""
-
-        def _clean_str(value):
-            if value is None:
-                return ""
-            if isinstance(value, str):
-                v = value.strip()
-                if v.lower() in ("none", "null", "undefined"):
-                    return ""
-                return v
-            try:
-                v = str(value).strip()
-                if v.lower() in ("none", "null", "undefined"):
-                    return ""
-                return v
-            except Exception:
-                return ""
-
-        first_name_clean = _clean_str(first_name)
-        last_name_clean = _clean_str(last_name)
-        email_clean = _clean_str(email)
-
-        if email_clean:
-            email_pattern = r'^[^@\s]+@[^@\s]+\.[^@\s]+$'
-            if not re.match(email_pattern, email_clean):
-                email_clean = ""
-
-        if self.mock_mode:
-            mock_url = redirect_url
-            separator = '&' if '?' in mock_url else '?'
-            return {
-                "link": f"{mock_url}{separator}mock_payment=1&environment=DEV&reference={external_reference}"
-            }
-
-        try:
-            token_response = self.client.get_token()
-        except Exception as error:
-            logger.exception("CamPay authentication failed while creating a payment link")
-            raise CamPayPaymentError("CamPay authentication failed") from error
-
-        token = token_response.get("token") if isinstance(token_response, dict) else None
-        if not token:
-            logger.error("CamPay authentication failed while creating a payment link")
-            raise CamPayPaymentError("CamPay authentication failed")
 
         payload = {
             "amount": amount,
@@ -228,52 +193,7 @@ class CamPayManager:
             "failure_redirect_url": failure_redirect_url,
             "payment_options": payment_options,
         }
-        response = requests.post(
-            f"{self.client.host}/api/get_payment_link/",
-            json=payload,
-            headers={
-                "Authorization": f"Token {token}",
-                "Content-Type": "application/json",
-            },
-            timeout=30,
-        )
-
-        sensitive_headers = {
-            "authorization",
-            "cookie",
-            "proxy-authorization",
-            "set-cookie",
-        }
-        response_headers = {
-            name: (
-                "[REDACTED]"
-                if name.lower() in sensitive_headers
-                or "token" in name.lower()
-                or "api-key" in name.lower()
-                else value
-            )
-            for name, value in response.headers.items()
-        }
-        logger.info(
-            "CamPay payment-link response: status=%s headers=%s body=%s",
-            response.status_code,
-            response_headers,
-            response.text,
-        )
-
-        if not 200 <= response.status_code < 300:
-            logger.error(
-                "CamPay payment-link request failed with HTTP status %s",
-                response.status_code,
-            )
-            raise CamPayPaymentError("CamPay rejected the payment-link request")
-
-        try:
-            response_data = response.json()
-        except ValueError as error:
-            logger.error("CamPay payment-link response was not valid JSON")
-            raise CamPayPaymentError("CamPay returned an invalid response") from error
-
+        response_data = self._post("get_payment_link", payload)
         if not isinstance(response_data, dict):
             logger.error("CamPay payment-link response was not a JSON object")
             raise CamPayPaymentError("CamPay returned an invalid response")
@@ -287,30 +207,17 @@ class CamPayManager:
             "SUCCESS",
             "SUCCESSFUL",
         }:
-            logger.error("CamPay payment-link request returned status %r", provider_status)
+            logger.error("CamPay payment-link request rejected")
             raise CamPayPaymentError("CamPay could not create the payment link")
 
         payment_link = response_data.get("link") or nested_data.get("link")
-        if not isinstance(payment_link, str) or not payment_link.strip():
-            logger.error("CamPay payment-link response did not contain a usable link")
-            raise CamPayPaymentError("CamPay did not return a payment link")
-
         return {
             "status": "SUCCESSFUL",
-            "link": payment_link.strip(),
+            "link": payment_link.strip() if isinstance(payment_link, str) else None,
             "reference": response_data.get("reference") or nested_data.get("reference"),
         }
 
-    def check_transaction_status(self, reference: str) -> Dict:
-        """
-        Check the status of a transaction.
-        
-        Args:
-            reference (str): Transaction reference
-            
-        Returns:
-            Dict: Transaction status response
-        """
+    def _token(self):
         if self.mock_mode:
             raise CamPayPaymentError(
                 "CamPay transaction verification is unavailable in mock mode."
@@ -339,6 +246,19 @@ class CamPayManager:
         if not isinstance(token, str) or not token:
             raise CamPayPaymentError("CamPay authentication did not return a token.")
 
+        return token
+
+    def check_transaction_status(self, reference: str) -> Dict:
+        """
+        Check the status of a transaction.
+
+        Args:
+            reference (str): Transaction reference
+
+        Returns:
+            Dict: Transaction status response
+        """
+        token = self._token()
         status_response = requests.get(
             f"{self.host}/api/transaction/{quote(reference, safe='')}/",
             headers={
@@ -375,14 +295,14 @@ class CamPayManager:
                         currency: str = "XAF") -> Dict:
         """
         Disburse payment to a recipient.
-        
+
         Args:
             amount: Amount to disburse
             phone: Recipient's phone number
             description: Payment description
             external_reference: External reference for tracking
             currency: Currency code
-            
+
         Returns:
             Dict: Disbursement response
         """
@@ -390,18 +310,11 @@ class CamPayManager:
             raise ValueError("Invalid phone number format. Must start with 237 followed by 9 digits")
 
         try:
-            amount = str(float(amount))
+            amount = _whole_xaf(amount)
         except ValueError:
             raise ValueError("Invalid amount provided")
 
-        if self.mock_mode:
-            return {
-                "status": "SUCCESS",
-                "message": "Mock disbursement completed successfully.",
-                "reference": external_reference or "MOCK-DISBURSE-REF"
-            }
-
-        return self.client.disburse({
+        return self._post("withdraw", {
             "amount": amount,
             "currency": currency,
             "to": phone,
@@ -415,12 +328,12 @@ class CamPayManager:
                         external_reference: str = "") -> Dict:
         """
         Transfer airtime to a phone number.
-        
+
         Args:
             amount: Amount of airtime to transfer
             phone: Recipient's phone number
             external_reference: External reference for tracking
-            
+
         Returns:
             Dict: Airtime transfer response
         """
@@ -428,7 +341,7 @@ class CamPayManager:
             raise ValueError("Invalid phone number format. Must start with 237 followed by 9 digits")
 
         try:
-            amount = str(float(amount))
+            amount = _whole_xaf(amount)
         except ValueError:
             raise ValueError("Invalid amount provided")
 
@@ -441,8 +354,14 @@ class CamPayManager:
     def get_balance(self) -> Dict:
         """
         Get the current balance of the application.
-        
+
         Returns:
             Dict: Balance information
         """
-        return self.client.get_balance()
+        result = requests.get(
+            f"{self.host}/api/balance/", headers={"Authorization": f"Token {self._token()}"},
+            timeout=10, verify=True, allow_redirects=False,
+        )
+        if result.status_code != 200:
+            raise CamPayPaymentError("Balance request failed")
+        return result.json()

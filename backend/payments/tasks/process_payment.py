@@ -1,4 +1,3 @@
-import json
 import logging
 from decimal import Decimal, InvalidOperation
 
@@ -6,11 +5,10 @@ from celery import shared_task
 from celery.exceptions import Retry
 from django.conf import settings
 from django.db import transaction
-from django.utils import timezone
 from requests.exceptions import RequestException
 
-from campaigns.models import Donation, Payment
-from payments.models import Transaction
+from campaigns.models import Donation
+from payments.models import CollectionAttempt, Disbursement, FeePolicy
 from utils.campay import CamPayManager, CamPayPaymentError
 
 logger = logging.getLogger(__name__)
@@ -61,14 +59,6 @@ def _validate_campay_transaction(webhook_data, transaction_data, expected_amount
             "operator": operator,
         }
 
-    if provider_status == "FAILED":
-        return {
-            "status": provider_status,
-            "reference": reference,
-            "external_reference": external_reference,
-            "operator": operator,
-        }
-
     currency = transaction_data.get("currency")
     if not isinstance(currency, str) or currency.strip().upper() != "XAF":
         raise ValueError("CamPay transaction currency is not XAF.")
@@ -82,11 +72,23 @@ def _validate_campay_transaction(webhook_data, transaction_data, expected_amount
         if _decimal_value(callback_amount, "callback amount") != amount:
             raise ValueError("Callback amount does not match CamPay's verified amount.")
 
+    if provider_status == "FAILED":
+        return {
+            "status": provider_status,
+            "reference": reference,
+            "external_reference": external_reference,
+            "operator": operator,
+        }
+
     app_amount = _decimal_value(
-        transaction_data.get("app_amount", amount),
+        transaction_data.get("app_amount"),
         "received amount",
     )
-    if app_amount <= 0 or app_amount > amount:
+    if (
+        app_amount <= 0
+        or app_amount > amount
+        or app_amount != app_amount.quantize(Decimal(".01"))
+    ):
         raise ValueError("CamPay returned an invalid received amount.")
 
     return {
@@ -122,6 +124,14 @@ def process_payment_task(self, webhook_data: dict):
                 "status": "error",
                 "message": f"Donation not found: {callback_external_reference}",
             }
+        if (
+            CollectionAttempt.objects.filter(
+                donation=donation, provider="STRIPE"
+            ).exists()
+            or donation.payment.payment_status == "SUCCESS"
+            or donation.payment.payment_reference not in (None, "", campay_reference)
+        ):
+            return {"status": "ignored"}
         expected_amount = donation.payment.amount
 
         campay = CamPayManager(
@@ -135,7 +145,6 @@ def process_payment_task(self, webhook_data: dict):
             logger.warning(
                 "CamPay verification request failed for donation %s",
                 callback_external_reference,
-                exc_info=True,
             )
             raise self.retry(exc=exc)
         except CamPayPaymentError as exc:
@@ -153,6 +162,7 @@ def process_payment_task(self, webhook_data: dict):
                 expected_amount,
             )
         except ValueError as exc:
+            review(callback_external_reference)
             logger.warning(
                 "Rejected unverified CamPay notification for donation %s: %s",
                 callback_external_reference,
@@ -166,202 +176,178 @@ def process_payment_task(self, webhook_data: dict):
                 "message": "CamPay has not finalized this transaction.",
             }
 
-        with transaction.atomic():
-            try:
-                donation = (
-                    Donation.objects.select_related("payment")
-                    .select_for_update()
-                    .get(id=verified["external_reference"])
-                )
-            except (Donation.DoesNotExist, ValueError):
-                return {
-                    "status": "error",
-                    "message": "Donation not found.",
-                }
-
-            payment = donation.payment
-            if (
-                payment.payment_reference
-                and payment.payment_reference != verified["reference"]
-            ):
-                return {
-                    "status": "error",
-                    "message": "CamPay reference does not match the donation payment.",
-                }
-            if payment.payment_status == "SUCCESS":
-                return {"status": "success", "message": "Payment already processed"}
-
-            if payment.amount != expected_amount:
-                return {
-                    "status": "error",
-                    "message": "Donation amount changed during CamPay verification.",
-                }
-
-            payment.payment_reference = verified["reference"]
-            if verified["operator"] in {"MTN", "ORANGE"}:
-                payment.payment_method = verified["operator"]
-
-            if verified["status"] == "SUCCESSFUL":
-                payment.amount = verified["amount"]
-                payment.app_amount = verified["app_amount"]
-                payment.aggregator_fee = payment.amount - payment.app_amount
-                payment.payment_status = "SUCCESS"
-                donation.status = "SUCCESS"
-            else:
-                payment.payment_status = "FAILED"
-                donation.status = "FAILED"
-
-            payment.save()
-            donation.save()
-            if verified["status"] == "SUCCESSFUL":
-                from campaigns.publication import record_verified_initial_donation
-
-                record_verified_initial_donation(donation, verified["amount"])
-            from campaigns.recurrence import process_recurring_payment_result
-
-            process_recurring_payment_result(
-                donation,
-                successful=verified["status"] == "SUCCESSFUL",
-            )
-
-            return {
-                "status": "success",
-                "donation_id": str(donation.id),
-                "payment_status": payment.payment_status,
-                "gross_amount": str(payment.amount),
-                "received_amount": str(payment.app_amount),
-                "aggregator_fee": str(payment.aggregator_fee),
-            }
-
+        return settle(verified, expected_amount)
     except Retry:
         raise
-    except Exception as e:
-        logger.exception(f"Error processing payment: {str(e)}")
-        return {"status": "error", "message": str(e)}
+    except Exception:
+        logger.warning("Payment verification requires reconciliation")
+        return {"status": "error"}
+
+
+def review(pk):
+    CollectionAttempt.objects.filter(donation_id=pk, donation__status="PENDING").update(
+        state="REVIEW", link=""
+    )
 
 
 @shared_task
-def process_disbursement_task(webhook_data: dict):
-    """
-    Process payment webhook data asynchronously for Disbursements.
-    """
+def verify_card(pk, reference):
+    from payments.stripe_checkout import verify
+
+    item = CollectionAttempt.objects.filter(
+        provider="STRIPE",
+        donation_id=pk,
+        donation__status="PENDING",
+        donation__payment__payment_reference=reference,
+    ).first()
+    if not item or not settings.STRIPE_SECRET_KEY:
+        return
     try:
-        logger.info(
-            f"Starting process_disbursement_task for ref: {webhook_data.get('external_reference')}"
-        )
+        verified = verify(reference, pk, item.donation.amount)
+        if verified["status"] == "SUCCESSFUL":
+            settle(verified, item.donation.amount)
+    except ValueError:
+        review(pk)
+    except Exception:
+        logger.warning("Card verification deferred for donation %s", pk)
 
-        campay_reference = webhook_data.get("reference")
-        external_reference = webhook_data.get("external_reference")
-        status = webhook_data.get("status")
 
-        if not external_reference:
-            logger.error("Missing external_reference in webhook data")
+def settle(verified, expected_amount):
+    with transaction.atomic():
+        try:
+            donation = (
+                Donation.objects.select_related("payment")
+                .select_for_update()
+                .get(id=verified["external_reference"])
+            )
+        except (Donation.DoesNotExist, ValueError):
             return {
                 "status": "error",
-                "message": "Missing external_reference in webhook data",
+                "message": "Donation not found.",
             }
 
-        with transaction.atomic():
-            tx = (
-                Transaction.objects.filter(id=external_reference)
-                .select_for_update()
-                .first()
+        payment = donation.payment
+        if (
+            payment.payment_reference
+            and payment.payment_reference != verified["reference"]
+        ):
+            return {
+                "status": "error",
+                "message": "CamPay reference does not match the donation payment.",
+            }
+        if payment.payment_status == "FAILED" and verified["status"] == "FAILED":
+            return {"status": "ignored"}
+        if payment.payment_status == "SUCCESS":
+            return {"status": "success", "message": "Payment already processed"}
+
+        if payment.amount != expected_amount:
+            return {
+                "status": "error",
+                "message": "Donation amount changed during CamPay verification.",
+            }
+
+        if donation.amount != expected_amount:
+            review(donation.pk)
+            return {"status": "review"}
+        if verified["status"] == "SUCCESSFUL":
+            if payment.payment_method == "MOMO" and verified["operator"] not in {
+                "MTN",
+                "ORANGE",
+            }:
+                review(donation.pk)
+                return {"status": "review"}
+            policies = list(
+                FeePolicy.objects.select_for_update().filter(is_active=True)
             )
-            if not tx or tx.type != "DISBURSEMENT":
-                logger.error(
-                    f"Disbursement Transaction not found for: {external_reference}"
-                )
-                return {
-                    "status": "error",
-                    "message": "Disbursement Transaction not found",
-                }
+            if (
+                len(policies) != 1
+                or not 0 <= policies[0].platform_fee_percentage <= 100
+                or policies[0].platform_fee_percentage
+                + policies[0].escrow_fee_percentage
+                != 100
+            ):
+                review(donation.pk)
+                return {"status": "review"}
+            donation._settlement_policy = policies[0]
+        payment.payment_reference = verified["reference"]
+        if verified["operator"] in {"MTN", "ORANGE"}:
+            payment.payment_method = verified["operator"]
 
-            tx.gateway_transaction_id = campay_reference
-            if status == "SUCCESSFUL":
-                tx.status = "SUCCESSFUL"
-                tx.save()
-                return {
-                    "status": "success",
-                    "message": "Disbursement processed successfully",
-                    "transaction_id": str(tx.id),
-                }
-            else:
-                # If failed, we need to refund the source account
-                tx.status = "FAILED"
-                tx.save()
-                if tx.source:
-                    # Return funds to the source account
-                    tx.source.balance += tx.amount
-                    tx.source.save()
-                return {
-                    "status": "failed",
-                    "message": "Disbursement failed and funds refunded",
-                    "transaction_id": str(tx.id),
-                }
+        if verified["status"] == "SUCCESSFUL":
+            payment.amount = verified["amount"]
+            payment.app_amount = verified["app_amount"]
+            payment.aggregator_fee = payment.amount - payment.app_amount
+            payment.payment_status = "SUCCESS"
+            donation.status = "SUCCESS"
+        else:
+            payment.payment_status = "FAILED"
+            donation.status = "FAILED"
 
-    except Exception as e:
-        logger.exception(f"Error processing disbursement callback: {str(e)}")
-        return {"status": "error", "message": str(e)}
+        payment.save()
+        donation.save()
+        CollectionAttempt.objects.filter(donation=donation).update(
+            link="", state=verified["status"]
+        )
+        if verified["status"] == "SUCCESSFUL":
+            from campaigns.publication import record_verified_initial_donation
+
+            record_verified_initial_donation(donation, verified["amount"])
+        from campaigns.recurrence import process_recurring_payment_result
+
+        process_recurring_payment_result(
+            donation,
+            successful=verified["status"] == "SUCCESSFUL",
+        )
+
+        return {
+            "status": "success",
+            "donation_id": str(donation.id),
+            "payment_status": payment.payment_status,
+            "gross_amount": str(payment.amount),
+            "received_amount": str(payment.app_amount),
+            "aggregator_fee": str(payment.aggregator_fee),
+        }
+
+
+@shared_task
+def process_disbursement_task(webhook_data):
+    from payments.payouts import reconcile_payout
+
+    reconcile_payout(
+        webhook_data.get("external_reference"), webhook_data.get("reference")
+    )
 
 
 @shared_task
 def check_pending_donations():
-    """
-    Check for donations that have been in PENDING state for more than 30 minutes and mark them as FAILED.
-    """
-    try:
-        # Calculate the cutoff time (30 minutes ago)
-        cutoff_time = timezone.now() - timezone.timedelta(minutes=30)
+    # No age-based failure. Recover new intents and outstanding recurring prompts.
+    from datetime import timedelta
+    from django.utils import timezone
+    from django.db.models import Q, F
 
-        # Find pending donations older than cutoff time
-        pending_donations = Donation.objects.filter(
-            status="PENDING", created_at__lt=cutoff_time
+    recent = timezone.now() - timedelta(days=7)
+    candidates = (
+        Donation.objects.filter(
+            Q(attempt__isnull=False) | Q(recurring_plan__pending_donation_id=F("pk")),
+            created_at__gte=recent,
+            status__in=["PENDING", "FAILED"],
+            payment__payment_reference__isnull=False,
         )
-        recurring_donation_ids = list(
-            pending_donations.filter(recurring_plan__isnull=False).values_list(
-                "pk", flat=True
+        .exclude(payment__payment_reference="")
+        .values_list("pk", "payment__payment_reference", "attempt__provider")
+    )
+    for pk, ref, provider in candidates.iterator():
+        if provider == "STRIPE":
+            verify_card.delay(str(pk), ref)
+        else:
+            process_payment_task.delay(
+                {"external_reference": str(pk), "reference": ref}
             )
-        )
-        failed_recurring_count = 0
-        for donation_id in recurring_donation_ids:
-            with transaction.atomic():
-                donation = (
-                    Donation.objects.select_for_update()
-                    .select_related("payment")
-                    .filter(pk=donation_id, status="PENDING")
-                    .first()
-                )
-                if not donation:
-                    continue
-                failed_recurring_count += 1
-                donation.status = "FAILED"
-                donation.save(update_fields=["status", "updated_at"])
-                donation.payment.payment_status = "FAILED"
-                donation.payment.save(
-                    update_fields=["payment_status", "updated_at"]
-                )
-                from campaigns.recurrence import process_recurring_payment_result
-
-                process_recurring_payment_result(donation, successful=False)
-
-        pending_donations = pending_donations.filter(recurring_plan__isnull=True)
-        count = pending_donations.count() + failed_recurring_count
-
-        if count > 0:
-            logger.info(
-                f"Found {count} pending donations older than 30 minutes. Marking as FAILED."
+    for ref, provider_ref in Disbursement.objects.filter(
+        status="PENDING",
+        transaction__gateway_transaction_id__startswith="withdraw:",
+    ).values_list("external_reference", "gateway_transaction_id"):
+        if provider_ref:
+            process_disbursement_task.delay(
+                {"external_reference": ref, "reference": provider_ref}
             )
-            pending_donations.update(status="FAILED")
-
-        return {
-            "status": "success",
-            "message": f"Marked {count} pending donations as FAILED",
-            "count": count,
-        }
-
-    except Exception as e:
-        logger.exception(f"Error checking pending donations: {str(e)}")
-        return {
-            "status": "error",
-            "message": f"Error checking pending donations: {str(e)}",
-        }

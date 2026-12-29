@@ -72,7 +72,7 @@ def process_recurring_donations():
     for plan_id in reminder_ids:
         with transaction.atomic():
             plan = (
-                RecurringDonation.objects.select_for_update()
+                RecurringDonation.objects.select_for_update(of=("self",))
                 .select_related("donor__user")
                 .filter(
                     pk=plan_id,
@@ -82,7 +82,7 @@ def process_recurring_donations():
                 )
                 .first()
             )
-            if not plan or plan.reminder_sent_for == plan.next_payment_at:
+            if not plan or plan.reminder_sent_for == plan.next_payment_at or not eligible(plan):
                 continue
             cancellation_token = create_cancellation_token(plan.pk)
             due_at = plan.next_payment_at
@@ -127,10 +127,23 @@ def _queue_reminder(subject, email, html_message, plain_message, plan_id, due_at
         ).update(reminder_sent_for=None)
 
 
+def eligible(plan):
+    from payments.checkout import DRINK, methods, open_campaign
+    route = methods()[0]
+    initial = plan.initial_donation
+    return (route["eligible"] and 25 <= plan.amount <= route["maximum"]
+            and plan.amount == int(plan.amount) and str(plan.campaign_id) == DRINK
+            and plan.donor_id and plan.donor.user.is_active and open_campaign(plan.campaign)
+            and initial.status == "SUCCESS" and initial.payment.payment_status == "SUCCESS"
+            and initial.payment.payment_method in {"MTN", "ORANGE"}
+            and initial.payment.phone_number.startswith("2376")
+            and len(initial.payment.phone_number) == 12)
+
+
 def _initiate_due_payment_prompt(plan_id, now):
     with transaction.atomic():
         plan = (
-            RecurringDonation.objects.select_for_update()
+            RecurringDonation.objects.select_for_update(of=("self",))
             .select_related(
                 "campaign",
                 "donor__user",
@@ -146,19 +159,14 @@ def _initiate_due_payment_prompt(plan_id, now):
         if not plan:
             return
 
-        initial = plan.initial_donation
-        if initial.payment.payment_method not in {"MTN", "ORANGE"}:
-            plan.status = RecurringDonation.Status.FAILED
-            plan.next_payment_at = None
-            plan.save(update_fields=["status", "next_payment_at", "updated_at"])
-            logger.error("Recurring plan %s has an unsupported payment method", plan.pk)
+        if not eligible(plan):
             return
-
+        initial = plan.initial_donation
         payment = Payment.objects.create(
             payment_method=initial.payment.payment_method,
             phone_number=initial.payment.phone_number,
             amount=plan.amount,
-            app_amount=plan.amount,
+
         )
         donation = Donation.objects.create(
             donor=plan.donor,
@@ -181,7 +189,7 @@ def _initiate_due_payment_prompt(plan_id, now):
             environment=settings.CAMPAY_ENVIRONMENT,
         )
         result = campay.collect_payment(
-            amount=str(plan.amount),
+            amount=int(plan.amount),
             phone=initial.payment.phone_number,
             description=f"Recurring Share a Drink donation of {plan.amount} XAF",
             external_reference=str(donation.pk),
@@ -194,26 +202,6 @@ def _initiate_due_payment_prompt(plan_id, now):
                 reference = provider_data.get("reference")
         if not isinstance(reference, str) or not reference.strip():
             raise ValueError("CamPay did not return a collection reference.")
-        payment.payment_reference = reference
-        payment.save(update_fields=["payment_reference", "updated_at"])
-        logger.info(
-            "Started recurring payment prompt for plan %s, donation %s",
-            plan.pk,
-            donation.pk,
-        )
+        Payment.objects.filter(pk=payment.pk, payment_status="PENDING").update(payment_reference=reference)
     except Exception:
-        logger.exception("Failed to initiate recurring payment prompt for plan %s", plan.pk)
-        with transaction.atomic():
-            locked_plan = RecurringDonation.objects.select_for_update().get(pk=plan_id)
-            if (
-                locked_plan.status == RecurringDonation.Status.PROMPT_PENDING
-                and locked_plan.pending_donation_id == donation.pk
-            ):
-                donation.status = "FAILED"
-                donation.save(update_fields=["status", "updated_at"])
-                payment.payment_status = "FAILED"
-                payment.save(update_fields=["payment_status", "updated_at"])
-                from campaigns.recurrence import process_recurring_payment_result
-
-                process_recurring_payment_result(donation, successful=False)
-
+        logger.warning("Recurring prompt needs reconciliation for donation %s", donation.pk)

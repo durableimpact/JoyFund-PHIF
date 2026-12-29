@@ -76,13 +76,8 @@ class CamPayTransactionVerificationTests(SimpleTestCase):
         provider_data = {key: value for key, value in self.provider_data.items()}
         provider_data.pop("app_amount")
 
-        result = _validate_campay_transaction(
-            self.webhook_data,
-            provider_data,
-            Decimal("1000.00"),
-        )
-
-        self.assertEqual(result["app_amount"], Decimal("1000.00"))
+        with self.assertRaisesRegex(ValueError, "received amount"):
+            _validate_campay_transaction(self.webhook_data, provider_data, Decimal("1000.00"))
 
     def test_rejects_mismatched_identity_amount_and_currency(self):
         invalid_responses = [

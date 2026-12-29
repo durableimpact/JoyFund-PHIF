@@ -1,3 +1,5 @@
+from payments.test_config import hosted
+from uuid import uuid4
 from decimal import Decimal
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -12,6 +14,7 @@ from payments.tasks.process_payment import process_payment_task
 
 
 @override_settings(CAMPAY_ENVIRONMENT="PROD")
+@hosted()
 class IndividualDonationTests(TestCase):
     create_path = "/api/campaigns/community-donations/"
     receipt_path = "/api/campaigns/individual-donations/receipt/"
@@ -25,7 +28,7 @@ class IndividualDonationTests(TestCase):
             "community": "individual",
             "amount": "1000.00",
             "is_anonymous": True,
-            "payment_method": "BANK",
+            "idempotency_key": str(uuid4()), "payment_method": "MTN", "phone_number": "670000002",
             "success_url": self.return_url,
             "failure_url": self.return_url,
             **changes,
@@ -33,14 +36,14 @@ class IndividualDonationTests(TestCase):
 
     def start_donation(self, **changes):
         with patch(
-            "campaigns.views.donation.CamPayManager.create_payment_link",
-            return_value={"link": "https://payments.example/checkout"},
+            "payments.checkout.CamPayManager.create_payment_link",
+            return_value={"link": "https://demo.campay.net/checkout", "reference": "provider-ref"},
         ) as create_link:
             response = self.client.post(
                 self.create_path, self.make_payload(**changes), format="json"
             )
         self.assertEqual(response.status_code, 201, response.data)
-        self.assertEqual(response.data, {"payment_link": "https://payments.example/checkout"})
+        self.assertEqual(response.data["payment_link"], "https://demo.campay.net/checkout")
         urls = create_link.call_args.kwargs
         success = parse_qs(urlsplit(urls["redirect_url"]).query)
         failure = parse_qs(urlsplit(urls["failure_redirect_url"]).query)
@@ -85,7 +88,7 @@ class IndividualDonationTests(TestCase):
                 "status": "SUCCESSFUL",
                 "currency": "XAF",
                 "amount": "1000.00",
-                "app_amount": "980.00",
+                "app_amount": "980.00", "operator": "MTN",
             },
         ):
             process_payment_task.run(callback)
@@ -104,7 +107,7 @@ class IndividualDonationTests(TestCase):
         callback = {"reference": "provider-ref", "external_reference": str(donation.pk)}
         with patch(
             "payments.tasks.process_payment.CamPayManager.check_transaction_status",
-            return_value={**callback, "status": "FAILED"},
+            return_value={**callback, "status": "FAILED", "amount": "1000", "currency": "XAF"},
         ):
             process_payment_task.run(callback)
         result = self.client.post(self.receipt_path, {"receipt": receipt}, format="json")

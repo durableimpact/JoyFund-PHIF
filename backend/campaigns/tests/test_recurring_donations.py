@@ -1,3 +1,5 @@
+from payments.test_config import hosted, link
+from uuid import uuid4
 import uuid
 from datetime import datetime, timedelta, timezone as datetime_timezone
 from unittest.mock import patch
@@ -60,6 +62,7 @@ class RecurringDonationDateTests(TestCase):
 
 
 @override_settings(CAMPAY_ENVIRONMENT="PROD")
+@hosted()
 class RecurringDonationAPITests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -70,7 +73,7 @@ class RecurringDonationAPITests(TestCase):
             slug="share-a-drink-recurring-test",
             description="Test campaign",
             event_type=Campaign.EventType.BIRTHDAY,
-            goal_amount="100000.00",
+            goal_amount=100000, status="ACTIVE",
             end_date=timezone.now() + timedelta(days=30),
             is_public=True,
         )
@@ -93,7 +96,7 @@ class RecurringDonationAPITests(TestCase):
             "amount": "5000.00",
             "message": "",
             "is_anonymous": False,
-            "payment_method": "MTN",
+            "idempotency_key": str(uuid4()), "payment_method": "MTN",
             "phone_number": "670000002",
             "recurring_frequency": "MONTHLY",
             "success_url": (
@@ -107,8 +110,8 @@ class RecurringDonationAPITests(TestCase):
         return payload
 
     @patch(
-        "campaigns.views.donation._start_campay_payment",
-        return_value="https://payments.example/checkout",
+        "payments.checkout.CamPayManager.create_payment_link",
+        side_effect=link,
     )
     def test_guest_recurring_checkout_returns_resume_token(self, _start_payment):
         response = self.client.post(
@@ -133,8 +136,8 @@ class RecurringDonationAPITests(TestCase):
         )
 
     @patch(
-        "campaigns.views.donation._start_campay_payment",
-        return_value="https://payments.example/checkout",
+        "payments.checkout.CamPayManager.create_payment_link",
+        side_effect=link,
     )
     def test_recurring_checkout_rejects_bank_transfer(self, _start_payment):
         response = self.client.post(
@@ -318,6 +321,8 @@ class RecurringDonationAPITests(TestCase):
         collect_payment.assert_called_once()
 
         anchor = plan.first_payment_at
+        recurring_donation.payment.app_amount = recurring_donation.amount
+        recurring_donation.payment.save()
         recurring_donation.status = "SUCCESS"
         recurring_donation.save(update_fields=["status", "updated_at"])
         with transaction.atomic():
@@ -330,3 +335,57 @@ class RecurringDonationAPITests(TestCase):
             plan.next_payment_at,
             occurrence_at(anchor, RecurringDonation.Frequency.WEEKLY, 2),
         )
+
+
+    @patch("payments.checkout.CamPayManager.create_payment_link", side_effect=link)
+    @patch("utils.campay.CamPayManager.check_transaction_status")
+    def test_late_orange_success_and_cancelled_prompt(self, status, create):
+        from payments.tasks.process_payment import process_payment_task
+        from payments.test_integrity import callback, success
+        path = f"/api/campaigns/{self.campaign.pk}/donate/"
+        response = self.client.post(path, self.make_payload(is_anonymous=True), format="json")
+        self.assertEqual(response.status_code, 201, response.data)
+        plan = RecurringDonation.objects.get()
+        event = callback(plan.initial_donation)
+        status.return_value = success(**event) | dict(operator="ORANGE", amount=5000, app_amount=4900,
+                                                      status="FAILED")
+        process_payment_task.run(event)
+        plan.refresh_from_db()
+        self.assertEqual(plan.status, "FAILED")
+        from payments.tasks.process_payment import check_pending_donations
+        with patch.object(process_payment_task, "delay") as queue:
+            check_pending_donations.run()
+            queue.assert_called_once_with(event)
+        status.return_value["status"] = "SUCCESSFUL"
+        process_payment_task.run(event)
+        plan.refresh_from_db()
+        self.assertEqual(plan.status, "PENDING_ACCOUNT")
+        self.assertEqual(plan.initial_donation.payment.payment_method, "ORANGE")
+        public = self.client.get(f"/api/campaigns/{self.campaign.pk}/donations/{plan.initial_donation_id}/")
+        self.assertEqual(set(public.data), {"net_amount", "created_at"})
+        plan.donor = self.campaign.donor
+        plan.status = "ACTIVE"
+        plan.next_payment_at = timezone.now() - timedelta(hours=1)
+        plan.save()
+        with patch("utils.campay.CamPayManager.collect_payment", return_value={"reference": "prompt"}) as call:
+            _initiate_due_payment_prompt(plan.pk, timezone.now())
+            plan.refresh_from_db()
+            event = callback(plan.pending_donation)
+            self.client.post("/api/campaigns/recurring-donations/cancel/",
+                             {"token": create_cancellation_token(plan.pk)}, format="json")
+            status.return_value = success(**event) | dict(operator="ORANGE", amount=5000, app_amount=4900)
+            process_payment_task.run(event)
+            _initiate_due_payment_prompt(plan.pk, timezone.now())
+            call.assert_called_once()
+        plan.refresh_from_db()
+        self.assertEqual(plan.status, "CANCELLED")
+        self.assertEqual(Donation.objects.filter(status="SUCCESS").count(), 2)
+
+    def test_closed_and_private_campaign_rejected(self):
+        for fields in [dict(status="CLOSED"), dict(is_public=False), dict(is_active=False)]:
+            Campaign.objects.filter(pk=self.campaign.pk).update(
+                **(dict(status="ACTIVE", is_public=True, is_active=True) | fields))
+            response = self.client.post(f"/api/campaigns/{self.campaign.pk}/donate/",
+                                        self.make_payload(), format="json")
+            self.assertEqual(response.status_code, 404)
+        self.assertFalse(Donation.objects.exists())

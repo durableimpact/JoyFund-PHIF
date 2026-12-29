@@ -1,9 +1,10 @@
+from payments.admin import LedgerReadOnly
 from django.contrib import admin
 
 from .models import Campaign, CampaignTransaction, Donation, Payment
 
 
-class DonationInline(admin.TabularInline):
+class DonationInline(LedgerReadOnly, admin.TabularInline):
     model = Donation
     extra = 0
     fields = (
@@ -19,7 +20,7 @@ class DonationInline(admin.TabularInline):
     can_delete = True
 
 
-class PaymentInline(admin.TabularInline):
+class PaymentInline(LedgerReadOnly, admin.TabularInline):
     model = Payment
     extra = 0
     fields = (
@@ -119,7 +120,7 @@ class CampaignAdmin(admin.ModelAdmin):
 
 
 @admin.register(Payment)
-class PaymentAdmin(admin.ModelAdmin):
+class PaymentAdmin(LedgerReadOnly, admin.ModelAdmin):
     list_display = (
         "payment_id",
         "payment_method",
@@ -155,7 +156,7 @@ class PaymentAdmin(admin.ModelAdmin):
 
 
 @admin.register(Donation)
-class DonationAdmin(admin.ModelAdmin):
+class DonationAdmin(LedgerReadOnly, admin.ModelAdmin):
     list_display = (
         "id",
         "campaign",

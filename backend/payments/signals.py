@@ -1,5 +1,5 @@
 import uuid
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 import logging
 
 from django.db import transaction
@@ -64,14 +64,15 @@ def create_transactions_on_successful_donation(sender, instance: Donation, **kwa
     if Transaction.objects.filter(donation=instance, type='DONATION').exists():
         return
 
-    policy = FeePolicy.objects.filter(is_active=True).first()
-    if not policy:
-        return
-
+    policy = getattr(instance, "_settlement_policy", None) or FeePolicy.objects.get(is_active=True)
     payment = instance.payment
-    gross = payment.app_amount if payment and payment.app_amount else instance.amount
-    escrow_amount = (policy.escrow_fee_percentage / Decimal('100')) * gross
-    platform_amount = (policy.platform_fee_percentage / Decimal('100')) * gross
+    gross = Decimal(payment.app_amount)
+    if not 0 < gross <= Decimal(payment.amount):
+        raise ValueError("Verified settlement required")
+    platform_amount = (policy.platform_fee_percentage * gross / 100).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    escrow_amount = gross - platform_amount
 
     # Ensure donation totals reflect the actual amount that goes to the campaign
     if instance.net_amount != escrow_amount or instance.platform_fee_amount != platform_amount:
@@ -85,7 +86,7 @@ def create_transactions_on_successful_donation(sender, instance: Donation, **kwa
 
     # Resolve the PaymentGateway by the payment method name (MTN / ORANGE)
     provider = PaymentGateway.objects.filter(
-        name__iexact="CAMPAY", is_active=True
+        name__iexact="Stripe" if payment.payment_method == "CARD" else "CamPay", is_active=True
     ).first()
 
     with transaction.atomic():

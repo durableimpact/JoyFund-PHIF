@@ -12,6 +12,7 @@ class Transaction(models.Model):
         ('PLATFORM_FEE', 'Platform Fee'),
         ('DISBURSEMENT', 'Disbursement'),
         ('REFUND', 'Refund'),
+        ('REVERSAL', 'Reversal'),
     ]
 
     TRANSACTION_STATUS = [

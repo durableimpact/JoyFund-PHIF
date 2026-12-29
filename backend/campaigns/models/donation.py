@@ -3,7 +3,6 @@ import uuid
 from decimal import Decimal, ROUND_HALF_UP
 from utils.models import BaseEvent
 from accounts.models import Donor
-from payments.constants import DEFAULT_PLATFORM_FEE_PERCENTAGE
 from .campaign import Campaign
 from .payment import Payment
 
@@ -121,14 +120,9 @@ class Donation(models.Model):
 
             from payments.models import FeePolicy
 
-            received_amount = self.payment.app_amount
-            policy = FeePolicy.objects.filter(is_active=True).first()
-            fee_pct = (
-                policy.platform_fee_percentage
-                if policy
-                else DEFAULT_PLATFORM_FEE_PERCENTAGE
-            )
-
+            received_amount = Decimal(self.payment.app_amount)
+            policy = getattr(self, "_settlement_policy", None) or FeePolicy.objects.get(is_active=True)
+            fee_pct = policy.platform_fee_percentage
             fee = (received_amount * fee_pct / Decimal("100")).quantize(
                 Decimal("0.01"), rounding=ROUND_HALF_UP
             )

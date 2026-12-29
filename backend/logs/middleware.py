@@ -6,7 +6,7 @@ import uuid
 import time
 import json
 import logging
-from typing import Callable, Any
+from typing import Any
 from django.http import HttpRequest, HttpResponse
 from django.utils.deprecation import MiddlewareMixin
 from django.urls import resolve, Resolver404
@@ -62,7 +62,10 @@ class LoggingMiddleware(MiddlewareMixin):
         request._start_time = time.time()
 
         # Check if we should skip logging for this path
-        request._skip_logging = self._should_skip_path(request.path)
+        request._skip_logging = self._should_skip_path(request.path) or (
+            request.path.startswith("/api/payments/")
+            or (request.path.startswith("/api/campaigns/") and "donat" in request.path)
+        )
 
     def process_response(self, request: HttpRequest, response: HttpResponse) -> HttpResponse:
         """

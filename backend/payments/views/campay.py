@@ -2,7 +2,6 @@ import logging
 
 from django.conf import settings
 from django.db import transaction as db_transaction
-from django.utils import timezone
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -13,11 +12,11 @@ from accounts.utils.permissions import IsSystemAdmin
 from hospitals.models import Hospital
 from utils.campay import CamPayManager
 
-from ..models import Disbursement, EscrowAccount, Transaction
+from ..models import Disbursement
 from ..serializers.campay import (
     CampayBalanceSerializer,
     CampayDisburseSerializer,
-    CampayDisburseResponseSerializer,
+
     CampayTransactionStatusSerializer,
     CampayTransactionStatusRequestSerializer,
 )
@@ -51,10 +50,10 @@ class CampayBalanceView(APIView):
 
         try:
             balance = campay.get_balance()
-        except Exception as e:
-            logger.error(f"Failed to fetch Campay balance: {e}")
+        except Exception:
+            logger.warning("Balance request failed")
             return Response(
-                {"error": f"Failed to fetch Campay balance: {str(e)}"},
+                {"error": "Balance request failed"},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 
@@ -82,132 +81,53 @@ class CampayDisburseView(APIView):
         operation_summary="Disburse via CamPay",
         operation_description=(
             "Sends money via CamPay Mobile Money to a recipient's phone. "
-            "On success, a Disbursement record and DISBURSEMENT Transaction "
-            "are created, and the EscrowAccount balance is deducted.\n\n"
+            "Disabled. A reservation must commit before any provider request.\n\n"
             "**Permissions:** System Admin only"
         ),
         request_body=CampayDisburseSerializer,
-        responses={201: CampayDisburseResponseSerializer()},
+        responses={202: "Reserved", 403: "Disabled"},
     )
     def post(self, request):
+        from uuid import UUID
+        from django.db import IntegrityError
+        from payments.payouts import record
+
+        if not (settings.CAMPAY_WITHDRAWALS_ENABLED and settings.CAMPAY_WITHDRAW_TYPE
+                and settings.CAMPAY_APP_USERNAME and settings.CAMPAY_APP_PASSWORD):
+            return Response({"error": "Withdrawals disabled."}, status=403)
         serializer = CampayDisburseSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-
-        amount = serializer.validated_data["amount"]
-        phone = serializer.validated_data["phone"]
-        description = serializer.validated_data["description"]
-        hospital_id = serializer.validated_data.get("hospital")
-
-        # Validate phone via CamPayManager
-        campay = CamPayManager(
-            app_username=settings.CAMPAY_APP_USERNAME,
-            app_password=settings.CAMPAY_APP_PASSWORD,
-            environment=settings.CAMPAY_ENVIRONMENT,
-        )
-        if not campay.validate_phone_number(phone):
-            return Response(
-                {"error": "Invalid phone number format. Must start with 237 followed by 9 digits."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        # Check demo-mode limit
-        if settings.CAMPAY_ENVIRONMENT == "DEV" and float(amount) > 25.00:
-            return Response(
-                {"error": "In demo mode, maximum disbursement is limited to 25.00 XAF"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        # Resolve hospital if provided
-        hospital = None
-        if hospital_id:
-            try:
-                hospital = Hospital.objects.get(id=hospital_id)
-            except Hospital.DoesNotExist:
-                return Response(
-                    {"error": "Hospital not found."},
-                    status=status.HTTP_404_NOT_FOUND,
-                )
-
-        # Call Campay API
+        data = serializer.validated_data
         try:
-            campay_response = campay.disburse_payment(
-                amount=amount,
-                phone=phone,
-                description=description,
-                external_reference="",
-            )
-        except Exception as e:
-            logger.error(f"Campay disbursement API call failed: {e}")
-            return Response(
-                {"error": f"Campay disbursement failed: {str(e)}"},
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
-
-        if campay_response.get("status") not in ("SUCCESSFUL", "SUCCESS"):
-            error_msg = campay_response.get("message", "Campay disbursement was not successful")
-            logger.warning(f"Campay disbursement not successful: {campay_response}")
-            return Response(
-                {"error": error_msg, "details": campay_response},
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
-
-        # Create disbursement records in a transaction
-        with db_transaction.atomic():
-            escrow = EscrowAccount.get_instance()
-
-            disbursement = Disbursement.objects.create(
-                hospital=hospital,
-                amount=amount,
-                currency="XAF",
-                payment_method=Disbursement.PaymentMethod.MOMO,
-                recipient_phone=phone,
-                status=Disbursement.Status.COMPLETED,
-                external_reference=campay_response.get("reference", ""),
-                gateway_transaction_id=campay_response.get("code", ""),
-                notes=description,
-                created_by=request.user,
-                disbursed_at=timezone.now(),
-            )
-
-            tx = Transaction.objects.create(
-                type="DISBURSEMENT",
-                direction=Transaction.Direction.OUT,
-                amount=amount,
-                currency="XAF",
-                status="SUCCESSFUL",
-                source=escrow,
-                gateway_transaction_id=campay_response.get("reference", ""),
-                metadata={
-                    "disbursement_id": str(disbursement.id),
-                    "campay_reference": campay_response.get("reference", ""),
-                    "phone": phone,
-                    "description": description,
-                    "payment_method": "MOMO",
-                    "hospital_id": str(hospital.id) if hospital else None,
-                },
-            )
-
-            disbursement.transaction = tx
-            disbursement.save(update_fields=["transaction"])
-
-            escrow.balance -= amount
-            escrow.save(update_fields=["balance"])
-
-        logger.info(
-            f"Campay disbursement completed: {amount} XAF to {phone} "
-            f"(disbursement={disbursement.id}, tx={tx.id})"
-        )
-
-        return Response(
-            {
-                "status": "SUCCESSFUL",
-                "message": "Disbursement completed successfully",
-                "disbursement_id": str(disbursement.id),
-                "transaction_id": str(tx.id),
-                "campay_reference": campay_response.get("reference", ""),
-            },
-            status=status.HTTP_201_CREATED,
-        )
+            ref = str(UUID(str(request.data.get("idempotency_key"))))
+            hospital = Hospital.objects.get(pk=data.get("hospital"), is_active=True)
+            if Disbursement.objects.filter(external_reference=ref).exists():
+                return Response({"error": "Payout conflict."}, status=409)
+        except (ValueError, Hospital.DoesNotExist):
+            return Response({"error": "Provide hospital and unique UUID."}, status=400)
+        manager = CamPayManager(settings.CAMPAY_APP_USERNAME, settings.CAMPAY_APP_PASSWORD,
+                                settings.CAMPAY_ENVIRONMENT)
+        phone = manager.normalize_phone_number(data["phone"])
+        if not manager.validate_phone_number(phone) or (
+            settings.CAMPAY_ENVIRONMENT == "DEV" and data["amount"] > 25
+        ):
+            return Response(status=400)
+        try:
+            with db_transaction.atomic(durable=True):
+                item = record(request.user, automated=True, hospital=hospital,
+                              external_reference=ref, recipient_phone=phone,
+                              payment_method="MOMO", amount=data["amount"], notes=data["description"])
+        except IntegrityError:
+            return Response({"error": "Payout conflict."}, status=409)
+        try:
+            result = manager.disburse_payment(amount=item.amount, phone=phone,
+                                              description=item.notes, external_reference=ref)
+            reference = result.get("reference")
+            if isinstance(reference, str) and reference.strip():
+                Disbursement.objects.filter(pk=item.pk).update(gateway_transaction_id=reference)
+        except Exception:
+            logger.warning("Withdrawal requires reconciliation: %s", item.pk)
+        return Response({"id": item.pk, "state": "PENDING"}, status=202)
 
 
 class CampayTransactionStatusView(APIView):
@@ -242,10 +162,10 @@ class CampayTransactionStatusView(APIView):
 
         try:
             status_data = campay.check_transaction_status(reference)
-        except Exception as e:
-            logger.error(f"Failed to check Campay transaction status: {e}")
+        except Exception:
+            logger.warning("Status request failed")
             return Response(
-                {"error": f"Failed to check transaction status: {str(e)}"},
+                {"error": "Status request failed"},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 

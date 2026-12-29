@@ -8,6 +8,8 @@ class Payment(models.Model):
         ('MTN', 'MTN Money'),
         ('ORANGE', 'Orange Money'),
         ('BANK', 'Bank Transfer'),
+        ('MOMO', 'Mobile money'),
+        ('CARD', 'Card'),
     ]
 
     PAYMENT_STATUS = [

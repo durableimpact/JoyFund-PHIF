@@ -1,3 +1,5 @@
+from payments.test_config import hosted, link
+from uuid import uuid4
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -15,6 +17,7 @@ from payments.tasks.process_payment import process_payment_task
 
 
 @override_settings(CAMPAY_ENVIRONMENT="PROD")
+@hosted()
 class InitialDonationGateTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -30,8 +33,8 @@ class InitialDonationGateTests(TestCase):
             ("campaigns.tasks.schedule_campaign_reminders.apply_async", {}),
             ("notifications.webpush.send_push_notification_to_all_users", {}),
             ("payments.signals.notify_donation_made.delay", {}),
-            ("campaigns.views.donation._start_campay_payment", {
-                "return_value": "https://payments.example/checkout",
+            ("payments.checkout.CamPayManager.create_payment_link", {
+                "side_effect": link,
             }),
         ]:
             mock = patch(target, **kwargs)
@@ -59,7 +62,7 @@ class InitialDonationGateTests(TestCase):
         return (client or self.client).post(
             f"/api/campaigns/{campaign.pk}/donate/",
             {
-                "donor_name": "Owner", "amount": amount, "payment_method": "BANK",
+                "donor_name": "Owner", "amount": amount, "idempotency_key": str(uuid4()), "payment_method": "MTN", "phone_number": "670000002",
                 "success_url": f"{self.origin}/en/dashboard/donor/campaigns/create?payment=submitted",
                 "failure_url": f"{self.origin}/en/dashboard/donor/campaigns/create?payment=failed",
             },
@@ -71,7 +74,7 @@ class InitialDonationGateTests(TestCase):
         with patch(
             "payments.tasks.process_payment.CamPayManager.check_transaction_status",
             return_value=callback | {
-                "status": provider_status, "currency": "XAF", "amount": str(donation.amount),
+                "status": provider_status, "app_amount": str(donation.amount), "operator": "MTN", "currency": "XAF", "amount": str(donation.amount),
             },
         ):
             return process_payment_task.run(callback)

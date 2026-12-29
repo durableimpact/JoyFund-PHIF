@@ -1,9 +1,7 @@
 from django.db import models
 import uuid
 from utils.models import BaseEvent
-from datetime import timedelta
 from decimal import Decimal, ROUND_CEILING
-from django.utils import timezone
 from accounts.models import Donor
 from django.utils.text import slugify
 
@@ -182,7 +180,7 @@ class Campaign(models.Model):
         return self.donations.filter(
             donor_id=self.donor_id,
             status="PENDING",
-            created_at__gte=timezone.now() - timedelta(minutes=30),
+
         )
 
     @property

@@ -738,7 +738,9 @@ sentry_sdk.init(
     dsn="https://aa10d259382d4d60082a61f49d8f7cc7@o4507198990647296.ingest.us.sentry.io/4511172985028608",
     # Add data like request headers and IP for users,
     # see https://docs.sentry.io/platforms/python/data-management/data-collected/ for more info
-    send_default_pii=True,
+    send_default_pii=False,
+    max_request_body_size="never",
+    include_local_variables=False,
     # Enable sending logs to Sentry
     enable_logs=True,
     # Set traces_sample_rate to 1.0 to capture 100%
@@ -751,3 +753,14 @@ sentry_sdk.init(
     # run the profiler on when there is an active transaction
     profile_lifecycle="trace",
 )
+
+# No withdrawal switch until merchant and operational approval.
+CAMPAY_WITHDRAWALS_ENABLED = False
+CAMPAY_WITHDRAW_TYPE = ""
+CAMPAY_MAX_XAF = env.int("CAMPAY_MAX_XAF", default=0)
+CAMPAY_CHECKOUT_ORIGIN = env("CAMPAY_CHECKOUT_ORIGIN", default="")
+STRIPE_XAF_APPROVED = env.bool("STRIPE_XAF_APPROVED", default=False)
+STRIPE_MIN_XAF = env.int("STRIPE_MIN_XAF", default=0)
+STRIPE_MAX_XAF = env.int("STRIPE_MAX_XAF", default=0)
+STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")

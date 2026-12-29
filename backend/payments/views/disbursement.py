@@ -1,46 +1,27 @@
-from core.mixins import CacheInvalidationMixin
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework import viewsets, status, mixins
+from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.utils import timezone
 from django.db import transaction
 
-from accounts.utils.permissions import IsSystemAdmin,IsSystemAdminOrHospitalAdmin
-from ..models import Disbursement, EscrowAccount, Transaction
+from accounts.utils.permissions import IsSystemAdmin
+from ..models import Disbursement, Transaction
 from ..serializers.disbursement import (
     DisbursementSerializer,
     DisbursementCreateSerializer,
-    DisbursementUpdateSerializer,
     DisbursementDetailSerializer,
     DisbursementStatisticsSerializer,
 )
 
 
-class DisbursementViewSet(CacheInvalidationMixin, viewsets.ModelViewSet):
-    """
-    API endpoint for recording and managing disbursements to hospitals.
-    
-    Disbursements are records of payments already made outside the system (e.g., bank transfers,
-    cash, mobile money). They default to COMPLETED status with an automatically created SUCCESSFUL
-    transaction for audit trail purposes.
-    
-    **Permissions:**
-    - System Admins: Full CRUD access to all disbursements
-    - Handles payments externally to prevent hacking and unauthorized withdrawals
-    
-    **Features:**
-    - Record manual disbursements made via external payment systems
-    - Automatic transaction creation for audit trail
-    - Link disbursements to external system references
-    - Mark as failed (for corrections if needed)
-    """
-    cache_group = 'disbursements'
+class DisbursementViewSet(viewsets.ModelViewSet):
+    """System administrators record manual payouts and append corrections."""
     queryset = Disbursement.objects.select_related(
         'hospital', 'transaction', 'created_by'
     ).order_by('-created_at')
     serializer_class = DisbursementSerializer
-    permission_classes = [IsSystemAdminOrHospitalAdmin]
+    permission_classes = [IsSystemAdmin]
+    http_method_names = ["get", "post", "head", "options"]
     filterset_fields = ['status', 'payment_method', 'hospital', 'voucher']
     search_fields = ['external_reference', 'gateway_transaction_id', 'hospital__name', 'voucher__voucher_code']
     ordering_fields = ['amount', 'status', 'created_at', 'disbursed_at']
@@ -66,8 +47,6 @@ class DisbursementViewSet(CacheInvalidationMixin, viewsets.ModelViewSet):
         """Return appropriate serializer based on action."""
         if self.action == 'create':
             return DisbursementCreateSerializer
-        elif self.action == 'partial_update':
-            return DisbursementUpdateSerializer
         elif self.action == 'retrieve':
             return DisbursementDetailSerializer
         elif self.action == 'statistics':
@@ -87,164 +66,38 @@ class DisbursementViewSet(CacheInvalidationMixin, viewsets.ModelViewSet):
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
-    @swagger_auto_schema(
-        tags=['Disbursement'],
-        operation_summary='Create Disbursement Record',
-        operation_description=(
-            'Create a new disbursement record to document payments already made outside the system.\n\n'
-            'Use this to record manual payments made via bank transfers, cash, mobile money, or other external systems. '
-            'The disbursement automatically defaults to COMPLETED status since you\'re recording a payment that has already been made.\n\n'
-            'A corresponding Transaction record is automatically created with SUCCESSFUL status and linked to this disbursement.\n\n'
-            '**Required fields:** `hospital`, `amount`, `payment_method`\n\n'
-            '**Optional fields:** `external_reference`, `gateway_transaction_id`, `recipient_phone`, `recipient_account`, '
-            '`notes`, `metadata`, `disbursed_at`'
-        ),
-    )
     def create(self, request, *args, **kwargs):
-        """Create disbursement and automatically create linked transaction."""
-        # Set created_by to current user
-        request.data['created_by'] = request.user.id
-        
-        with transaction.atomic():
-            # Create disbursement using parent create method
-            response = super().create(request, *args, **kwargs)
-            
-            # Only proceed if creation was successful (201)
-            if response.status_code == status.HTTP_201_CREATED:
-                disbursement = Disbursement.objects.get(id=response.data['id'])
-                
-                escrow = EscrowAccount.get_instance()
+        from django.db import IntegrityError
+        from payments.payouts import record
 
-                # Create linked transaction
-                tx = Transaction.objects.create(
-                    type='DISBURSEMENT',
-                    direction=Transaction.Direction.OUT,
-                    amount=disbursement.amount,
-                    currency=disbursement.currency,
-                    gateway_transaction_id=disbursement.gateway_transaction_id or None,
-                    status='SUCCESSFUL',  # Defaults to SUCCESSFUL since this records payments already made
-                    source=escrow,
-                    metadata={
-                        'disbursement_id': str(disbursement.id),
-                        'hospital_id': str(disbursement.hospital.id),
-                        'payment_method': disbursement.payment_method,
-                        'external_reference': disbursement.external_reference,
-                        **(disbursement.metadata or {})
-                    }
-                )
-                
-                # Link transaction to disbursement
-                disbursement.transaction = tx
-                disbursement.save(update_fields=['transaction', 'updated_at'])
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        if len(data.get("external_reference") or "") > 90:
+            return Response({"error": "Reference too long."}, status=400)
+        try:
+            with transaction.atomic():
+                item = record(request.user, **data)
+        except IntegrityError:
+            return Response({"error": "Payout conflict."}, status=409)
+        return Response({"id": item.pk, "transaction_id": item.transaction_id}, status=201)
 
-                # Deduct from EscrowAccount
-                escrow.balance -= disbursement.amount
-                escrow.save(update_fields=['balance'])
-                
-                # Update response with transaction info
-                response.data['transaction_id'] = str(tx.id)
-        
-        return response
-
-    @swagger_auto_schema(
-        tags=['Disbursement'],
-        operation_summary='Get Disbursement Details',
-        operation_description='Retrieve detailed information about a specific disbursement including related events and transaction details.',
-    )
-    def retrieve(self, request, *args, **kwargs):
-        return super().retrieve(request, *args, **kwargs)
-
-    @swagger_auto_schema(
-        tags=['Disbursement'],
-        operation_summary='Update Disbursement',
-        operation_description='Partially update a disbursement record. Commonly used to update status, add error messages, or link to transactions.',
-        request_body=DisbursementUpdateSerializer,
-    )
-    def partial_update(self, request, *args, **kwargs):
-        return super().partial_update(request, *args, **kwargs)
-
-    @swagger_auto_schema(
-        tags=['Disbursement'],
-        operation_summary='Update Disbursement (Full)',
-        operation_description='Fully update/replace a disbursement record.',
-        request_body=DisbursementSerializer,
-    )
-    def update(self, request, *args, **kwargs):
-        return super().update(request, *args, **kwargs)
-
-
-    @swagger_auto_schema(
-        tags=['Disbursement'],
-        operation_summary='Delete Disbursement',
-        operation_description='Delete a disbursement record (only for incomplete/test records).',
-    )
-    def destroy(self, request, *args, **kwargs):
-        return super().destroy(request, *args, **kwargs)
-
-    @swagger_auto_schema(
-        tags=['Disbursement'],
-        operation_summary='Mark as Completed',
-        operation_description='Mark a disbursement as completed. Since disbursements default to COMPLETED, this is rarely needed except for correcting a previously failed entry or updating a PENDING record.',
-        methods=['post'],
-    )
-    @action(detail=True, methods=['post'])
-    def mark_completed(self, request, pk=None):
-        """Mark a disbursement as completed."""
-        disbursement = self.get_object()
-        
-        if disbursement.status == Disbursement.Status.COMPLETED:
-            return Response(
-                {'detail': 'Disbursement is already completed.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        with transaction.atomic():
-            disbursement.status = Disbursement.Status.COMPLETED
-            disbursement.save()
-            
-            # Update linked transaction status if it exists
-            if disbursement.transaction:
-                disbursement.transaction.status = 'SUCCESSFUL'
-                disbursement.transaction.save(update_fields=['status', 'updated_at'])
-
-        return Response(
-            DisbursementDetailSerializer(disbursement).data,
-            status=status.HTTP_200_OK
-        )
-
-    @swagger_auto_schema(
-        tags=['Disbursement'],
-        operation_summary='Mark as Failed',
-        operation_description='Mark a disbursement as failed and record error details. Use this to correct a record if a payment you recorded actually failed or was rejected.',
-        methods=['post'],
-    )
-    @action(detail=True, methods=['post'])
-    def mark_failed(self, request, pk=None):
-        """Mark a disbursement as failed."""
-        disbursement = self.get_object()
-        
-        if disbursement.status == Disbursement.Status.FAILED:
-            return Response(
-                {'detail': 'Disbursement is already marked as failed.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        with transaction.atomic():
-            disbursement.status = Disbursement.Status.FAILED
-            disbursement.error_message = request.data.get('error_message', '')
-            disbursement.save()
-            
-            # Update linked transaction status if it exists
-            if disbursement.transaction:
-                disbursement.transaction.status = 'FAILED'
-                disbursement.transaction.metadata = disbursement.transaction.metadata or {}
-                disbursement.transaction.metadata['error_message'] = request.data.get('error_message', '')
-                disbursement.transaction.save(update_fields=['status', 'metadata', 'updated_at'])
-
-        return Response(
-            DisbursementDetailSerializer(disbursement).data,
-            status=status.HTTP_200_OK
-        )
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
+    def correct(self, request, pk=None):
+        from payments.payouts import reverse
+        reason = request.data.get("reason")
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > 500:
+            return Response({"error": "Correction reason required."}, status=400)
+        item = Disbursement.objects.select_for_update().filter(
+            pk=pk, status="COMPLETED", transaction__gateway_transaction_id__startswith="manual:"
+        ).first()
+        if not item or Transaction.objects.filter(
+            gateway_transaction_id=f"reverse:{item.transaction_id}"
+        ).exists():
+            return Response({"error": "No correctable manual payout."}, status=409)
+        reverse(item, str(request.user.pk), reason.strip())
+        return Response({"reversed": item.pk})
 
     @swagger_auto_schema(
         tags=['Disbursement'],
@@ -285,29 +138,20 @@ class DisbursementViewSet(CacheInvalidationMixin, viewsets.ModelViewSet):
         
         queryset = self.get_queryset()
 
-        stats = {
-            'total_disbursed': queryset.filter(
-                status=Disbursement.Status.COMPLETED
-            ).aggregate(total=Sum('amount'))['total'] or 0,
-            'total_pending': queryset.filter(
-                status=Disbursement.Status.PENDING
-            ).aggregate(total=Sum('amount'))['total'] or 0,
-            'total_failed': queryset.filter(
-                status=Disbursement.Status.FAILED
-            ).aggregate(total=Sum('amount'))['total'] or 0,
-            'by_status': dict(
-                queryset.values('status').annotate(
-                    count=Count('id'),
-                    total=Sum('amount')
-                ).values_list('status', 'count', 'total')
-            ),
-            'by_payment_method': dict(
-                queryset.values('payment_method').annotate(
-                    count=Count('id'),
-                    total=Sum('amount')
-                ).values_list('payment_method', 'count', 'total')
-            ),
-            'total_count': queryset.count(),
-        }
+        corrected = Transaction.objects.filter(
+            type="REVERSAL", metadata__actor__isnull=False
+        ).values_list("metadata__original", flat=True)
+        completed = queryset.filter(status="COMPLETED").exclude(transaction_id__in=list(corrected))
 
-        return Response(stats, status=status.HTTP_200_OK)
+        def breakdown(field):
+            return {row[field]: [row["count"], row["total"]]
+                    for row in queryset.values(field).annotate(count=Count("id"), total=Sum("amount"))}
+
+        return Response({
+            "total_disbursed": completed.aggregate(total=Sum("amount"))["total"] or 0,
+            "total_pending": queryset.filter(status="PENDING").aggregate(total=Sum("amount"))["total"] or 0,
+            "total_failed": queryset.filter(status="FAILED").aggregate(total=Sum("amount"))["total"] or 0,
+            "by_status": breakdown("status"),
+            "by_payment_method": breakdown("payment_method"),
+            "total_count": queryset.count(),
+        })

@@ -57,7 +57,9 @@ def process_recurring_payment_result(donation, successful):
 
     now = timezone.now()
     if donation.pk == plan.initial_donation_id:
-        if plan.status != RecurringDonation.Status.PENDING_INITIAL_PAYMENT:
+        if plan.status != RecurringDonation.Status.PENDING_INITIAL_PAYMENT and not (
+            successful and plan.status == RecurringDonation.Status.FAILED and not plan.first_payment_at
+        ):
             return
         if not successful:
             plan.status = RecurringDonation.Status.FAILED
