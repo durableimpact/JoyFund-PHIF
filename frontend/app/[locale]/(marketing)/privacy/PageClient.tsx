@@ -12,8 +12,8 @@ const trustBadges = [
 export default function PrivacyPage() {
   const t = useI18n();
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <div className="jf-public page-privacy min-h-screen bg-background">
+      <Navbar publicUI />
 
       <main className="relative">
         {/* Hero */}

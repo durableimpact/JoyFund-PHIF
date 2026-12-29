@@ -84,17 +84,17 @@ export default function GetSupportPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
+    <div className="jf-public page-get-support min-h-screen bg-white">
+      <Navbar publicUI />
 
       {/* ---------- HERO ---------- */}
       <section
         className="relative overflow-hidden pt-28 md:pt-36"
-        style={{ background: "#1EA2A0" }}
+        style={{ background: "var(--sea)" }}
       >
-        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-end">
+        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-6 items-end">
           {/* Left: copy */}
-          <div className="relative z-20 pb-14 md:pb-20">
+          <div className="relative z-20 lg:pb-20">
             <Reveal>
               <h1 className="text-4xl sm:text-5xl font-black text-white leading-tight mb-2">
                 {t("support.page.hero.titleLine1")}
@@ -167,7 +167,7 @@ export default function GetSupportPage() {
           </div>
 
           {/* Right: hero image */}
-          <div className="absolute right-0 bottom-0 w-full sm:w-3/4 md:w-[55%] lg:w-1/2 h-[45%] sm:h-[55%] md:h-[62%] lg:h-[85%] pointer-events-none z-0">
+          <div className="support-portrait">
             <Image
               src="/assets/images/get-support-hero-image.png"
               alt={t("support.page.hero.imageAlt")}
@@ -179,14 +179,6 @@ export default function GetSupportPage() {
           </div>
         </div>
 
-        {/* Dark overlay for readability - mobile & tablet only */}
-        <div
-          className="absolute inset-0 z-10 pointer-events-none lg:hidden"
-          style={{
-            background:
-              "linear-gradient(100deg, rgba(4,10,9,0.55) 0%, rgba(4,10,9,0.35) 50%, rgba(4,10,9,0.5) 100%)",
-          }}
-        />
       </section>
 
       {/* ---------- WHAT HAPPENS NEXT ---------- */}
@@ -295,14 +287,11 @@ export default function GetSupportPage() {
             <div className="space-y-6">
               {faqs.map((item, i) => (
                 <Reveal key={item.q} delay={i * 60}>
-                  <div
-                    className={i < faqs.length - 1 ? "pb-6 border-b" : ""}
-                    style={i < faqs.length - 1 ? { borderColor: "#CFE6E4" } : undefined}
-                  >
+                  <div className="support-question">
                     <button
+                      aria-expanded={openFaq === i}
                       onClick={() => setOpenFaq(openFaq === i ? null : i)}
                       className="w-full flex items-center justify-between gap-4 text-left"
-                      aria-expanded={openFaq === i}
                     >
                       <h3
                         className="font-black text-sm sm:text-base mb-0"
@@ -356,7 +345,7 @@ export default function GetSupportPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 font-bold px-6 py-3 rounded-full text-sm text-white transition-all hover:opacity-90"
-                  style={{ background: "#1EA2A0" }}
+                  style={{ background: "var(--sea)" }}
                 >
                   {t("support.page.faq.applyForSupport")}
                 </a>

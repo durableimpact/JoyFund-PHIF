@@ -55,12 +55,12 @@ export default function ExplorePage() {
   });
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
-      <Navbar />
+    <div className="jf-public page-explore min-h-screen" style={{ background: "var(--background)" }}>
+      <Navbar publicUI />
       <div className="pt-24 pb-16 px-4">
         <div className="max-w-5xl mx-auto">
           {/* Header */}
-          <div className="mb-8">
+          <div className="explore-heading mb-8">
             <h1 className="section-title text-3xl">{t("explore.title")}</h1>
             <p className="section-sub">
               {t("explore.subtitle")}

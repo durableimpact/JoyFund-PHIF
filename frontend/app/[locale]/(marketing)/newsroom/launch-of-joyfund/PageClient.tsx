@@ -29,8 +29,8 @@ export default function LaunchOfJoyFundPage() {
   const t = useI18n();
 
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
-      <Navbar />
+    <div className="jf-public page-article min-h-screen bg-white overflow-x-hidden">
+      <Navbar publicUI />
 
       {/* ════════════════════════════════════════════════════════════════
           ARTICLE HERO - full-bleed cover image
@@ -218,7 +218,7 @@ export default function LaunchOfJoyFundPage() {
             <Link
               href="/newsroom"
               className="inline-flex items-center gap-2 font-bold px-8 py-4 rounded-full text-sm hover:opacity-90 transition-all shadow-md"
-              style={{ background: "linear-gradient(135deg, #1EA2A0, #0B7B63)", color: "#fff" }}
+              style={{ background: "linear-gradient(135deg, var(--sea), #0B7B63)", color: "#fff" }}
             >
               {t("newsroom.launch.backButton")} <ChevronRight size={16} />
             </Link>

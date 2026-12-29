@@ -126,10 +126,10 @@ export default function CommunityDetailPage({
 
   return (
     <div
-      className="min-h-screen"
+      className="jf-public page-community min-h-screen"
       style={{ background: "var(--background)" }}
     >
-      <Navbar />
+      <Navbar publicUI />
 
       <main className="px-4 pb-16 pt-28">
         <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(280px,1fr)] lg:gap-8">

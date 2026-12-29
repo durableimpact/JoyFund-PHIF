@@ -133,10 +133,7 @@ function LoginPageContent() {
   };
 
   return (
-    <div
-      className="py-12 flex items-center justify-center px-4"
-      style={{ background: "var(--background)" }}
-    >
+    <div className="auth-card">
       <div className="w-full max-w-xl">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -170,10 +167,11 @@ function LoginPageContent() {
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+            <label htmlFor="auth-email" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
               {t("auth.login.email")}
             </label>
             <input
+              id="auth-email"
               type="email"
               required
               value={form.email}
@@ -186,7 +184,7 @@ function LoginPageContent() {
           {/* Password */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="block text-sm font-semibold text-[#1A1A2E]">
+              <label htmlFor="auth-password" className="block text-sm font-semibold text-[#1A1A2E]">
                 {t("auth.login.password")}
               </label>
               <Link
@@ -198,6 +196,7 @@ function LoginPageContent() {
             </div>
             <div className="relative">
               <input
+                id="auth-password"
                 type={showPassword ? "text" : "password"}
                 required
                 value={form.password}

@@ -27,14 +27,14 @@ export default function DonorPublicProfilePage() {
     : 'Anonymous Donor';
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="jf-public page-donor min-h-screen bg-gray-50 flex flex-col">
       <Helmet>
         <title>{summary ? `${donorName}'s Impact | JoyFund` : 'Donor Profile | JoyFund'}</title>
         <meta name="description" content={`View ${donorName}'s public impact and contributions on JoyFund.`} />
         <meta property="og:site_name" content="JoyFund" />
       </Helmet>
       
-      <Navbar />
+      <Navbar publicUI />
 
       <main className="flex-1 pt-24 pb-16 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto space-y-8">

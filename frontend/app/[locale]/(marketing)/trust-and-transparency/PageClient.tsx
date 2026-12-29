@@ -7,9 +7,9 @@ import { useI18n } from '@/locales/client';
 export default function TrustAndTransparencyPage() {
   const t = useI18n();
   return (
-    <div className="min-h-screen" style={{ background: 'var(--background)' }}>
+    <div className="jf-public page-trust-and-transparency min-h-screen" style={{ background: 'var(--background)' }}>
       
-      <Navbar />
+      <Navbar publicUI />
       
       <div className="pt-24 pb-16 px-4">
         <div className="max-w-4xl mx-auto">

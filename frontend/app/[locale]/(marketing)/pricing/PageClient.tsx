@@ -41,8 +41,8 @@ export default function PricingPage() {
   const [customAmount, setCustomAmount] = useState<string>('');
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--background)' }}>
-      <Navbar />
+    <div className="jf-public page-pricing min-h-screen" style={{ background: 'var(--background)' }}>
+      <Navbar publicUI />
 
       <main className="max-w-3xl mx-auto px-4 pt-32 pb-24">
         {/* ── Header ── */}
@@ -174,6 +174,7 @@ export default function PricingPage() {
             {getFaqItems(t).map((item, i) => (
               <div key={i}>
                 <button
+                  aria-expanded={openFaq === i}
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full flex items-center justify-between py-5 text-left border-t border-gray-200 hover:text-gray-600 transition-colors"
                 >

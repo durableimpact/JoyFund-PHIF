@@ -152,10 +152,7 @@ function ResetPasswordPageContent() {
   };
 
   return (
-    <div
-      className="py-12 flex items-center justify-center px-4"
-      style={{ background: 'var(--background)' }}
-    >
+    <div className="auth-card">
       <div className="w-full max-w-xl">
 
         {/* Logo */}
@@ -184,10 +181,11 @@ function ResetPasswordPageContent() {
               {/* Email field — editable in case they arrived directly */}
               {!emailFromQuery && (
                 <div>
-                  <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+                  <label htmlFor="auth-email" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
                     {t('auth.resetPassword.email')}
                   </label>
                   <input
+                    id="auth-email"
                     type="email"
                     required
                     value={email}
@@ -200,12 +198,13 @@ function ResetPasswordPageContent() {
 
               {/* 6-box code input */}
               <div>
-                <label className="block text-sm font-semibold text-[#1A1A2E] mb-3 text-center">
+                <label id="auth-code-label" className="block text-sm font-semibold text-[#1A1A2E] mb-3 text-center">
                   {t('auth.resetPassword.codeLabel')}
                 </label>
                 <div className="flex gap-2 justify-center">
                   {code.map((digit, i) => (
                     <input
+                      aria-labelledby="auth-code-label"
                       key={i}
                       ref={(el) => { inputRefs.current[i] = el; }}
                       type="text"
@@ -262,11 +261,12 @@ function ResetPasswordPageContent() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+                <label htmlFor="auth-password" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
                   {t('auth.resetPassword.newPassword')}
                 </label>
                 <div className="relative">
                   <input
+                    id="auth-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
@@ -285,10 +285,11 @@ function ResetPasswordPageContent() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
+                <label htmlFor="auth-confirm" className="block text-sm font-semibold text-[#1A1A2E] mb-1.5">
                   {t('auth.resetPassword.confirmPassword')}
                 </label>
                 <input
+                  id="auth-confirm"
                   type="password"
                   required
                   value={confirmPassword}

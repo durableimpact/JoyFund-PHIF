@@ -152,10 +152,7 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <div
-      className="py-12 flex items-center justify-center px-4"
-      style={{ background: "var(--background)" }}
-    >
+    <div className="auth-card">
       <div className="w-full max-w-xl">
         <div className="text-center mb-8">
           <div
@@ -193,10 +190,11 @@ export default function VerifyEmailPage() {
           )}
 
           <div>
-            <label className="block text-sm font-semibold text-[#1A1A2E] mb-4">
+            <label htmlFor="auth-code" className="block text-sm font-semibold text-[#1A1A2E] mb-4">
               {t("auth.verifyEmail.codeLabel")}
             </label>
             <InputOTP
+              id="auth-code"
               maxLength={6}
               value={code}
               onChange={setCode}

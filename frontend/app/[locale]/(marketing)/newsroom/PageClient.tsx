@@ -89,9 +89,9 @@ export default function NewsroomPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
+    <div className="jf-public page-newsroom min-h-screen bg-white overflow-x-hidden">
 
-      <Navbar />
+      <Navbar publicUI />
 
       {/* ══════════════════════════════════════════════════════════════
           HERO
@@ -99,7 +99,7 @@ export default function NewsroomPage() {
       <section className="relative z-0 pt-28 md:pt-36 overflow-hidden">
         <div
           className="absolute inset-0 -z-10"
-          style={{ background: "#1EA2A0" }}
+          style={{ background: "var(--sea)" }}
         />
         {/* Full-bleed background image covering the entire hero */}
         <div className="absolute inset-0 z-0">
@@ -184,7 +184,7 @@ export default function NewsroomPage() {
                 <div className="rounded-3xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-all mb-8 bg-white">
                   <div
                     className="p-8 sm:p-10"
-                    style={{ background: "linear-gradient(135deg, #1EA2A0, #0B7B63)" }}
+                    style={{ background: "linear-gradient(135deg, var(--sea), #0B7B63)" }}
                   >
                     <div className="flex items-center gap-2 text-xs font-semibold text-white/80 mb-3">
                       <Newspaper size={14} />
@@ -290,7 +290,7 @@ export default function NewsroomPage() {
           <Reveal>
             <div
               className="rounded-3xl p-8 sm:p-10 text-center"
-              style={{ background: "linear-gradient(135deg, #1D38DB, #1DB1DB)" }}
+              style={{ background: "var(--sea)" }}
             >
               <div className="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-6">
                 <Mail size={26} className="text-white" />

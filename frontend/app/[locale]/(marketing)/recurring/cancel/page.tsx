@@ -22,8 +22,8 @@ function CancelRecurringDonationContent() {
   });
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
-      <Navbar />
+    <div className="jf-public page-checkout min-h-screen" style={{ background: "var(--background)" }}>
+      <Navbar publicUI />
       <main className="px-4 pb-16 pt-28">
         <section className="card mx-auto max-w-xl space-y-4 p-6">
           <h1 className="text-xl font-black text-[#1A1A2E]">
@@ -65,7 +65,7 @@ export default function CancelRecurringDonationPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center">
+        <div className="jf-public page-checkout min-h-screen flex items-center justify-center">
           <div className="size-8 animate-spin rounded-full border-2 border-[#1DB1DB] border-t-transparent" />
         </div>
       }
