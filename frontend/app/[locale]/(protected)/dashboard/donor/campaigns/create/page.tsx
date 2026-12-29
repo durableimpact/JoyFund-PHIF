@@ -3,11 +3,12 @@ import { startTransition, useState, useEffect, Suspense, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Check, ArrowLeft, ArrowRight, Share2, Heart, GraduationCap, Star, Briefcase, Gift, Calendar, Loader2, ImagePlus, X, Phone, Users } from 'lucide-react';
+import { Check, ArrowLeft, ArrowRight, Share2, Heart, GraduationCap, Star, Briefcase, Gift, Calendar, Loader2, ImagePlus, X, Users } from 'lucide-react';
 import { InputPhone } from '@/components/ui/input-phone';
+import Checkout from '@/components/checkout/Checkout';
 import Image from 'next/image';
 import { formatXAF } from '@/lib/utils';
-import { createCampaign, donateToCampaign, getCampaign } from '@/actions/campaigns';
+import { createCampaign, getCampaign } from '@/actions/campaigns';
 import { getErrorMessage } from '@/lib/errors';
 import { useCurrentLocale, useI18n } from '@/locales/client';
 
@@ -66,11 +67,6 @@ function CreateCampaignContent() {
   const [beneficiaryContact, setBeneficiaryContact] = useState('');
   const [beneficiarySituation, setBeneficiarySituation] = useState('');
   
-  // Donation state
-  const [donationAmount, setDonationAmount] = useState<number | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('MTN');
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [donationMessage, setDonationMessage] = useState('');
   const [createdDraft, setCreatedDraft] = useState<Campaign | null>(null);
   const campaignId = searchParams.get('campaign') || createdDraft?.id;
   const token = session?.accessToken || session?.user?.accessToken;
@@ -93,7 +89,6 @@ function CreateCampaignContent() {
   const visibleStep = campaignId ? (paymentConfirmed ? 6 : 5) : step;
   const minimumDonation = Number(campaignCreatedForDonation?.initial_donation_minimum) ||
     Math.max(25, Math.ceil(goalAmount * 0.1));
-  const selectedDonation = donationAmount ?? minimumDonation;
   const coverPreview = coverImagePreview || campaignCreatedForDonation?.cover_image;
   const initialStatus = campaignCreatedForDonation?.initial_donation_status;
   const waitingForPayment = initialStatus === 'PENDING' &&
@@ -107,7 +102,6 @@ function CreateCampaignContent() {
 
   const updateGoalAmount = (amount: number) => {
     setGoalAmount(amount);
-    setDonationAmount(null);
   };
 
   // Mutation for creating campaign (used at step 5 before donation)
@@ -146,40 +140,6 @@ function CreateCampaignContent() {
     },
     onError: (error: unknown) => {
       alert(getErrorMessage(error, t('donor.campaigns.create.createFailed')));
-    },
-  });
-
-  // Mutation for initial donation to the created campaign
-  const donateMutation = useMutation({
-    mutationFn: async () => {
-      if (!campaignCreatedForDonation?.id) {
-        throw new Error('Campaign not created yet');
-      }
-      
-      if (!token) throw new Error('No access token');
-      const returnPath = `${window.location.origin}/${locale}/dashboard/donor/campaigns/create?campaign=${encodeURIComponent(campaignCreatedForDonation.id)}`;
-      const payload = {
-        donor_name: userName,
-        amount: selectedDonation,
-        message: donationMessage || undefined,
-        is_anonymous: false,
-        payment_method: paymentMethod,
-        phone_number: phoneNumber.replace(/\s/g, ''),
-        success_url: `${returnPath}&payment=submitted`,
-        failure_url: `${returnPath}&payment=failed`,
-      };
-      return await donateToCampaign(campaignCreatedForDonation.id, payload, token);
-    },
-    onSuccess: (response) => {
-      if (response?.payment_link) {
-        window.location.assign(response.payment_link);
-      } else {
-        alert(t('donate.paymentLinkUnavailable'));
-      }
-    },
-    onError: (error: unknown) => {
-      void campaignQuery.refetch();
-      alert(getErrorMessage(error, t('donor.campaigns.create.paymentInitFailed')));
     },
   });
 
@@ -544,7 +504,6 @@ function CreateCampaignContent() {
               ) : (
                 // Donation form
                 <>
-                  <h2 className="font-bold text-xl text-[var(--joy-ink)] mb-1">{t('donor.campaigns.create.makeInitialDonation')}</h2>
                   {initialStatus === 'FAILED' && <p role="alert" className="text-sm text-red-700">{t('donate.paymentFailedRetry')}</p>}
                   <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
                     <p className="text-sm text-blue-900">
@@ -552,95 +511,12 @@ function CreateCampaignContent() {
                     </p>
                   </div>
                   
-                  <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('donor.campaigns.create.donationAmount')}</label>
-                    <div className="text-xs text-gray-400 mb-2">{t('donor.campaigns.create.minimumAmount', { amount: formatXAF(minimumDonation) })}</div>
-                    <input 
-                      className="input-field font-mono text-lg" 
-                      type="number" 
-                      min={minimumDonation}
-                      step={1}
-                      placeholder={formatXAF(selectedDonation)}
-                      value={selectedDonation}
-                      onChange={(e) => setDonationAmount(e.target.value === '' ? 0 : Number(e.target.value))}
-                    />
-                    <p className="text-xs text-emerald-600 font-medium mt-1">
-                      {Math.round(selectedDonation / 60000) === 1
-                        ? t('donor.campaigns.create.donationDeliveryFunded', { count: Math.round(selectedDonation / 60000 * 10) / 10 })
-                        : t('donor.campaigns.create.donationDeliveriesFunded', { count: Math.round(selectedDonation / 60000 * 10) / 10 })}
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-2 block">{t('donor.campaigns.create.paymentMethod')}</label>
-                    <div className="grid grid-cols-3 gap-3">
-                      {([
-                        { id: 'MTN', label: t('donor.campaigns.create.mtnMobileMoney'), color: '#FFC107' },
-                        { id: 'ORANGE', label: t('donor.campaigns.create.orangeMoney'), color: '#FF5A00' },
-                        { id: 'BANK', label: 'Bank Transfer', color: '#1DB1DB' }
-                      ] as const).map(pm => (
-                        <button 
-                          key={pm.id} 
-                          type="button"
-                          onClick={() => setPaymentMethod(pm.id)}
-                          className={`p-3 rounded-xl border-2 text-left transition-all ${paymentMethod === pm.id ? 'text-white' : 'border-gray-200 bg-white'}`}
-                          style={paymentMethod === pm.id ? { background: pm.color, borderColor: pm.color } : {}}>
-                          <div className={`font-bold text-sm ${paymentMethod === pm.id ? 'text-white' : 'text-gray-900'}`}>{pm.label}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {paymentMethod !== 'BANK' && (
-                  <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('donor.campaigns.create.mobileMoneyNumber')}</label>
-                    <div className="relative">
-                      <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input 
-                        className="input-field pl-9" 
-                        type="tel"
-                        placeholder={paymentMethod === 'MTN' ? t('donor.campaigns.create.mtnPhonePlaceholder') : t('donor.campaigns.create.orangePhonePlaceholder')}
-                        value={phoneNumber} 
-                        onChange={e => setPhoneNumber(e.target.value)} 
-                      />
-                    </div>
-                    <p className="text-xs text-gray-400 mt-1">{t('donor.campaigns.create.paymentPromptHint')}</p>
-                  </div>
+                  {token && !campaignQuery.isError ? (
+                    <Checkout key={campaignCreatedForDonation.id} campaign={campaignCreatedForDonation.id}
+                      owner={userName} minimum={minimumDonation} refresh={() => void campaignQuery.refetch()} />
+                  ) : (
+                    <button type="button" className="btn-secondary" onClick={() => campaignQuery.refetch()}>{t('donor.campaigns.create.recheckPayment')}</button>
                   )}
-
-                  <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('donor.campaigns.create.messageOptional')}</label>
-                    <textarea 
-                      className="input-field min-h-20 resize-none" 
-                      rows={3}
-                      placeholder={t('donor.campaigns.create.messagePlaceholder')}
-                      value={donationMessage} 
-                      onChange={e => setDonationMessage(e.target.value)} 
-                    />
-                  </div>
-
-                  <div className="flex gap-3">
-                    <button className="btn-outline flex-1 flex items-center justify-center gap-2" onClick={() => router.push(`/${locale}/dashboard/donor/campaigns`)}>
-                      <ArrowLeft size={16} /> {t('general.back')}
-                    </button>
-                    <button
-                      className="btn-primary flex-1 flex items-center justify-center gap-2"
-                      onClick={() => donateMutation.mutate()}
-                      disabled={donateMutation.isPending || (paymentMethod !== 'BANK' && !phoneNumber) || selectedDonation < minimumDonation || !token || campaignQuery.isError}
-                    >
-                      {donateMutation.isPending ? (
-                        <>
-                          <Loader2 size={16} className="animate-spin" />
-                          {t('donor.campaigns.create.initiatingPayment')}
-                        </>
-                      ) : (
-                        <>
-                          {t('donor.campaigns.create.donateAmount', { amount: formatXAF(selectedDonation) })}
-                          <ArrowRight size={16} />
-                        </>
-                      )}
-                    </button>
-                  </div>
                 </>
               )}
             </div>
