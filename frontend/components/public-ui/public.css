@@ -1,0 +1,509 @@
+@font-face {
+  font-family: JoyInter;
+  src: url("/font/Inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.jf {
+  --ink: #15372f;
+  --sea: #087c73;
+  --leaf: #daf6a7;
+  --mint: #e4f2e9;
+  --paper: #f5f8f1;
+  color: var(--ink);
+  font-family: JoyInter, Arial, sans-serif;
+  background: white;
+  padding-top: 80px;
+  overflow-wrap: anywhere;
+}
+.jf nav {
+  color: var(--ink);
+  background: white;
+}
+.jf :focus-visible {
+  outline: 3px solid #084b41;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px white;
+}
+.jf [id] {
+  scroll-margin-top: 90px;
+}
+.jf .frame {
+  width: min(1180px, 92%);
+  margin-inline: auto;
+}
+.jf .block-space {
+  padding-block: clamp(42px, 6vw, 84px);
+}
+.jf h1,
+.jf h2,
+.jf h3 {
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.jf h1 {
+  font-size: clamp(42px, 5vw, 72px);
+}
+.jf h2 {
+  font-size: clamp(32px, 3.6vw, 52px);
+}
+.jf h3 {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  line-height: 1.24;
+}
+.jf .intro,
+.jf .finale {
+  background: var(--sea);
+  color: white;
+}
+.jf .intro .frame,
+.jf .editorial,
+.jf .questions {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 3%;
+}
+.jf .pitch {
+  padding-block: clamp(52px, 6vw, 90px);
+}
+.jf .pitch strong,
+.jf .editorial strong {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  margin-bottom: 20px;
+}
+.jf .pitch h1 {
+  font-size: clamp(52px, 6.6vw, 96px);
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+}
+.jf .pitch p,
+.jf .editorial p,
+.jf.directory header p {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.65;
+  margin-block: 24px;
+}
+.jf .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.jf .actions a,
+.jf .finale a {
+  display: flex;
+  align-items: center;
+  border-radius: 13px;
+  border: 1px solid #aadbd5;
+  min-height: 48px;
+  padding: 12px 17px;
+  font-size: 14px;
+  font-weight: 680;
+}
+.jf .actions a:first-child,
+.jf .finale a {
+  background: var(--leaf);
+  color: var(--ink);
+  border-color: transparent;
+}
+.jf .actions a:hover,
+.jf .finale a:hover {
+  background: white;
+  color: var(--ink);
+}
+.jf .portrait,
+.jf .photo {
+  position: relative;
+  overflow: hidden;
+}
+.jf .portrait:before {
+  content: "";
+  position: absolute;
+  inset: 14% 3% 0;
+  background: #d4f1b2;
+  border-radius: 50% 50% 0 0;
+}
+.jf .portrait img {
+  object-fit: cover;
+  object-position: 50% bottom;
+}
+.jf .metrics,
+.jf .funds,
+.jf .groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.jf .metrics {
+  grid-template-columns: 1fr 1fr 1.35fr;
+  margin-top: 22px;
+  gap: 14px;
+}
+.jf .metrics > div {
+  padding: clamp(16px, 2vw, 28px);
+  border-radius: 22px;
+  background: var(--mint);
+  display: grid;
+  gap: 24px;
+  align-content: space-between;
+}
+.jf .metrics > div:nth-child(2),
+.jf .wash .card:nth-child(3) {
+  background: #f7e8d4;
+}
+.jf .metrics > div:last-child,
+.jf .reasons article:first-child,
+.jf .wash .card:last-child {
+  background: var(--leaf);
+}
+.jf .metrics b {
+  font-size: clamp(28px, 4vw, 56px);
+  letter-spacing: -0.06em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.jf .metrics > div > span,
+.jf .heading,
+.jf .finale,
+.jf summary,
+.jf .groups span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 650;
+}
+.jf .process,
+.jf .process ol,
+.jf .reasons {
+  display: grid;
+  gap: 14px;
+  margin-top: 30px;
+  grid-template-columns: 1fr 2fr;
+}
+.jf .photo {
+  border-radius: 24px;
+  min-height: 360px;
+}
+.jf .photo img,
+.jf .groups > a > img {
+  object-fit: cover;
+  object-position: center 32%;
+}
+.jf .process ol {
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0;
+  list-style: none;
+}
+.jf .process li,
+.jf .reasons article,
+.jf .wash .card {
+  background: #f0f5ee;
+  padding: 23px;
+  border-radius: 21px;
+  border: 0;
+  box-shadow: none;
+  text-align: left;
+}
+.jf .process li:nth-child(even),
+.jf .reasons article:last-child,
+.jf .wash .card:first-child,
+.jf details {
+  background: var(--mint);
+}
+.jf .process li,
+.jf .groups a,
+.jf .funds .card {
+  transition:
+    transform 0.23s,
+    box-shadow 0.23s,
+    background 0.23s;
+}
+.jf .process li:is(:hover, :focus-visible) {
+  background: var(--leaf);
+  transform: translateY(-4px);
+}
+.jf .process p,
+.jf .reasons p,
+.jf .questions p,
+.jf .heading p,
+.jf .groups p,
+.jf .finale p {
+  margin-top: 10px;
+  line-height: 1.6;
+  font-size: 15px;
+  font-weight: 420;
+}
+.jf .wash,
+.jf.directory {
+  background: var(--paper);
+}
+.jf .reasons {
+  grid-template-columns: repeat(4, 1fr);
+}
+.jf .reasons article {
+  background: white;
+}
+.jf .reasons article:is(:first-child, :nth-child(4)) {
+  grid-column: span 2;
+}
+.jf .reasons article:nth-child(4),
+.jf .wash .card:nth-child(2) {
+  background: #07594e;
+  color: white;
+}
+.jf .wash .card:nth-child(2) :is(p, svg) {
+  color: white !important;
+}
+.jf .reasons svg {
+  margin-bottom: 28px;
+}
+.jf .heading a {
+  display: flex;
+  color: #086458;
+  flex-shrink: 0;
+}
+.jf .funds {
+  margin-top: 32px;
+}
+.jf .funds .card,
+.jf .groups a {
+  background: #f0f7f2;
+  border: 1px solid #dbeae1;
+  border-radius: 23px;
+  box-shadow: 0 2px 4px #12342a10;
+  overflow: hidden;
+  --primary: #076557;
+}
+.jf .funds .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.jf .funds .card img {
+  border-radius: 0;
+}
+.jf .funds .card .h-32 {
+  height: 190px;
+}
+.jf .funds .card :is(p, span) {
+  color: #405c52;
+}
+.jf .funds .card a:last-child {
+  padding: 11px 18px;
+  font-size: 14px;
+}
+.jf .funds .card:is(:hover, :focus-within),
+.jf .groups a:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px #14352b1a;
+}
+.jf .questions {
+  grid-template-columns: 1fr 1.65fr;
+  gap: 42px;
+}
+.jf details {
+  border-radius: 16px;
+  margin-bottom: 10px;
+}
+.jf summary {
+  cursor: pointer;
+  padding: 19px 22px;
+  border-radius: inherit;
+}
+.jf summary:after {
+  content: "+";
+  font-size: 22px;
+}
+.jf details[open] summary:after {
+  content: "−";
+}
+.jf details[open] {
+  background: #d5ecdf;
+}
+.jf details p {
+  white-space: pre-line;
+  padding: 0 22px 22px;
+}
+.jf .finale {
+  padding: clamp(26px, 5vw, 62px);
+  border-radius: 26px;
+  margin-bottom: 65px;
+}
+.jf .finale a {
+  flex-shrink: 0;
+}
+.jf .editorial {
+  padding-block: 60px;
+  grid-template-columns: 0.9fr 1.1fr;
+}
+.jf .editorial > div:first-child {
+  align-self: center;
+  padding-block: 28px;
+}
+.jf .editorial strong {
+  color: #076559;
+}
+.jf .editorial .photo {
+  border-radius: 110px 22px 22px;
+}
+.jf.story #our-story {
+  background: var(--paper);
+}
+.jf.story #our-story p:not(.uppercase) {
+  font-size: 17px;
+  line-height: 1.85;
+}
+.jf.story section[id] h2 {
+  color: var(--ink);
+  font-size: clamp(30px, 3vw, 45px);
+}
+.jf.directory header {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 42px;
+}
+.jf .groups a {
+  display: flex;
+  flex-direction: column;
+  background: white;
+}
+.jf .groups > a > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.15;
+}
+.jf .groups a > div {
+  padding: 0 24px 26px;
+}
+.jf .groups div img {
+  margin: -34px 0 16px;
+  position: relative;
+  background: var(--mint);
+  border: 4px solid white;
+  border-radius: 50%;
+}
+.jf .groups h2 {
+  font-size: 26px;
+  letter-spacing: -0.035em;
+}
+.jf .groups span {
+  margin-top: auto;
+  padding: 17px 24px;
+  border-top: 1px solid #ddeae0;
+  color: #076458;
+}
+@media (max-width: 960px) {
+  .jf .groups,
+  .jf .reasons,
+  .jf .funds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jf .process,
+  .jf .questions {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .jf .intro .frame,
+  .jf .editorial,
+  .jf.directory header {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .jf .pitch {
+    padding: 42px 0 8px;
+  }
+  .jf .portrait {
+    height: 82vh;
+  }
+  .jf .actions a {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .jf .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .jf .metrics > div:last-child {
+    grid-column: span 2;
+  }
+  .jf .finale {
+    flex-direction: column;
+    align-items: start;
+  }
+  .jf .editorial {
+    padding-block: 18px 42px;
+  }
+}
+@media (max-width: 767px) {
+  .jf {
+    padding-top: 68px;
+  }
+  .jf nav {
+    padding-inline: 12px;
+  }
+  .jf nav > div:first-child {
+    gap: 4px;
+  }
+}
+@media (max-width: 600px) {
+  .jf .groups,
+  .jf .process ol,
+  .jf .funds,
+  .jf .reasons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jf .reasons article:is(:first-child, :nth-child(4)) {
+    grid-column: auto;
+  }
+  .jf .metrics {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .jf .heading {
+    display: block;
+  }
+  .jf .heading a {
+    margin-top: 18px;
+  }
+  .jf .wash .card {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jf * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .jf .process li,
+  .jf .groups a,
+  .jf .funds .card,
+  .jf .funds img {
+    transform: none !important;
+  }
+}
+
+/* Keep the direct donation link and language switch reachable in narrow headers. */
+@media (max-width: 959px) {
+  .jf nav {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .jf nav button[aria-label] {
+    padding-inline: 3px;
+  }
+  .jf nav button[aria-label] svg:first-child:not(:only-child) {
+    display: none;
+  }
+  .jf nav a[href$="/donate"] {
+    padding-inline: 9px;
+    white-space: nowrap;
+  }
+}

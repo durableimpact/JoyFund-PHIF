@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import "@/components/public-ui/public.css";
 import Navbar from "@/components/shared/Navbar";
 import Reveal from "@/components/shared/Reveal";
 import {
-  Heart,
   ArrowRight,
   HeartCrack,
   CalendarX2,
@@ -20,7 +20,6 @@ import { useI18n } from "@/locales/client";
 import type { LucideIcon } from "lucide-react";
 
 const TEAL = "#0B7B63";
-const TEAL_LIGHT = "#2DD9B5";
 
 const partners = [
   {
@@ -98,103 +97,20 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-justify">
-      {/* ════════════════════════════════════════════════════════════════
-          HERO - redesigned to match the reference layout:
-          full-bleed photo, dark-left gradient, left-aligned copy block,
-          curved white base, small "Durable Impact initiative" tag.
-          ════════════════════════════════════════════════════════════════ */}
-      <section className="relative h-[620px] sm:h-[680px] lg:h-[720px] flex flex-col overflow-hidden text-left">
-        <Image
-          src="/assets/images/about-us-joyfund-image.jpeg"
-          alt="JoyFund team - local giving organised for maternal and newborn health"
-          fill
-          priority
-          className="object-cover"
-        />
-
-        {/* Left-to-right dark gradient so the copy block sits on a readable base */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(100deg, rgba(4,10,9,0.96) 0%, rgba(4,10,9,0.9) 22%, rgba(4,10,9,0.6) 42%, rgba(4,10,9,0.18) 62%, rgba(4,10,9,0) 78%)",
-          }}
-        />
-        {/* Subtle bottom vignette */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to top, rgba(4,10,9,0.55) 0%, rgba(4,10,9,0) 32%)",
-          }}
-        />
-
-        <Navbar transparent />
-
-        <div className="relative z-10 flex-1 flex items-center px-6 sm:px-12 lg:px-20 pb-16">
-          <Reveal>
-            <div className="max-w-xl">
-              <p
-                className="text-xs font-black uppercase tracking-[0.28em] mb-3"
-                style={{ color: TEAL_LIGHT }}
-              >
-                {t("about.heroKicker")}
-              </p>
-              <div
-                className="w-10 h-[3px] rounded-full mb-6"
-                style={{ background: TEAL_LIGHT }}
-              />
-
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-black text-white leading-[1.05] mb-6 drop-shadow-md">
-                {t("about.heroTitleLine1")}
-                <br />
-                {t("about.heroTitleLine2")}
-              </h1>
-
-              <p className="text-white/85 text-sm sm:text-base leading-relaxed max-w-md mb-8">
-                {t("about.heroDesc")}
-              </p>
-
-              <div className="w-full max-w-sm h-px bg-white/25 mb-6" />
-
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 bg-white flex items-center justify-center">
-                  <Image
-                    src="https://durableimpact.org/assets/durable-impact-logo-removebg-preview.jpg"
-                    alt="Durable Impact"
-                    width={36}
-                    height={36}
-                    className="object-contain"
-                  />
-                </div>
-                <p className="text-white text-sm font-semibold leading-snug max-w-[220px]">
-                  {t("about.heroTagline")}
-                </p>
-              </div>
-            </div>
-          </Reveal>
+    <div className="jf story">
+      <Navbar publicUI />
+      <section className="editorial frame">
+        <div>
+          <strong>{t("about.heroKicker")}</strong>
+          <h1>{t("about.heroTitleLine1")} {t("about.heroTitleLine2")}</h1>
+          <p>{t("about.heroDesc")}</p>
+          <div className="flex items-center gap-3 mt-6 font-semibold">
+            <Image src="https://durableimpact.org/assets/durable-impact-logo-removebg-preview.jpg" alt="Durable Impact" width={36} height={36} />
+            {t("about.heroTagline")}
+          </div>
         </div>
-
-        {/* Curved white base + thin teal seam, matching the reference design */}
-        <div className="absolute bottom-0 left-0 w-full leading-[0] pointer-events-none">
-          <svg
-            viewBox="0 0 1440 120"
-            className="w-full h-[50px] sm:h-[80px]"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M0,55 C280,115 480,10 760,50 C1040,90 1220,25 1440,65 L1440,120 L0,120 Z"
-              fill="white"
-            />
-            <path
-              d="M0,55 C280,115 480,10 760,50 C1040,90 1220,25 1440,65"
-              fill="none"
-              stroke={TEAL}
-              strokeWidth="2.5"
-              opacity="0.55"
-            />
-          </svg>
+        <div className="photo">
+          <Image src="/assets/images/about-us-joyfund-image.jpeg" alt="" fill priority sizes="(max-width:800px) 100vw, 55vw" />
         </div>
       </section>
 
@@ -225,6 +141,7 @@ export default function AboutPage() {
                   src="/assets/images/about-us-our-story-pic.jpg"
                   alt="JoyFund founder presenting the JoyFund initiative"
                   fill
+                  sizes="(max-width: 767px) 92vw, 720px"
                   className="object-cover"
                 />
               </div>
@@ -427,6 +344,7 @@ export default function AboutPage() {
                   src="/assets/images/why-we-evolved-pic.jpg"
                   alt="Your Joy Saves Lives - JoyFund community moment"
                   fill
+                  sizes="(max-width: 767px) 92vw, 720px"
                   className="object-cover"
                 />
               </div>
@@ -628,6 +546,7 @@ export default function AboutPage() {
                 src="/assets/images/joyfund-philosophy.jpeg"
                 alt="JoyFund Health Financing Model - local philanthropy within a shared health-financing ecosystem"
                 fill
+                sizes="(max-width: 767px) 92vw, 720px"
                 className="object-contain p-2"
               />
             </div>
@@ -674,6 +593,7 @@ export default function AboutPage() {
                 src="/assets/images/joyfund-philosophy-1.jpeg"
                 alt="Three #ShiftThePower principles that shape JoyFund"
                 fill
+                sizes="(max-width: 767px) 92vw, 720px"
                 className="object-contain p-2"
               />
             </div>
@@ -822,6 +742,7 @@ export default function AboutPage() {
                 src="/assets/images/our-approach-pic.jpeg"
                 alt="The JoyFund Cycle - from celebration to care and back to community"
                 fill
+                sizes="(max-width: 767px) 92vw, 720px"
                 className="object-contain"
               />
             </div>
@@ -981,6 +902,7 @@ export default function AboutPage() {
                 src="/assets/images/hero-img_-removebg-preview.png"
                 alt="Community members supporting maternal and newborn care through JoyFund"
                 fill
+                sizes="(max-width: 767px) 92vw, 720px"
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-black/40" />
@@ -993,7 +915,7 @@ export default function AboutPage() {
                 <Link
                   href="/explore"
                   className="inline-flex items-center gap-2 bg-white font-bold px-6 py-3 rounded-full text-sm"
-                  style={{ color: "var(--secondary)" }}
+                  style={{ color: "var(--ink)" }}
                 >
                   {t("about.discoverButton")} <ArrowRight size={16} />
                 </Link>
@@ -1007,6 +929,7 @@ export default function AboutPage() {
                 src="https://images.unsplash.com/photo-1584515933487-779824d29309?w=1200&auto=format&fit=crop"
                 alt="A celebration turned into support for a mother and newborn"
                 fill
+                sizes="(max-width: 767px) 92vw, 720px"
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-black/40" />
@@ -1019,9 +942,9 @@ export default function AboutPage() {
                 <Link
                   href="/dashboard/donor/campaigns/create"
                   className="inline-flex items-center gap-2 bg-white font-bold px-6 py-3 rounded-full text-sm"
-                  style={{ color: "var(--secondary)" }}
+                  style={{ color: "var(--ink)" }}
                 >
-                  {t("about.createButton")} <Heart size={16} className="fill-current" />
+                  {t("about.createButton")}
                 </Link>
               </div>
             </div>
@@ -1034,7 +957,7 @@ export default function AboutPage() {
           ════════════════════════════════════════════════════════════════ */}
       <section
         className="py-20 px-4"
-        style={{ background: "linear-gradient(135deg, #1D38DB, #1DB1DB)" }}
+        style={{ background: "var(--sea)" }}
       >
         <div className="max-w-2xl mx-auto text-center">
           <Reveal>
@@ -1051,9 +974,9 @@ export default function AboutPage() {
             <Link
               href="/dashboard/donor/campaigns/create"
               className="inline-flex items-center gap-2 bg-white font-bold px-8 py-4 rounded-full hover:opacity-90 transition-all"
-              style={{ color: "var(--secondary)" }}
+              style={{ color: "var(--ink)" }}
             >
-              {t("cta.button")} <Heart size={18} className="fill-current" />
+              {t("cta.button")}
             </Link>
           </Reveal>
         </div>
